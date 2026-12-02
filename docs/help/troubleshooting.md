@@ -1,5 +1,5 @@
 ---
-summary: "Symptom first troubleshooting hub for OpenClaw"
+summary: "Symptom first troubleshooting hub for Guild"
 read_when:
   - OpenClaw is not working and you need the fastest path to a fix
   - You want a triage flow before diving into deep runbooks
@@ -70,23 +70,23 @@ Full profile/group table: [Tool profiles](/gateway/config-tools/tool-policy#tool
 `HTTP 429: rate_limit_error: Extra usage is required for long context requests`
 → [Anthropic 429 extra usage required for long context](/gateway/troubleshooting#anthropic-429-extra-usage-required-for-long-context).
 
-## Local OpenAI-compatible backend works directly but fails in OpenClaw
+## Local OpenAI-compatible backend works directly but fails in Guild
 
 Your local/self-hosted `/v1` backend answers direct `/v1/chat/completions`
 checks but fails on `openclaw infer model run` or normal agent turns:
 
 1. Error mentions `messages[].content` expecting a string: set
    `models.providers.<provider>.models[].compat.requiresStringContent: true`.
-2. Still fails only on OpenClaw agent turns: set
+2. Still fails only on Guild agent turns: set
    `models.providers.<provider>.models[].compat.supportsTools: false` and retry.
-3. Tiny direct calls work but larger OpenClaw prompts crash the backend: that
-   is an upstream model/server limit, not an OpenClaw bug. Continue in
+3. Tiny direct calls work but larger Guild prompts crash the backend: that
+   is an upstream model/server limit, not an Guild bug. Continue in
    [Local OpenAI-compatible backend passes direct checks but agent runs fail](/gateway/troubleshooting#local-openai-compatible-backend-passes-direct-probes-but-agent-runs-fail).
 
 ## Plugin install fails with missing openclaw extensions
 
 `package.json missing openclaw.extensions` means the plugin package uses a
-shape OpenClaw no longer accepts.
+shape Guild no longer accepts.
 
 Fix in the plugin package:
 
@@ -113,12 +113,12 @@ policy`, `install policy failed closed`, or `Disabled "<plugin>" after plugin
 update failure`: check `security.installPolicy`.
 
 Install policy runs on plugin installs and updates. `@openclaw/*` plugin
-versions normally move with the OpenClaw release, so an OpenClaw update can
+versions normally move with the Guild release, so an Guild update can
 need a matching plugin update during post-update sync.
 
 Avoid these policy shapes unless you also maintain the matching upgrade rule:
 
-- Freezing OpenClaw-owned plugins to one exact old version (for example, only
+- Freezing Guild-owned plugins to one exact old version (for example, only
   `@openclaw/*@2026.5.3`).
 - Blocking by source kind alone (every npm, network, or `request.mode:
 "update"` request).
@@ -163,7 +163,7 @@ plugin present but blocked
 
 The plugin files are owned by a different Unix user than the process loading
 them. Do not remove the plugin config; fix the file ownership, or run
-OpenClaw as the user that owns the state directory.
+Guild as the user that owns the state directory.
 
 Docker installs run as `node` (uid `1000`). Repair the host bind mounts:
 
@@ -172,7 +172,7 @@ sudo chown -R 1000:1000 /path/to/openclaw-config /path/to/openclaw-workspace
 openclaw doctor --fix
 ```
 
-If you intentionally run OpenClaw as root, repair the managed plugin root
+If you intentionally run Guild as root, repair the managed plugin root
 instead:
 
 ```bash

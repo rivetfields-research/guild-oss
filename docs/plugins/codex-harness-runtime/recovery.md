@@ -8,31 +8,31 @@ title: "Codex process recovery"
 sidebarTitle: "Process recovery"
 ---
 
-How OpenClaw cleans up Codex app-server children after model discovery times out or the Gateway stops. Part of the [Codex harness runtime](/plugins/codex-harness-runtime) guide; [Where each section moved](/plugins/codex-harness-runtime#where-each-section-moved) lists every section.
+How Guild cleans up Codex app-server children after model discovery times out or the Gateway stops. Part of the [Codex harness runtime](/plugins/codex-harness-runtime) guide; [Where each section moved](/plugins/codex-harness-runtime#where-each-section-moved) lists every section.
 
 ## Timed-out model discovery
 
-If a written discovery request reaches its deadline without a response, OpenClaw
+If a written discovery request reaches its deadline without a response, Guild
 retires that shared client. Other active leases finish before its process closes;
 future discovery uses a new client. Successful discovery remains reusable.
 
 ## Recovery after a hard Gateway stop
 
-On POSIX systems, OpenClaw checks for registered orphaned Codex app-server
+On POSIX systems, Guild checks for registered orphaned Codex app-server
 processes before spawning each fresh stdio child. Gateway startup also runs a
 best-effort background sweep; the before-spawn check remains authoritative.
-OpenClaw records the parent and child process identities in the current state
+Guild records the parent and child process identities in the current state
 directory's SQLite plugin store
 before sending Codex `initialize`, so a child cannot start a native turn before
 its registration is durable.
 
-Cleanup only targets a registered child whose original OpenClaw parent is no
+Cleanup only targets a registered child whose original Guild parent is no
 longer running. It checks process IDs, start times, and process groups before
 terminating the orphan and its discoverable descendants. When recorded, a
 fingerprint of the child command line must also match the live process before
 signaling; the durable registration stores only that digest, never the raw
 arguments. Another live
-OpenClaw instance, processes registered under another state directory, and externally
+Guild instance, processes registered under another state directory, and externally
 managed WebSocket or Unix-socket app-servers are left alone. These portable
 process checks do not provide an atomic operating-system ownership guarantee
 or discover descendants that independently reparented before inspection.
@@ -60,6 +60,6 @@ stop a verified orphan, inspect and stop that process before retrying. If the
 cleanup budget expires, retry to finish the remaining registrations.
 
 This recovery requires a spawn-time registration. It does not discover
-unregistered children left by an older OpenClaw version or scan command names
+unregistered children left by an older Guild version or scan command names
 to infer ownership. Windows has no equivalent orphan registration or
 recovery.

@@ -9,9 +9,9 @@ title: "Active computer presence"
 
 Active computer presence tells the Gateway which connected macOS node received
 the most recent activity. Basic presence works when you interact with the
-OpenClaw app, without extra permissions. Optional **System-wide presence
+Guild app, without extra permissions. Optional **System-wide presence
 detection** also includes physical mouse and keyboard activity in other apps.
-OpenClaw uses that signal to mark one Mac as `active`, give the agent a stable
+Guild uses that signal to mark one Mac as `active`, give the agent a stable
 active-node hint, and route node connection alerts to the computer where you
 are most likely present.
 
@@ -31,12 +31,12 @@ treating it as connected or establishing user activity.
 
 ## Requirements
 
-- The OpenClaw macOS app is paired and connected in node mode.
-- Interact with the OpenClaw app to provide basic presence. Merely running or
+- The Guild macOS app is paired and connected in node mode.
+- Interact with the Guild app to provide basic presence. Merely running or
   foregrounding the app does not count as activity.
 - To include activity in other apps, enable **Settings -> Permissions ->
   System-wide presence detection** and grant **Accessibility** to the signed
-  OpenClaw app. System-wide detection is off by default.
+  Guild app. System-wide detection is off by default.
 - For connection alerts, **Notifications** permission is also granted and the
   Mac node exposes `system.notify`.
 
@@ -46,7 +46,7 @@ last-seen state, but they do not compete for the active-computer designation.
 
 ## Check the active computer
 
-1. Interact with the OpenClaw macOS app. No Accessibility permission is needed
+1. Interact with the Guild macOS app. No Accessibility permission is needed
    for this basic presence signal. To detect activity in other apps too, enable
    **Settings -> Permissions -> System-wide presence detection** and grant
    **Accessibility** in macOS System Settings.
@@ -56,7 +56,7 @@ last-seen state, but they do not compete for the active-computer designation.
    openclaw nodes status --connected
    ```
 
-3. Click or type in OpenClaw on that Mac, then run:
+3. Click or type in Guild on that Mac, then run:
 
    ```bash
    openclaw nodes status
@@ -70,7 +70,7 @@ seconds to reflect another input after a recent report.
 
 ## How activity becomes presence
 
-The macOS app records local input events received by OpenClaw. When system-wide
+The macOS app records local input events received by Guild. When system-wide
 detection is enabled and Accessibility is granted, it also samples the HID
 system idle clock every two seconds. Reports are coalesced: newer activity is
 sent no more than once every 15 seconds, with a keepalive every three minutes
@@ -81,7 +81,7 @@ Disabling **System-wide presence detection**, or losing Accessibility, clears
 the previous system-wide sample and falls back to app-local activity if any has
 been observed. It does not turn off basic presence or disconnect other node
 capabilities. Without an app-local sample, that Mac remains unselected until
-you interact with OpenClaw.
+you interact with Guild.
 
 The Gateway accepts activity only when all of these are true:
 
@@ -104,13 +104,13 @@ invalidates system-wide activity, but app-local activity remains eligible.
 
 Basic app-local presence is available without an Accessibility grant. Only
 system-wide detection is opt-in, separately from the Accessibility grant used
-for UI automation. OpenClaw sends idle duration and the activity source, not
+for UI automation. Guild sends idle duration and the activity source, not
 input content. It does not send key values, mouse coordinates, application
 names, window titles, or raw input events.
 
 System-wide detection reads the hardware HID state, so synthetic
 computer-control events do not count as physical system-wide activity.
-App-local detection records input delivered to OpenClaw and is not proof that
+App-local detection records input delivered to Guild and is not proof that
 an event came from a physical device.
 
 Continuous activity does not create model-facing system events. At turn
@@ -142,12 +142,12 @@ tool continues to read device status and control capabilities through
 ## How connection alerts are routed
 
 After a node finishes its first successful Gateway handshake after approval,
-OpenClaw waits 750 milliseconds so the connecting Mac can submit its first
+Guild waits 750 milliseconds so the connecting Mac can submit its first
 activity sample. It then tries the connected notification-capable Mac with the
 freshest activity.
 
 - If primary delivery succeeds, no other Mac receives the alert.
-- If no active Mac is available or primary delivery fails, OpenClaw waits five
+- If no active Mac is available or primary delivery fails, Guild waits five
   seconds and tries every remaining connected Mac that exposes `system.notify`.
 - Later reconnects are silent. The Gateway records the successful connection
   in pairing metadata, so a Gateway restart does not replay alerts for every
@@ -161,8 +161,8 @@ longer connected when delivery runs, the alert is canceled.
 
 | Symptom                                   | Check                                                                                                                                                                                                                       |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No row is marked `active`                 | Confirm a native macOS node is connected, then click or type in OpenClaw. For activity outside OpenClaw, enable system-wide detection and check `permissions.accessibility: true` in `openclaw nodes describe --node <id>`. |
-| The wrong Mac remains active              | Interact with OpenClaw on the Mac you want to use, wait for the coalescing window, then rerun `openclaw nodes status`. With system-wide detection enabled, physical input in other apps also counts.                        |
+| No row is marked `active`                 | Confirm a native macOS node is connected, then click or type in Guild. For activity outside Guild, enable system-wide detection and check `permissions.accessibility: true` in `openclaw nodes describe --node <id>`. |
+| The wrong Mac remains active              | Interact with Guild on the Mac you want to use, wait for the coalescing window, then rerun `openclaw nodes status`. With system-wide detection enabled, physical input in other apps also counts.                        |
 | Last-input data disappears                | Check whether the Mac disconnected or its node session was replaced. Disabling system-wide detection or revoking Accessibility clears the system-wide sample; app-local activity can still select the Mac.                  |
 | The alert appears on several Macs         | Primary delivery was unavailable or failed, so the delayed fallback ran. Verify that the active Mac is connected, allows notifications, and exposes `system.notify`.                                                        |
 | The agent does not mention the active Mac | Start a new turn after activity changes. The runtime hint is stable and compact; use the `nodes` tool for exact current metadata.                                                                                           |

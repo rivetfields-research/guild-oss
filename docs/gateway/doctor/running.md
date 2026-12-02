@@ -6,7 +6,7 @@ read_when:
   - You need a read-only health report for CI or preflight automation
 ---
 
-Run `openclaw doctor` to repair and migrate an OpenClaw install. This page covers the
+Run `openclaw doctor` to repair and migrate an Guild install. This page covers the
 command, its automation flags, and the read-only lint mode.
 
 You can run Doctor after an update without first starting the Gateway. Plugin
@@ -19,7 +19,7 @@ database restore. Integrity failures retain backup-restore guidance for the
 affected database.
 
 When the System agent runs Doctor, it uses a separate process from the same
-OpenClaw installation. Bulk diagnostic checks can then run without blocking the
+Guild installation. Bulk diagnostic checks can then run without blocking the
 Gateway's event loop. This uses the existing `--non-interactive` behavior,
 including its safe migrations; it does not enable additional repairs. Once
 started, Doctor finishes and releases its resources before a cancelled caller

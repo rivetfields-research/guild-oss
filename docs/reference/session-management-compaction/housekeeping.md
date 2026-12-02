@@ -8,19 +8,19 @@ title: "Silent turns and the memory flush"
 
 ## Silent housekeeping (`NO_REPLY`)
 
-OpenClaw supports "silent" turns for background tasks where the user should not see intermediate output.
+Guild supports "silent" turns for background tasks where the user should not see intermediate output.
 
-- The assistant starts its output with the exact silent token `NO_REPLY` / `no_reply` to mean "do not deliver a reply to the user." OpenClaw strips/suppresses this in the delivery layer.
+- The assistant starts its output with the exact silent token `NO_REPLY` / `no_reply` to mean "do not deliver a reply to the user." Guild strips/suppresses this in the delivery layer.
 - Exact silent-token suppression is case-insensitive: `NO_REPLY` and `no_reply` both count when the whole payload is just the silent token.
-- As of `2026.1.10`, OpenClaw also suppresses draft/typing streaming when a partial chunk begins with `NO_REPLY`, so silent operations do not leak partial output mid-turn.
+- As of `2026.1.10`, Guild also suppresses draft/typing streaming when a partial chunk begins with `NO_REPLY`, so silent operations do not leak partial output mid-turn.
 - This is for true background/no-delivery turns only - it is not a shortcut for ordinary actionable user requests.
 
 ## Pre-compaction memory flush
 
-Before auto-compaction happens, OpenClaw can run a silent agentic turn that
+Before auto-compaction happens, Guild can run a silent agentic turn that
 persists durable state through the selected memory provider so compaction cannot
 erase critical context. Memory Core writes `memory/YYYY-MM-DD.md` in the agent
-workspace; other providers can expose their own persistence tools. OpenClaw
+workspace; other providers can expose their own persistence tools. Guild
 monitors session context usage, and once it crosses a soft threshold below the
 compaction threshold, it sends a silent "write memory now" directive using the
 exact silent token `NO_REPLY` / `no_reply` so the user sees nothing.
@@ -66,11 +66,11 @@ Notes:
 - The built-in prompt and system prompt include a `NO_REPLY` hint to suppress delivery.
 - When `model` is set, the flush turn uses that model without inheriting the active session's fallback chain, so local-only housekeeping does not silently fall back to a paid conversation model on failure.
 - The flush runs once per compaction cycle (tracked in the session row).
-- The flush runs only for embedded OpenClaw sessions; CLI backends and heartbeat turns skip it.
+- The flush runs only for embedded Guild sessions; CLI backends and heartbeat turns skip it.
 - Memory Core's file flush is skipped when the session workspace is read-only (`workspaceAccess: "ro"` or `"none"`). A tools-arm provider does not require writable workspace access.
 - See [Memory](/concepts/memory) for the workspace file layout and write patterns.
 
-OpenClaw exposes a `session_before_compact` hook in the extension API, but the
+Guild exposes a `session_before_compact` hook in the extension API, but the
 flush logic above lives on the Gateway side
 (`src/auto-reply/reply/memory-flush-plan.ts`,
 `src/auto-reply/reply/memory-flush.ts`, and

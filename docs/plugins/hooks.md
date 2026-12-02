@@ -9,7 +9,7 @@ read_when:
   - You are projecting OpenClaw cron wakes into an external host scheduler
 ---
 
-Plugin hooks let a native OpenClaw plugin observe or change agent runs, tool
+Plugin hooks let a native Guild plugin observe or change agent runs, tool
 calls, message delivery, and lifecycle events. Register a typed handler with
 `api.on("hook_name", handler)` and return the result documented for that hook.
 
@@ -173,7 +173,7 @@ plugin instance and reruns registration with the new settings.
 
 The catalog is the registration API, not a promise that every runtime emits
 every hook. For example, `before_agent_run` is implemented by the embedded and
-CLI runners and by Gateway admission for OpenClaw node worker turns. Node admission
+CLI runners and by Gateway admission for Guild node worker turns. Node admission
 supplies the Gateway's triggering prompt and loaded history before persisting the
 user message or launching the worker. Blocks and hook failures persist only the
 redacted block message. Node admission omits `systemPrompt`: the node assembles its

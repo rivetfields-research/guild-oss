@@ -1,6 +1,6 @@
 ---
 doc-schema-version: 1
-summary: "Run OpenClaw embedded agent turns through the official Codex app-server harness"
+summary: "Run Guild embedded agent turns through the official Codex app-server harness"
 title: "Codex harness"
 read_when:
   - You want to use the official Codex app-server harness
@@ -9,16 +9,16 @@ read_when:
 ---
 
 The official `codex` plugin runs embedded OpenAI agent turns through Codex
-app-server instead of the built-in OpenClaw harness. Codex owns the
+app-server instead of the built-in Guild harness. Codex owns the
 low-level agent session: native thread resume, native tool continuation,
-native compaction, and app-server execution. OpenClaw still owns chat
-channels, session files, model selection, OpenClaw dynamic tools, approvals,
+native compaction, and app-server execution. Guild still owns chat
+channels, session files, model selection, Guild dynamic tools, approvals,
 media delivery, and the visible transcript mirror.
 
 If Codex discards an unused native thread, the next turn starts a replacement
 through the existing thread lifecycle and logs a warning. A binding with recorded
 conversation history is preserved when its native thread cannot be found;
-OpenClaw reports the error instead of silently starting over.
+Guild reports the error instead of silently starting over.
 
 Managed inference proxy restarts do not replace an otherwise reusable native
 thread. Thread identity uses the proxy's upstream provider and routing policy, not
@@ -43,7 +43,7 @@ hook handling, and transcript provenance. Constructed messages are persisted
 through the existing scoped transcript APIs; the shared projection helpers do
 not own storage.
 
-During `initialize`, OpenClaw uses `capabilities.optOutNotificationMethods` to
+During `initialize`, Guild uses `capabilities.optOutNotificationMethods` to
 suppress unused app-server notifications before they reach the transport and JSON
 decoder. This includes cumulative turn diffs; file-change items still carry the
 individual changes. The plugin's notification policy owns the exact method list.
@@ -148,7 +148,7 @@ loading error and asks the caller to retry. The shared hydration continues in th
 background. Partial or invalid saved caches are rebuilt before their rows are
 shown, and initial retries preserve positions already used in continuation cursors.
 The index persists reconstructible display rows and file fingerprints through
-plugin state in the OpenClaw SQLite database. A valid complete snapshot serves a
+plugin state in the Guild SQLite database. A valid complete snapshot serves a
 recent unfiltered page without a native request, including on remote app-servers.
 Background work reconciles changed files and native metadata after snapshot restoration. A
 database-only native metadata walk recovers changes made while the Gateway was
@@ -336,18 +336,18 @@ The resident limiter bounds the admitted result, not this predecode peak. Normal
 catalog writes contain only the much smaller bounded row shape; resolving the
 generic peak requires a paged state API.
 
-Pasted text saved as a `.txt` attachment is extracted by OpenClaw and included in
+Pasted text saved as a `.txt` attachment is extracted by Guild and included in
 the current turn as untrusted external content, subject to the existing file
 extraction limits. Extracted attachments use the sender's filename in model context,
 even when the stored or staged copy has a generated name. This also applies to
 adopted and forked Codex sessions with locked model selection. Images continue
 through Codex's native image input.
 
-For an unsandboxed local Codex process with file-read permission, OpenClaw also
+For an unsandboxed local Codex process with file-read permission, Guild also
 supplies verified paths to saved documents. Codex can process the complete file
-when inline extraction is bounded. OpenClaw adds the paths to the admitted native
+when inline extraction is bounded. Guild adds the paths to the admitted native
 input without changing its stored attachment references or transcript text.
-If the path note cannot fit the native input budget, OpenClaw omits it and retains
+If the path note cannot fit the native input budget, Guild omits it and retains
 the original request and inline attachment context.
 JSON escapes keep mention characters in attachment metadata from selecting skills
 or plugins while preserving the decoded filenames and paths.
@@ -357,7 +357,7 @@ admission. This does not expand workspace-only policies or expose Gateway paths
 to remote app-servers.
 
 Remote Codex app-servers can run on a different machine from the Gateway. Set
-`remoteWorkspaceRoot` to validate remote workspace attachment paths. OpenClaw
+`remoteWorkspaceRoot` to validate remote workspace attachment paths. Guild
 transfers authoritative attachment bytes over the existing app-server connection
 using a fixed, no-shell `command/exec` reader. The reader rejects symlinks,
 enforces file and response size limits before allocation, and stages immutable
@@ -379,20 +379,20 @@ authored provider request override. Valid model-scoped `params.fastMode` /
 controls, so they do not count as authored provider request params or select a
 runtime by themselves. See
 [OpenAI implicit agent runtime](/providers/openai/runtimes#implicit-agent-runtime).
-If Codex owns auth before Platform versus ChatGPT routing is known, OpenClaw
+If Codex owns auth before Platform versus ChatGPT routing is known, Guild
 still requires every candidate route to declare Codex compatibility. Native
 auth ownership alone never bypasses that route check.
 
-When no OpenClaw sandbox is active, OpenClaw starts Codex app-server threads
+When no Guild sandbox is active, Guild starts Codex app-server threads
 with Codex native code mode enabled (code-mode-only stays off by default), so
-native workspace/code capabilities remain available alongside OpenClaw
+native workspace/code capabilities remain available alongside Guild
 dynamic tools routed through the app-server `item/tool/call` bridge. An
-ordinary OpenClaw sandbox or restricted tool policy disables native code mode
+ordinary Guild sandbox or restricted tool policy disables native code mode
 unless you opt into the experimental sandbox exec-server path. The effective
 tool profile must allow all native shell and filesystem capabilities: `coding`
 and `full` do, while `messaging` and `minimal` disable the native surface. Agent
 and provider profile overrides and explicit tool restrictions still apply.
-Selecting a managed GitHub Identity also uses OpenClaw's host-owned tools instead
+Selecting a managed GitHub Identity also uses Guild's host-owned tools instead
 of native Code Mode. The same exec owner used by the built-in runtime binds the
 selected profile at child launch, preserves approval and caller lifetime checks,
 and reports an unavailable profile without falling back to native GitHub auth.
@@ -404,7 +404,7 @@ selection and command approval never export that credential to the node.
 
 `openclaw agent exec` also uses host-owned tools so its one-shot cleanup can
 join every command it starts. The generic `--code-mode` setting does not enable
-Codex native Code Mode; `codeModeEngaged` reports OpenClaw Code Mode, not the
+Codex native Code Mode; `codeModeEngaged` reports Guild Code Mode, not the
 Codex harness's native surface.
 
 For one-shot runs without native commands, cleanup closes app-server stdin and
@@ -426,7 +426,7 @@ repeat a completed call. Configured code-mode-only threads receive the original
 `exec` / `ALL_TOOLS` discovery guidance.
 
 Sandbox turns also use these tools when Codex allows only managed hooks and cannot
-install the native process-admission hook. OpenClaw selects this existing execution
+install the native process-admission hook. Guild selects this existing execution
 path before preparing the tool catalog and prompt. Existing policies that require
 other enforcing native hooks still require their normal preflight to pass.
 
@@ -442,20 +442,20 @@ existing conversation after an upgrade. To retain a limited profile, use a
 Gateway-managed conversation or runtime with a compatible execution environment.
 If native shell and filesystem access is intended, the operator can choose
 `coding` or `full`. Other explicit tool and sandbox restrictions still apply;
-an explicit finite tool allowlist still blocks native execution. OpenClaw does
+an explicit finite tool allowlist still blocks native execution. Guild does
 not broaden tool access or replace externally owned threads automatically.
 
 Scheduled and other runtime tool allowlists use the same aliases, groups, and
-wildcards as the OpenClaw harness, including `cron`, `group:runtime`, and `web_*`.
+wildcards as the Guild harness, including `cron`, `group:runtime`, and `web_*`.
 An explicit empty runtime allowlist disables tools. Independent restrictions
-must all permit a tool before OpenClaw registers it with Codex.
+must all permit a tool before Guild registers it with Codex.
 
 Eligible native-shell turns also retain `gateway_exec` and `gateway_process`
-as a distinct OpenClaw execution path. Use `gateway_exec` only when a command
-needs OpenClaw-managed Gateway environment access, including Secret Store
+as a distinct Guild execution path. Use `gateway_exec` only when a command
+needs Guild-managed Gateway environment access, including Secret Store
 agent-readable environment values or protected egress sentinels. It is pinned
-to the Gateway host and follows OpenClaw exec policy. `gateway_process` uses the
-existing per-session OpenClaw process scope for background follow-up. Prefer
+to the Gateway host and follows Guild exec policy. `gateway_process` uses the
+existing per-session Guild process scope for background follow-up. Prefer
 Codex native shell for ordinary local work.
 
 A native shell command can yield a session handle before it exits. When a
@@ -488,7 +488,7 @@ side-run restrictions. Native descendants retain host-captured request custody
 after their foreground parent finishes; restored observations without that
 custody cannot acquire cancellation authority from session or run IDs alone.
 
-With the OpenClaw sandbox
+With the Guild sandbox
 exec-server, cleanup stops the concrete processes admitted by that turn and
 preserves independent background work in the same reused thread. Each process
 retains its original source until settlement, including after foreground
@@ -505,33 +505,33 @@ claiming cleanup succeeded. Inspect that thread's running terminals before
 starting more work. This uses Codex's terminal ownership. It does not guarantee
 cleanup of commands that deliberately detach from that ownership.
 
-With the default `tools.exec.host: "auto"` and no active OpenClaw sandbox,
+With the default `tools.exec.host: "auto"` and no active Guild sandbox,
 Codex also receives `node_exec` when a connected node supports `system.run`.
 Offline paired devices and devices without shell support do not expose this tool.
 When a node is configured, that binding must resolve to an eligible node. Native shell
 remains on the Codex app-server host and workspace
 (Gateway-local for the default stdio deployment). `node_exec` selects the sole
 connected node that supports `system.run`, or requires a name or id when several
-are eligible. It keeps OpenClaw's node approval policy in force and waits for the
+are eligible. It keeps Guild's node approval policy in force and waits for the
 remote command to finish. Remote-node background follow-up is not available. If
 a finite runtime allowlist disables native Code Mode and leaves the turn without
-an execution environment, OpenClaw keeps its policy-filtered `exec` and
+an execution environment, Guild keeps its policy-filtered `exec` and
 `process` tools available instead for direct, unsandboxed execution.
 
 When `tools.exec.host: "node"` or `/exec host=node` makes the node the session
-default, OpenClaw hides the Codex-native shell and exposes `node_exec` only while
+default, Guild hides the Codex-native shell and exposes `node_exec` only while
 the node target is eligible. If it is unavailable, reconnect the configured node
-or explicitly change the exec host. OpenClaw does not silently fall back to the
+or explicitly change the exec host. Guild does not silently fall back to the
 app-server or Gateway machine.
 
-`gateway_exec` is not exposed when an active OpenClaw sandbox, a node-default
+`gateway_exec` is not exposed when an active Guild sandbox, a node-default
 execution policy, memory-flush restrictions, tool allow/deny policy, or
 `codexDynamicToolsExclude` would make Gateway host access a bypass. Secret
 Store environment values never enter the Codex app-server process, native
 shell, sandbox exec-server, ACP children, sandbox exec, or node exec.
 
 This Codex-native feature is separate from
-[OpenClaw Code Mode](/tools/code-mode), a separate JavaScript runtime with its
+[Guild Code Mode](/tools/code-mode), a separate JavaScript runtime with its
 own automatic per-model activation and explicit overrides. It has a different
 `exec` input shape. For the
 broader model/provider/runtime split, start with
@@ -551,11 +551,11 @@ Proxy launch arguments are rejected to avoid changing a shared daemon's login.
 ## Native subagent status
 
 Native Codex subagents use Codex's execution and collaboration controls, not
-OpenClaw's retired Tasks view. Their current execution, assignment result, and
+Guild's retired Tasks view. Their current execution, assignment result, and
 result delivery remain separate facts.
 
 Once every native child has finished and its result has been captured, pending
-result delivery no longer prevents the parent from resuming. OpenClaw retains
+result delivery no longer prevents the parent from resuming. Guild retains
 those results for delivery and retry. Running children still protect the parent
 subscription. Interrupted assignments remain resumable without pinning an idle
 parent. Admitted resumed execution reacquires protection before inference, even
@@ -575,7 +575,7 @@ Follow-up work after a native child has finished creates a separate assignment
 on the same Codex thread. Earlier results and their delivery status remain intact.
 The native thread retains its conversation; there is no shared Tasks transcript
 viewer. Interrupted work keeps its assignment identity when the native turn resumes.
-If a recovered turn's end is still unknown, OpenClaw waits for native history or
+If a recovered turn's end is still unknown, Guild waits for native history or
 an end event before deciding whether later work resumes that assignment or starts
 a new one. Older assignments without enough native turn information remain
 unresolved instead of borrowing another turn's result.
@@ -583,49 +583,49 @@ unresolved instead of borrowing another turn's result.
 Pending native assignments retain their run, child-thread, native-parent, and
 known native-turn identities in metadata on the existing parent binding. This
 adds no SQL table and does not migrate old Tasks rows. On parent registration,
-OpenClaw can restore observation from those saved identities and native history
+Guild can restore observation from those saved identities and native history
 only under fresh completion authority for the same requester session, lifecycle,
 and connection. Native-parent thread rotation can preserve those assignments;
 resetting the requester or changing the connection does not adopt them. Missing
 assignment metadata is not reconstructed from retired Tasks history.
 
-For Codex V1 follow-ups, OpenClaw retains a successful submission receipt with
+For Codex V1 follow-ups, Guild retains a successful submission receipt with
 the parent binding until it records the matching native turn as an assignment.
 This allows recovery when the parent yields or the Gateway restarts before observing
 the child turn. A receipt alone does not keep an idle native connection alive.
 Observation follows the existing warm-thread lifetime; an unmatched receipt
 remains available for later recovery. Resetting the parent or replacing its native connection
-invalidates these receipts. Before downgrading OpenClaw, let pending native work
+invalidates these receipts. Before downgrading Guild, let pending native work
 settle: older versions can read the binding but may discard its recovery receipts
 when updating it.
 
 Closing a native child applies to the assignment selected when the close starts.
-OpenClaw waits for Codex to confirm that the child's runtime is absent before
+Guild waits for Codex to confirm that the child's runtime is absent before
 marking unfinished work canceled; a delayed close cannot cancel a later assignment.
 If confirmation is unavailable, the close remains unresolved; retry the close
 request rather than treating it as successful cancellation.
 Native result receipts do not identify the child's turn. If an earlier result
 is still being recovered or repeated identical results make a receipt ambiguous,
-OpenClaw preserves the later pending delivery instead of risking a lost result;
+Guild preserves the later pending delivery instead of risking a lost result;
 this can cause an additional continuation.
 
 Codex owns native subagent execution and controls. Follow up through the parent
 session, which can use Codex's native collaboration tools. For an admitted native
-assignment, OpenClaw's harness observes the child and routes results after the
-parent yields. The native foreground parent already receives completion messages, so OpenClaw does not
-send another continuation for a result it has consumed. Explicit OpenClaw or ACP
+assignment, Guild's harness observes the child and routes results after the
+parent yields. The native foreground parent already receives completion messages, so Guild does not
+send another continuation for a result it has consumed. Explicit Guild or ACP
 delegation continues to use `sessions_spawn`. Stored submission and result
 receipts are recovery evidence, not permission to adopt a child or deliver to a
 replacement parent.
 
 When a native child spawns its own child, Codex delivers that grandchild's result
-to the immediate native parent. OpenClaw retires the completed assignment without
+to the immediate native parent. Guild retires the completed assignment without
 another root continuation, including after restart when native lineage can be
 verified. Unavailable lineage leaves the assignment pending for later recovery;
 native-parent rotation alone does not prove nested delivery.
 
 For native Codex V1 agents, a completed `wait` result also records delivery to
-the foreground parent. OpenClaw does not start another continuation for that
+the foreground parent. Guild does not start another continuation for that
 same child result after the parent replies.
 
 ## Requirements
@@ -716,7 +716,7 @@ Then check Codex app-server state:
 /codex binding
 ```
 
-After installing or updating OpenClaw, explicitly verify the managed package
+After installing or updating Guild, explicitly verify the managed package
 binary before cutover:
 
 ```bash
@@ -725,10 +725,10 @@ openclaw doctor --lint --only codex/managed-app-server --json
 
 For an effective Codex route using the managed stdio app-server, this
 default-disabled check resolves the platform-native executable and requires the
-exact Codex version pinned by OpenClaw. It does not execute custom, remote, or
+exact Codex version pinned by Guild. It does not execute custom, remote, or
 macOS desktop-owned app-servers.
 
-`/status` reports the resolved OpenClaw Fast policy (`on`, `off`, or `auto`)
+`/status` reports the resolved Guild Fast policy (`on`, `off`, or `auto`)
 and the selected runtime. It does not report the upstream service tier actually
 honored or returned for a completed request. `/codex binding` reports the
 attached native thread and current model settings. `/codex status` reports
@@ -744,7 +744,7 @@ Ordinary `gpt-5.6-luna` and Luna Reserve (`gpt-reserve`) are separate routes.
 Selecting ordinary Luna does not consume Reserve merely because its quota has
 capacity. Turning Fast off changes the requested service tier, not the model route.
 
-OpenClaw currently reports the Reserve bucket when Codex returns it, but does not
+Guild currently reports the Reserve bucket when Codex returns it, but does not
 implement the backend-authorized Reserve transition and recovery flow. Do not
 force the hidden Reserve model or treat an unused counter as authorization.
 Account and client eligibility remain backend decisions.

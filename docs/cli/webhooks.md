@@ -20,7 +20,7 @@ openclaw webhooks gmail run   [--account <email>] [...]
 
 | Subcommand    | Description                                                                           |
 | ------------- | ------------------------------------------------------------------------------------- |
-| `gmail setup` | One-time wizard: Gmail watch, Pub/Sub topic/subscription, and OpenClaw hook delivery. |
+| `gmail setup` | One-time wizard: Gmail watch, Pub/Sub topic/subscription, and Guild hook delivery. |
 | `gmail run`   | Run `gog gmail watch serve` plus the watch auto-renew loop in the foreground.         |
 
 <Note>
@@ -59,12 +59,12 @@ This command connects Gmail transport but does not create a restricted reader ag
 | `--label <label>`       | `INBOX`                | Gmail label to watch.                                                                                                                                                                  |
 | `--push-endpoint <url>` | (none)                 | Explicit Pub/Sub push endpoint. Skips Tailscale endpoint setup; use `--tailscale off` for externally managed exposure. The URL is used as supplied, including any required push token. |
 
-### OpenClaw delivery options
+### Guild delivery options
 
 | Flag                   | Default                                       | Description                                                                      |
 | ---------------------- | --------------------------------------------- | -------------------------------------------------------------------------------- |
-| `--hook-url <url>`     | `hooks.gmail.hookUrl`, then local Gateway URL | OpenClaw webhook URL; generated fallback uses `hooks.path` and the Gateway port. |
-| `--hook-token <token>` | `hooks.token`, or a generated token           | OpenClaw webhook token.                                                          |
+| `--hook-url <url>`     | `hooks.gmail.hookUrl`, then local Gateway URL | Guild webhook URL; generated fallback uses `hooks.path` and the Gateway port. |
+| `--hook-token <token>` | `hooks.token`, or a generated token           | Guild webhook token.                                                          |
 | `--push-token <token>` | `hooks.gmail.pushToken`, or a generated token | Separate token authenticating Pub/Sub to `gog gmail watch serve`.                |
 
 <a id="gog-watch-serve-options" />
@@ -108,7 +108,7 @@ openclaw webhooks gmail run --account you@example.com
 
 Starts the Gmail watch and runs `gog gmail watch serve` plus periodic watch renewal in the foreground. Unexpected serve-process exits continue to restart after 5 seconds. Bind conflicts retry after 5, 10, and 20 seconds; if all three retries fail to bind, an error is logged and restarts stop, but watch renewal continues. Run only one watcher per listener, and stop the conflicting process before restarting this command. Ctrl-C or SIGTERM cancels pending restarts and renewal work and shuts down the serve process tree. Investigate repeated exits in the logs.
 
-`run` accepts the same Pub/Sub, OpenClaw delivery, `gog gmail watch serve`, and Tailscale flags as `setup`, except:
+`run` accepts the same Pub/Sub, Guild delivery, `gog gmail watch serve`, and Tailscale flags as `setup`, except:
 
 - `--account` is **optional** on `run`. It falls back to `hooks.gmail.account`.
 - `run` does **not** accept `--project`, `--push-endpoint`, or `--json`.
@@ -119,7 +119,7 @@ Starts the Gmail watch and runs `gog gmail watch serve` plus periodic watch rene
 | Category                | Flags                                                                            |
 | ----------------------- | -------------------------------------------------------------------------------- |
 | Pub/Sub                 | `--account`, `--topic`, `--subscription`, `--label`                              |
-| OpenClaw delivery       | `--hook-url`, `--hook-token`, `--push-token`                                     |
+| Guild delivery       | `--hook-url`, `--hook-token`, `--push-token`                                     |
 | `gog gmail watch serve` | `--bind`, `--port`, `--path`, `--include-body`, `--max-bytes`, `--renew-minutes` |
 | Tailscale               | `--tailscale`, `--tailscale-path`, `--tailscale-target`                          |
 

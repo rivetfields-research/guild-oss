@@ -15,7 +15,7 @@ For WSL2 Gateway + Windows Chrome split-host setups, see
 ## Inspection times out but screenshots work
 
 Snapshots and page-text reads use a browser automation connection that can become
-stale even while tab listing and screenshots still work. OpenClaw reconnects once
+stale even while tab listing and screenshots still work. Guild reconnects once
 when that connection can no longer resolve the requested tab. Unresponsive sibling
 tabs share one target-inspection wait instead of adding a separate wait per tab.
 
@@ -37,7 +37,7 @@ supported.
 
 These are different failure classes and they point to different code paths.
 
-- **CDP startup or readiness failure** means OpenClaw cannot confirm that the browser control plane is healthy.
+- **CDP startup or readiness failure** means Guild cannot confirm that the browser control plane is healthy.
 - **Navigation SSRF block** means the browser control plane is healthy, but a page navigation target is rejected by policy.
 
 Common examples:
@@ -68,7 +68,7 @@ How to read the results:
 Important behavior details:
 
 - Browser config defaults to an SSRF policy object that blocks disallowed destinations even when you do not configure `browser.ssrfPolicy`.
-- For the local loopback `openclaw` managed profile, CDP health checks intentionally skip browser SSRF reachability enforcement for OpenClaw's own local control plane.
+- For the local loopback `openclaw` managed profile, CDP health checks intentionally skip browser SSRF reachability enforcement for Guild's own local control plane.
 - After launching a local managed browser, readiness checks allow up to 1.5 seconds per HTTP request and 2 seconds per WebSocket stage to tolerate Gateway scheduling delays. The readiness retry window is eight seconds; checks near its end use shorter timeouts.
 - Later operations use the same readiness allowance for an owned managed browser before deciding it needs a restart. Stopping a profile aborts its pending discovery and readiness checks; canceling one caller waiting for a shared start does not stop that shared launch.
 - Navigation protection is separate. A successful `start` or `tabs` result does not mean a later `open` or `navigate` target is allowed.
@@ -76,7 +76,7 @@ Important behavior details:
 
 Resetting or deleting a local managed profile stops a verified browser left by an
 earlier Gateway runtime before moving its data. If a live profile owner cannot be
-verified or stopped, OpenClaw preserves the profile data and reports the reason.
+verified or stopped, Guild preserves the profile data and reports the reason.
 Close the browser using that profile and check its Chromium lock before retrying.
 Locks naming another hostname remain unverified, including after a machine rename;
 starting the browser also preserves that locked profile's preferences.

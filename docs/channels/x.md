@@ -21,7 +21,7 @@ not supported.
 ## Setup
 
 The plugin is bundled with builds that include `extensions/x`. To add it to an
-OpenClaw 2026.9.8 installation from a local checkout:
+Guild 2026.9.8 installation from a local checkout:
 
 ```bash
 openclaw plugins install --link ./extensions/x
@@ -298,12 +298,12 @@ Each guest mention gets a separate channel session and the quoted X thread
 context. It does not reuse a maintainer's conversation history, permission mode,
 root directory, or selected skills. Maintainers keep their existing sessions,
 tools, and work-session replies. Guest replies may cite documentation URLs, but
-OpenClaw never appends a work-session link to a guest reply.
+Guild never appends a work-session link to a guest reply.
 
 ### Repository containment
 
 Tool names alone do not confine filesystem reads. Configure the X front-door
-agent's `cwd` and `workspace` to the OpenClaw clone and enable the core's
+agent's `cwd` and `workspace` to the Guild clone and enable the core's
 workspace-only file guard. The supported guest setup also disables selected
 skills and Docker/remote sandbox mode: skill directories and sandbox mounts are
 explicit read exceptions in core and can expose files outside that clone.
@@ -626,7 +626,7 @@ account and the app has `tweet.write`. Inspect the error before retrying a
 partially sent reply chain.
 
 Failures before a reply POST can retry safely. If a POST's outcome is uncertain,
-OpenClaw keeps that uncertainty instead of automatically sending the reply again.
+Guild keeps that uncertainty instead of automatically sending the reply again.
 Check X before manually retrying an uncertain or partially sent reply.
 
 ## Related

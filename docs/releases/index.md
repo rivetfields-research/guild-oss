@@ -1,3 +1,5 @@
+> These are release notes of the engine Guild is built on (OpenClaw), from before Guild. Guild's own changes are in [CHANGELOG.md](../../CHANGELOG.md).
+
 ---
 title: "Release notes"
 summary: "OpenClaw release notes, complete Markdown changelogs, and contribution records."

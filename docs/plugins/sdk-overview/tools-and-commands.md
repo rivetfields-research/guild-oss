@@ -17,7 +17,7 @@ Use [`defineToolPlugin`](/plugins/tool-plugins) for simple tool-only plugins
 with fixed tool names. Use `api.registerTool(...)` directly for mixed plugins
 or fully dynamic tool registration.
 
-When OpenClaw invokes a plugin tool with an `AbortSignal` inside a managed
+When Guild invokes a plugin tool with an `AbortSignal` inside a managed
 operation, cancellation callbacks retain the executing plugin's runtime context
 and the original cancellation reason. The tool can return a result before
 already-started SDK work finishes; that work remains owned until its cleanup
@@ -58,7 +58,7 @@ after the handler returns. Already accepted operations still finish their
 settlement and cleanup. Ordinary authorized read commands and explicit Gateway
 scope checks retain their existing behavior.
 
-For native Discord commands, OpenClaw lowercases the selected command name and
+For native Discord commands, Guild lowercases the selected command name and
 skips names longer than 32 characters with a diagnostic. Use
 `nativeNames: { discord: "short-name" }` when the primary name is longer. Slack
 retains its selected alias spelling.

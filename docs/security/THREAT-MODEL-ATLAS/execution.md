@@ -1,5 +1,5 @@
 ---
-summary: "OpenClaw execution threats (AML.TA0005): T-EXEC-001, T-EXEC-002, T-EXEC-003, T-EXEC-004"
+summary: "Guild execution threats (AML.TA0005): T-EXEC-001, T-EXEC-002, T-EXEC-003, T-EXEC-004"
 title: "Execution (AML.TA0005)"
 read_when:
   - Reviewing execution threats against an OpenClaw deployment

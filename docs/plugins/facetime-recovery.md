@@ -8,7 +8,7 @@ title: "FaceTime recovery and removal"
 
 This procedure removes the FaceTime plugin's native artifacts and describes
 the separate operator actions needed to restore the Mac's standard security
-posture. OpenClaw never changes SIP automatically.
+posture. Guild never changes SIP automatically.
 
 ## Remove driver and helper artifacts
 

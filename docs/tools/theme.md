@@ -1,5 +1,5 @@
 ---
-summary: "Let an agent select plugin themes or create a personal OpenClaw theme"
+summary: "Let an agent select plugin themes or create a personal Guild theme"
 title: "Theme"
 sidebarTitle: "Theme"
 read_when:
@@ -8,7 +8,7 @@ read_when:
   - You need the theme catalog and profile selection contract
 ---
 
-The `theme` tool lets an agent list, inspect, select, and create OpenClaw
+The `theme` tool lets an agent list, inspect, select, and create Guild
 appearance themes. Settings and the agent use the same catalog of built-in,
 plugin, and personal themes. Theme descriptions explain their palette,
 typography, and character so the agent can choose a theme from a request such

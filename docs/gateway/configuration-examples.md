@@ -1,5 +1,5 @@
 ---
-summary: "Schema-accurate configuration examples for common OpenClaw setups"
+summary: "Schema-accurate configuration examples for common Guild setups"
 read_when:
   - Learning how to configure OpenClaw
   - Looking for configuration examples

@@ -106,7 +106,7 @@ within that same ownership scope. Its own maintenance window does not trigger a
 lock wait or an offline-maintenance refusal; requester revocation still stops repair.
 
 When maintenance cannot acquire state ownership, Doctor includes the underlying
-schema or filesystem error. A shared-state database from a newer OpenClaw build
+schema or filesystem error. A shared-state database from a newer Guild build
 stays unchanged; rerun Doctor with a build that supports that database version.
 
 If Doctor's output pipe closes (for example, `openclaw doctor --fix | head -20`),
@@ -158,7 +158,7 @@ the failed native check:
   Keep the same `HOME`, `OPENCLAW_STATE_DIR`, and `OPENCLAW_CONFIG_PATH` selectors
   used by the service. See [Existing system LaunchDaemons](/gateway#existing-system-launchdaemons).
 
-OpenClaw does not manage custom system LaunchDaemons. Running Doctor as root
+Guild does not manage custom system LaunchDaemons. Running Doctor as root
 with another account's `HOME` does not add that capability and can create
 root-owned state files.
 

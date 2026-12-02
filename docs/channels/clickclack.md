@@ -6,13 +6,13 @@ read_when:
 title: "ClickClack"
 ---
 
-ClickClack connects OpenClaw to a self-hosted ClickClack workspace through first-class ClickClack bot tokens.
+ClickClack connects Guild to a self-hosted ClickClack workspace through first-class ClickClack bot tokens.
 
-Use this when you want an OpenClaw agent to appear as a ClickClack bot user. ClickClack supports independent service bots and user-owned bots; user-owned bots keep an `owner_user_id` and receive only the token scopes you grant.
+Use this when you want an Guild agent to appear as a ClickClack bot user. ClickClack supports independent service bots and user-owned bots; user-owned bots keep an `owner_user_id` and receive only the token scopes you grant.
 
 ## Quick setup
 
-In ClickClack, open **Workspace settings → Integrations → OpenClaw**, create a
+In ClickClack, open **Workspace settings → Integrations → Guild**, create a
 bot using **Setup code (recommended)**, and copy the generated command:
 
 ```bash
@@ -26,17 +26,17 @@ exact claim endpoint instead:
 openclaw channels add clickclack --code 'https://api.example.com/services/clickclack/api/bot-setup-codes/claim#XXXX-XXXX-XXXX'
 ```
 
-The setup code is single-use and expires after 10 minutes. OpenClaw claims it,
+The setup code is single-use and expires after 10 minutes. Guild claims it,
 receives the newly minted bot token and workspace settings, saves the account,
 verifies the connection, and reports whether the running gateway picked it up.
-For versioned exact endpoints, OpenClaw validates and saves the API
+For versioned exact endpoints, Guild validates and saves the API
 base returned by ClickClack, including any path prefix. The setup code itself is
-not stored in OpenClaw config.
+not stored in Guild config.
 
 Setup-code claims use HTTPS for public servers. Plain HTTP is also supported for
 local installations on loopback addresses such as `localhost` and `127.0.0.1`.
 
-If OpenClaw is already running, ClickClack connects automatically and no second
+If Guild is already running, ClickClack connects automatically and no second
 command is needed. Otherwise, start it with:
 
 ```bash
@@ -61,7 +61,7 @@ failed check does not discard the configuration.
 
 ### Alternative: manual token
 
-Choose **Manual token** in ClickClack when configuring a non-OpenClaw client or
+Choose **Manual token** in ClickClack when configuring a non-Guild client or
 when you explicitly need to manage the token yourself:
 
 ```bash
@@ -138,7 +138,7 @@ id (`wsp_...`), slug, or name; the gateway resolves it to the id at startup.
 
 ### Keep an auth-gated public hostname
 
-Use `apiBaseUrl` when ClickClack and the OpenClaw gateway run on the same host
+Use `apiBaseUrl` when ClickClack and the Guild gateway run on the same host
 but the public ClickClack hostname is protected by an authentication gateway
 such as Cloudflare Access:
 
@@ -155,7 +155,7 @@ such as Cloudflare Access:
 }
 ```
 
-The public hostname can remain fully auth-gated for browser users. OpenClaw
+The public hostname can remain fully auth-gated for browser users. Guild
 uses the loopback endpoint for REST requests, setup verification, and the
 realtime WebSocket, while discussion `embedUrl` and `openUrl` links continue to
 use the public `baseUrl`. If `apiBaseUrl` is omitted, all traffic uses
@@ -203,7 +203,7 @@ Each account opens its own ClickClack realtime connection and uses its own bot t
 
 ## Session discussions
 
-Enable discussions on one ClickClack account to give each OpenClaw session a
+Enable discussions on one ClickClack account to give each Guild session a
 dedicated ClickClack channel. The account token must include
 `channels:write` (the `bot:admin` bundle includes it); the normal `bot:write`
 setup token cannot create or synchronize channels.
@@ -241,7 +241,7 @@ Opening a discussion creates a public ClickClack channel marked as externally
 managed. The plugin keeps the session label and category in sync, but channel
 lifecycle remains independent. Clearing the session category
 moves the channel back to the configured default section. Archiving, resetting,
-or deleting an OpenClaw session never archives or replaces the ClickClack
+or deleting an Guild session never archives or replaces the ClickClack
 channel. ClickClack owns channel archive and restore independently. The plugin
 reconciles bindings when discussion RPCs are used and approximately once per
 minute while any bindings exist.
@@ -253,7 +253,7 @@ main session to observe and can use `sessions_history` and `session_status`
 when people in the discussion ask it to relay or steer the main session.
 The binding separates durable room identity from its replaceable session
 attachment. The side-session peer identity and scoped grant include the exact
-concrete OpenClaw session id, so resetting a reusable session key rotates the
+concrete Guild session id, so resetting a reusable session key rotates the
 attachment and cannot reuse the old side transcript. The ClickClack channel id,
 URL, history, and ownership reference remain unchanged. Messages arriving
 through an inactive, disabled, or retargeted attachment are dropped instead of
@@ -274,7 +274,7 @@ and hook are the authorization boundary.
 
 The ClickClack server must support managed-channel fields (`external_managed`,
 `external_ref`, `external_url`, and `sidebar_section`) on channel creation and
-updates and return them in channel responses. OpenClaw verifies that contract
+updates and return them in channel responses. Guild verifies that contract
 before persisting a binding. If a create response is lost, the next open adopts
 the channel by its server-enforced `external_ref` instead of creating another.
 Until that outcome is reconciled, the pending reservation quarantines
@@ -282,7 +282,7 @@ otherwise-unbound events in the destination workspace. The coarse reconciler
 adopts the channel when the logical session is active, including after its
 concrete session id changes; it clears the reservation when no remote channel
 was created.
-That reference contains a durable per-OpenClaw-installation namespace plus a
+That reference contains a durable per-Guild-installation namespace plus a
 hash of the session key, ClickClack destination, and durable
 binding generation. Separate gateways cannot adopt each other's channels,
 while concrete session resets keep the same channel. An account or workspace
@@ -293,7 +293,7 @@ channel link on the next reconciliation pass. Changing
 `discussions.workspace` releases the old attachment before a channel can be
 opened in the new workspace. It never archives the old room. If the token was
 replaced with a workspace-scoped credential that cannot access the old
-workspace, OpenClaw records the old channel as revoked and releases the binding
+workspace, Guild records the old channel as revoked and releases the binding
 without trying the replacement token.
 
 The attached main session also receives a pull-only `discussion` tool. It reads
@@ -337,7 +337,7 @@ not needed there.
 
 ## Command menu
 
-At gateway startup, each configured account publishes OpenClaw's native
+At gateway startup, each configured account publishes Guild's native
 commands to ClickClack. They appear in composer autocomplete labeled with the
 bot's handle. The published set is replaced wholesale on each startup,
 including clearing a stale menu when the native command catalog is empty.
@@ -377,7 +377,7 @@ delivery.
 
 Use `agent` mode for cross-service correlation evidence. For an authoritative
 ClickClack message id in the required `msg_<ulid>` format, the channel derives
-the matching OpenClaw run id `clickclack:<message-id>`. Each model call is
+the matching Guild run id `clickclack:<message-id>`. Each model call is
 then visible in diagnostics as `clickclack:<message-id>:model:<n>`; when that
 turn uses ClawRouter, the same model-call id is sent as `X-Request-ID`.
 `model` mode bypasses the normal agent run/session diagnostics and is therefore
@@ -392,11 +392,11 @@ prompts, completions, credentials, or tool output.
 
 ## Durable media delivery
 
-Agent replies containing media use required durable delivery. OpenClaw assigns
+Agent replies containing media use required durable delivery. Guild assigns
 stable per-part message and upload nonces before the first ClickClack write, so
 a retry reuses the same upload and message instead of consuming storage quota
 or publishing duplicates. If an upload already exists after a restart,
-OpenClaw does not reread the original local path or remote media URL.
+Guild does not reread the original local path or remote media URL.
 
 This recovery contract requires a ClickClack server that supports:
 
@@ -408,7 +408,7 @@ This recovery contract requires a ClickClack server that supports:
   owner-scoped nonce and upload.
 
 An older server's generic 404 is not treated as proof that a send is absent.
-OpenClaw leaves the delivery unresolved rather than risking a duplicate; update
+Guild leaves the delivery unresolved rather than risking a duplicate; update
 ClickClack before enabling media-producing agent replies.
 
 ## Native progress and agent activity rows
@@ -465,7 +465,7 @@ the bot in threads it started, while keeping `requireMention: true` for other
 channel messages. You can set this option at the account level or in an exact
 channel or wildcard `groups` entry, using the same precedence above.
 
-OpenClaw applies this override only when it verifies that the native thread's
+Guild applies this override only when it verifies that the native thread's
 root message was authored by the receiving account's bot in the same workspace
 and channel. Threads started by someone else, or whose root cannot be verified,
 keep the ordinary `requireMention` behavior. Participating in a thread does not
@@ -496,7 +496,7 @@ remain eligible without a mention. Bot messages still pass through
 wildcard remains available for human traffic. Self-authored messages are
 always ignored.
 
-Accepted bot messages also pass through OpenClaw's shared bot-pair loop guard.
+Accepted bot messages also pass through Guild's shared bot-pair loop guard.
 Use `botLoopProtection` on the account or `channels.defaults.botLoopProtection`
 to tune its window, budget, cooldown, or enabled state. Group-level `allowBots`
 and `botLoopProtection` values follow the same exact-channel, wildcard, then
@@ -505,7 +505,7 @@ messages share a channel budget, while replies in different ClickClack threads
 use independent thread-root budgets.
 
 ClickClack `agent_commentary` and `agent_tool` activity rows never trigger
-OpenClaw inbound turns, even when their author bot is explicitly allowed.
+Guild inbound turns, even when their author bot is explicitly allowed.
 
 Older ClickClack responses may omit `author.kind`. Those messages intentionally
 remain on the legacy `allowFrom` path: `allowFrom: ["*"]` can admit them, and
@@ -557,7 +557,7 @@ Explicit outbound targets may also carry the `clickclack:` or `cc:` provider pre
 
 Outbound media uses ClickClack's upload API and then attaches the durable upload
 to the created channel message, thread reply, or DM. Local files and supported
-remote media URLs follow OpenClaw's normal media-access policy. Set
+remote media URLs follow Guild's normal media-access policy. Set
 `channels.clickclack.mediaMaxMb` to limit each outbound attachment in MiB;
 `accounts.<id>.mediaMaxMb` overrides the root, then `agents.defaults.mediaMaxMb`
 supplies the fallback. The 64 MiB upload ceiling always applies. Images may be
@@ -584,7 +584,7 @@ ClickClack token scopes are enforced by the ClickClack API.
 - `commands:write`: publish the bot's command menu. Included in current `bot:write` and `bot:admin` bundles and grantable individually.
 - `agent_activity:write`: durable agent activity rows (`agent_commentary` / `agent_tool`). Not inherited by `bot:write` or `bot:admin`; required only when `agentActivity: true` is set.
 
-OpenClaw only needs current `bot:write` for normal agent chat and command-menu sync. Add `agent_activity:write` when enabling [native progress and agent activity rows](#native-progress-and-agent-activity-rows).
+Guild only needs current `bot:write` for normal agent chat and command-menu sync. Add `agent_activity:write` when enabling [native progress and agent activity rows](#native-progress-and-agent-activity-rows).
 
 ## Troubleshooting
 

@@ -26,10 +26,10 @@ configured item registry.
   file and is never accepted in `openclaw.json`.
 - Curated agent registry only. Agents can list configured slugs, but the plugin
   never enumerates a 1Password vault. SecretRef reads are limited to references
-  explicitly stored on registered OpenClaw credential targets.
+  explicitly stored on registered Guild credential targets.
 - Per-slug `auto`, `approve`, or `deny` policy.
 - Approval grants expire. A cached value never bypasses current policy.
-- Every access attempt is recorded in OpenClaw's shared SQLite state. Audit
+- Every access attempt is recorded in Guild's shared SQLite state. Audit
   rows include the supplied reason; keep reasons non-sensitive. The broker
   never copies a fetched value or the service token into an audit row.
 - A successful `get` value reaches the model and remains in tool results and
@@ -60,7 +60,7 @@ Enable the bundled plugin:
 openclaw plugins enable onepassword
 ```
 
-Create the token directory and file under the OpenClaw state directory:
+Create the token directory and file under the Guild state directory:
 
 ```bash
 mkdir -p ~/.openclaw/credentials/onepassword
@@ -143,7 +143,7 @@ Manual provider configuration uses the existing plugin id:
 References use `op://<vault>/<item>/<field>` or
 `op://<vault>/<item>/<section>/<field>`. Vault, item, section, and field names
 may contain spaces. The setup command stores references that do not fit
-OpenClaw's shared exec-id grammar in a plugin-local opaque form and decodes them
+Guild's shared exec-id grammar in a plugin-local opaque form and decodes them
 only inside the resolver. Very long references should use stable 1Password IDs;
 they are shorter and reduce the number of 1Password API requests.
 
@@ -244,7 +244,7 @@ any supplied value, and an unknown value fails the request.
 
 Allow once authorizes only the current tool call. Allow always writes a standing
 grant for that agent and slug to SQLite; other agents must receive their own
-approval. OpenClaw offers allow always only when the caller has a concrete agent
+approval. Guild offers allow always only when the caller has a concrete agent
 identity. The grant expires after `grantTtlHours`, which defaults to 720 hours.
 An unresolved or timed-out approval denies the request; the maximum approval
 wait is 600 seconds. The plugin retains up to 1,024 standing grants; at that

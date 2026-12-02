@@ -115,7 +115,7 @@ read_when:
   </Accordion>
 
   <Accordion title='Do I need to add a "bot account" to a WhatsApp group?'>
-    No. OpenClaw runs on **your own account** - if you are in the group, OpenClaw can see it. By default, group replies are blocked until you allow senders (`groupPolicy: "allowlist"`).
+    No. Guild runs on **your own account** - if you are in the group, Guild can see it. By default, group replies are blocked until you allow senders (`groupPolicy: "allowlist"`).
 
     To restrict group replies to only you:
 

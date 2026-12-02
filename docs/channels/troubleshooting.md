@@ -110,7 +110,7 @@ Full troubleshooting: [Slack troubleshooting](/channels/slack/troubleshooting#tr
 
 | Symptom                              | Fastest check                                           | Fix                                                                   |
 | ------------------------------------ | ------------------------------------------------------- | --------------------------------------------------------------------- |
-| `imsg` missing or fails on non-macOS | `openclaw channels status --probe --channel imessage`   | Run OpenClaw on the Messages Mac or use an SSH wrapper for `cliPath`. |
+| `imsg` missing or fails on non-macOS | `openclaw channels status --probe --channel imessage`   | Run Guild on the Messages Mac or use an SSH wrapper for `cliPath`. |
 | Can send but no receive on macOS     | Check macOS privacy permissions for Messages automation | Re-grant TCC permissions and restart channel process.                 |
 | DM sender blocked                    | `openclaw pairing list imessage`                        | Approve pairing or update allowlist.                                  |
 

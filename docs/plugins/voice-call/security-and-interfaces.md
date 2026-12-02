@@ -84,7 +84,7 @@ Custom `--file` inputs for `latency` and `tail` must be regular files (symlinks
 to regular files are supported). FIFOs and other nonregular inputs are rejected
 without waiting for a writer.
 
-Voice Call JSONL logs are retired pre-July state. Upgrade through OpenClaw
+Voice Call JSONL logs are retired pre-July state. Upgrade through Guild
 2026.9.7 and run `openclaw doctor --fix` to import them into SQLite before
 updating. That release preserves call data, event ordering, and the original
 log as `calls.jsonl.migrated`. Current Doctor preserves any remaining source

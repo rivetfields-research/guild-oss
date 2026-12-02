@@ -1,5 +1,5 @@
 ---
-summary: "OpenClaw persistence threats (AML.TA0006): T-PERSIST-001, T-PERSIST-002, T-PERSIST-003"
+summary: "Guild persistence threats (AML.TA0006): T-PERSIST-001, T-PERSIST-002, T-PERSIST-003"
 title: "Persistence (AML.TA0006)"
 read_when:
   - Reviewing persistence threats against an OpenClaw deployment

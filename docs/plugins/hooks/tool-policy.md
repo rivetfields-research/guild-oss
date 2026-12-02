@@ -310,7 +310,7 @@ on failure.
 
 ### Exec environment hook
 
-`resolve_exec_env` lets plugins contribute environment variables to OpenClaw
+`resolve_exec_env` lets plugins contribute environment variables to Guild
 `exec` tool invocations before the command runs. It is not a hook for every
 harness-native shell. It receives:
 
@@ -342,7 +342,7 @@ Each handler receives the message returned by the previous handler.
 `before_message_write` can return `{ message }` or `{ block: true }` to prevent
 that transcript write. Blocking persistence is not a tool-execution veto.
 
-These hooks operate on OpenClaw-owned transcript writes. They do not rewrite
+These hooks operate on Guild-owned transcript writes. They do not rewrite
 Codex-native tool records; see
 [Codex transcript boundaries](/plugins/codex-harness-runtime#compaction-and-transcript-mirror).
 
@@ -350,7 +350,7 @@ Tool results can include structured `details` for UI rendering, diagnostics,
 media routing, or plugin-owned metadata. Treat `details` as runtime metadata,
 not prompt content:
 
-- OpenClaw strips `toolResult.details` before provider replay and compaction
+- Guild strips `toolResult.details` before provider replay and compaction
   input so metadata does not become model context.
 - Persisted session entries keep only bounded `details`. Oversized details are
   replaced with a compact summary and `persistedDetailsTruncated: true`.

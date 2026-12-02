@@ -8,7 +8,7 @@ title: "Completion"
 
 # `openclaw completion`
 
-Generate shell completion scripts, cache them under OpenClaw state, and optionally install them into your shell profile.
+Generate shell completion scripts, cache them under Guild state, and optionally install them into your shell profile.
 
 ## Usage
 
@@ -44,7 +44,7 @@ Profile changes are staged beside the destination and atomically replace it only
 Profiles must be regular files; symlinks to regular files are supported. Pipes and
 other special files are rejected before reading, so completion does not wait for a writer.
 
-Installed source lines preserve literal cache paths, including spaces, quotes, dollar signs, and backslashes. Reinstalling replaces OpenClaw's previous source line after the state directory changes.
+Installed source lines preserve literal cache paths, including spaces, quotes, dollar signs, and backslashes. Reinstalling replaces Guild's previous source line after the state directory changes.
 
 Installation messages display control characters in profile paths as visible escapes. If the reload command would contain terminal controls, the installer tells you to restart your shell instead; the installed profile still uses the literal path.
 

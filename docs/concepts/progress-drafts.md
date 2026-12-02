@@ -10,7 +10,7 @@ title: "Progress drafts"
 
 Progress drafts turn one channel message into a live status line while an
 agent works, instead of a stack of temporary "still working" replies. Set
-`channels.<channel>.streaming.mode: "progress"` and OpenClaw creates the
+`channels.<channel>.streaming.mode: "progress"` and Guild creates the
 message once real work starts, edits it as the agent reads, plans, calls
 tools, or waits for approval, then delivers the final answer.
 
@@ -84,7 +84,7 @@ replies never show a progress draft; a line appears only for real work updates,
 for example `Bash: run tests`, `Web Search: for "discord edit message"`,
 or `Write: to /tmp/file`.
 
-Final delivery depends on the channel and transport. OpenClaw either finalizes
+Final delivery depends on the channel and transport. Guild either finalizes
 the draft or sends a separate answer and cleans up or stops updating the draft
 (see [Finalization](#finalization)).
 
@@ -208,7 +208,7 @@ empty model content and explicit public channel metadata:
 }
 ```
 
-OpenClaw renders only `progress.text` in the channel progress UI. The normal
+Guild renders only `progress.text` in the channel progress UI. The normal
 tool result still arrives later as `content`/`details` and is the only part
 returned to the model.
 
@@ -238,7 +238,7 @@ fetched content, command output, or page text.
 
 ### Detail mode
 
-OpenClaw uses the same formatter for progress drafts and `/verbose`:
+Guild uses the same formatter for progress drafts and `/verbose`:
 
 ```json5
 {
@@ -385,7 +385,7 @@ priority. With the tool log hidden, tool failures and nonzero exits are hidden
 too; approval requests remain visible.
 
 Progress lines are compacted automatically to reduce chat-bubble reflow while
-the draft is edited, and OpenClaw truncates long lines so repeated draft edits
+the draft is edited, and Guild truncates long lines so repeated draft edits
 do not wrap differently on every update. The default per-line budget is 120
 characters; prose cuts at a word boundary, while long details such as paths or
 raw commands are shortened with a middle ellipsis so the suffix stays visible.
@@ -432,7 +432,7 @@ Add the rolling tool log to the single progress draft:
 }
 ```
 
-With the default `toolProgress: false`, OpenClaw still suppresses the older
+With the default `toolProgress: false`, Guild still suppresses the older
 standalone tool-progress messages for that turn; the draft shows the headline,
 authored text, plan milestones, and approval requests. Discord and Telegram also
 show safe current-operation and delegated-task status. Tool diagnostics
@@ -455,7 +455,7 @@ full runtime-behavior breakdown per channel.
 
 ## Finalization
 
-When the final answer is ready, OpenClaw tries to keep the chat clean:
+When the final answer is ready, Guild tries to keep the chat clean:
 
 - A Telegram or Discord progress draft handed off to accepted announcing subagents stays
   visible after the parent yields and keeps showing child status and prepared
@@ -467,14 +467,14 @@ When the final answer is ready, OpenClaw tries to keep the chat clean:
   channels keep no orphaned tool log above the reply; error finals keep the draft
   as the visible record of the failed turn.
 - If the draft can safely become the final answer (`partial`/`block` modes),
-  OpenClaw edits it in place.
+  Guild edits it in place.
 - Slack's compact progress style posts the final answer as a new message and
   deletes its temporary drafts after confirmed delivery. Failed delivery keeps
   the draft visible.
-- If the channel uses native progress streaming, OpenClaw finalizes that
+- If the channel uses native progress streaming, Guild finalizes that
   stream when the native transport accepts the final text.
 - Otherwise (media, an approval prompt, an explicit reply target, too many
-  chunks, or a failed edit/send) OpenClaw sends the final answer through the
+  chunks, or a failed edit/send) Guild sends the final answer through the
   normal channel delivery path instead of overwriting the draft.
 
 The fallback is intentional: sending a fresh final answer beats losing text,

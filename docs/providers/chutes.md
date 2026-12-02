@@ -8,7 +8,7 @@ read_when:
 ---
 
 [Chutes](https://chutes.ai) exposes open-source model catalogs through an
-OpenAI-compatible API. OpenClaw supports both browser OAuth and API-key auth.
+OpenAI-compatible API. Guild supports both browser OAuth and API-key auth.
 
 | Property         | Value                                                   |
 | ---------------- | ------------------------------------------------------- |
@@ -43,8 +43,8 @@ the Chutes catalog.
         ```bash
         openclaw onboard --auth-choice chutes
         ```
-        OpenClaw launches the browser flow locally, or shows a URL + redirect-paste
-        flow on remote/headless hosts. OAuth tokens auto-refresh through OpenClaw auth
+        Guild launches the browser flow locally, or shows a URL + redirect-paste
+        flow on remote/headless hosts. OAuth tokens auto-refresh through Guild auth
         profiles.
       </Step>
     </Steps>
@@ -66,10 +66,10 @@ the Chutes catalog.
 
 ## Discovery behavior
 
-When Chutes auth is available, OpenClaw queries `GET /v1/models` with that
+When Chutes auth is available, Guild queries `GET /v1/models` with that
 credential and uses the discovered models, cached for 5 minutes per
 credential. A rejected credential produces a catalog authentication failure;
-OpenClaw does not retry anonymously. Other request failures produce an
+Guild does not retry anonymously. Other request failures produce an
 unavailable catalog outcome, not a successful static list. A successful empty
 response stays empty. API-key and OAuth discovery use this same path.
 
@@ -87,7 +87,7 @@ and their prices are preserved when applying provider setup again.
 
 ## Default aliases
 
-OpenClaw registers two convenience aliases for the Chutes catalog:
+Guild registers two convenience aliases for the Chutes catalog:
 
 | Alias           | Target model                           |
 | --------------- | -------------------------------------- |

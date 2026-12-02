@@ -10,8 +10,8 @@ sidebarTitle: "Advanced configuration"
 
 ## GPT-5 prompt contribution
 
-OpenClaw adds a shared GPT-5 prompt contribution to matching GPT-5 and GPT-6
-OpenClaw-assembled prompts (`gpt-5*` and `gpt-6*`, such as the default
+Guild adds a shared GPT-5 prompt contribution to matching GPT-5 and GPT-6
+Guild-assembled prompts (`gpt-5*` and `gpt-6*`, such as the default
 `gpt-6-astra`). The OpenAI plugin setting below controls the friendly style on
 OpenAI-family routes. Older GPT-4.x, `gpt-oss`, o-series, and `codex-mini` model
 ids do not match.
@@ -19,19 +19,19 @@ ids do not match.
 The native Codex app-server harness does not receive the persona/tool-
 discipline behavior contract or the friendly interaction-style overlay through
 developer instructions; native Codex keeps Codex-owned base, model, and
-project-doc behavior, and OpenClaw disables Codex's built-in personality for
+project-doc behavior, and Guild disables Codex's built-in personality for
 native threads so agent workspace personality files stay authoritative.
-OpenClaw contributes only runtime context to native Codex threads: channel
-delivery, OpenClaw dynamic tools, ACP delegation, workspace context, and
-OpenClaw skills. The heartbeat-guidance text from this same contribution is the
+Guild contributes only runtime context to native Codex threads: channel
+delivery, Guild dynamic tools, ACP delegation, workspace context, and
+Guild skills. The heartbeat-guidance text from this same contribution is the
 one exception: native Codex heartbeat turns do get it, injected as dedicated
 collaboration instructions rather than through the shared prompt-contribution
 hook.
 
 The GPT-5 contribution adds a tagged behavior contract for persona
 persistence, execution safety, tool discipline, output shape, completion
-checks, and verification on matching OpenClaw-assembled prompts. Channel-
-specific reply and silent-message behavior stays in the shared OpenClaw system
+checks, and verification on matching Guild-assembled prompts. Channel-
+specific reply and silent-message behavior stays in the shared Guild system
 prompt and outbound delivery policy. The friendly interaction-style layer is
 separate and configurable.
 
@@ -76,12 +76,12 @@ value into `plugins.entries.openai.config.personality` when that key is unset.
 ## Advanced configuration
 
 The `transport` and `serviceTier` examples below are authored embedded-provider
-request settings, so an otherwise eligible `auto` route stays on OpenClaw
+request settings, so an otherwise eligible `auto` route stays on Guild
 instead of selecting Codex implicitly. Valid `fastMode` / `fast_mode` values
 and valid cutoff keys are typed agent-runtime controls and do not select a
 runtime. Runtime-specific examples therefore pin `agentRuntime.id` explicitly.
 The native Codex app-server harness owns its transport and request settings.
-Authored embedded-provider settings can therefore select the declared OpenClaw
+Authored embedded-provider settings can therefore select the declared Guild
 fallback even with explicit `agentRuntime.id: "codex"`; see
 [Runtime selection](/concepts/agent-runtimes#runtime-selection).
 
@@ -98,7 +98,7 @@ fallback even with explicit `agentRuntime.id: "codex"`; see
     | `"websocket"`         | Use a transient WebSocket for the request, with pre-dispatch SSE fallback |
 
     Cached modes keep one eligible connection per session. When the prior
-    request and response still match the current history, OpenClaw sends only
+    request and response still match the current history, Guild sends only
     the new input and references the prior response with
     `previous_response_id`. Otherwise it sends full history without that
     reference.
@@ -109,7 +109,7 @@ fallback even with explicit `agentRuntime.id: "codex"`; see
     rejections `previous_response_not_found`,
     `websocket_connection_limit_reached`, and the Zero Data Retention
     `unsupported_parameter` rejection of `previous_response_id` are safe
-    exceptions: OpenClaw closes the failed socket and retries that turn once
+    exceptions: Guild closes the failed socket and retries that turn once
     over SSE with full history and no rejected `previous_response_id`.
 
     ```json5
@@ -145,21 +145,21 @@ fallback even with explicit `agentRuntime.id: "codex"`; see
   </Accordion>
 
   <Accordion title="Fast mode">
-    OpenClaw exposes a shared fast-mode toggle for `openai/*`:
+    Guild exposes a shared fast-mode toggle for `openai/*`:
 
     - **Chat/UI:** `/fast status|auto|on|off|ultrafast|default`
     - **Config:** `agents.defaults.models["<provider>/<model>"].params.fastMode`
 
     Valid `params.fastMode` / `params.fast_mode` values and valid cutoff keys
     are typed runtime controls. They do not count as authored provider request
-    params and do not select OpenClaw or Codex. The example below pins embedded
-    OpenClaw because it describes a direct provider request.
+    params and do not select Guild or Codex. The example below pins embedded
+    Guild because it describes a direct provider request.
 
-    When enabled on the embedded runtime, OpenClaw maps fast mode to OpenAI API
+    When enabled on the embedded runtime, Guild maps fast mode to OpenAI API
     Fast mode (formerly Priority processing) and sends
     `service_tier = "priority"`. Explicit `/fast ultrafast` or
     `params.fastMode: "ultrafast"` sends `service_tier = "ultrafast"` instead.
-    While Ultrafast is requested, OpenClaw caps the embedded runtime's context
+    While Ultrafast is requested, Guild caps the embedded runtime's context
     budget and Responses server-compaction threshold at **260,000 tokens**. This
     leaves headroom below the tier's serving boundary for output and tool rounds.
     Smaller configured budgets or `responsesCompactThreshold` values still win;
@@ -176,14 +176,14 @@ fallback even with explicit `agentRuntime.id: "codex"`; see
     calls without fast mode. The cutoff defaults to 60 seconds; set
     `params.fastAutoOnSeconds` on the active model to change it.
 
-    For the embedded OpenClaw runtime, the Control UI uses provider model and
+    For the embedded Guild runtime, the Control UI uses provider model and
     route limits when offering Standard, Fast, and Ultrafast. This works for
     auth profiles, environment keys, and provider config (including SecretRefs).
     Models limited to Standard or Fast keep those restrictions. Custom endpoints
     and ChatGPT account catalogs retain their own tier policy.
 
     If a response to an Ultrafast request echoes a different `service_tier`,
-    OpenClaw records a temporary observation for that credential, model, and route.
+    Guild records a temporary observation for that credential, model, and route.
     Ultrafast stays selectable, and the composer's Speed tooltip shows the requested
     and served tiers. Later calls keep requesting the selected tier unless repeated explicit rejections
     trigger the run-local cooldown below. A response
@@ -191,7 +191,7 @@ fallback even with explicit `agentRuntime.id: "codex"`; see
     five minutes after its latest occurrence.
 
     If the native OpenAI API explicitly rejects `service_tier` before output,
-    tool activity, or active-response steering, OpenClaw automatically retries
+    tool activity, or active-response steering, Guild automatically retries
     that request at a slower tier: Ultrafast → Fast → Standard. The hint records
     that recovery without changing saved preferences. After two consecutive
     Ultrafast rejections in the same run and account/model route, later model
@@ -202,7 +202,7 @@ fallback even with explicit `agentRuntime.id: "codex"`; see
     a different tier does not itself trigger a cooldown.
 
     The cooldown also applies to explicit Ultrafast request overrides; other
-    tiers remain as configured. OpenClaw does not retry tier errors after
+    tiers remain as configured. Guild does not retry tier errors after
     cancellation or an ambiguous connection failure.
 
     Observations also clear on credential replacement, profile discovery refresh,
@@ -228,7 +228,7 @@ fallback even with explicit `agentRuntime.id: "codex"`; see
     <Note>
     The full precedence is inline message, stored session, per-agent default,
     global default, per-model `params.fastMode`, then off. `/fast default`
-    clears only the session layer. `/status` reports the resolved OpenClaw
+    clears only the session layer. `/status` reports the resolved Guild
     policy and runtime, not the upstream service tier actually honored or
     returned. See [Thinking levels](/tools/thinking#fast-mode-%2Ffast) and
     [Codex harness](/plugins/codex-harness/commands#shared-fast-mode-and-codex-fast-mode).
@@ -247,9 +247,9 @@ fallback even with explicit `agentRuntime.id: "codex"`; see
 
   <Accordion title="OpenAI API Fast mode with service_tier">
     OpenAI now calls this API product Fast mode; it was formerly Priority
-    processing. OpenClaw sends the wire value
+    processing. Guild sends the wire value
     `service_tier = "priority"`. Set an explicit tier per
-    model on the embedded OpenClaw runtime:
+    model on the embedded Guild runtime:
 
     ```json5
     {
@@ -291,7 +291,7 @@ fallback even with explicit `agentRuntime.id: "codex"`; see
 
   <Accordion title="Server-side compaction (Responses API)">
     For store-capable direct OpenAI Responses models (`openai/*` resolved to
-    `api.openai.com`), the OpenAI plugin's OpenClaw stream wrapper auto-enables
+    `api.openai.com`), the OpenAI plugin's Guild stream wrapper auto-enables
     server-side compaction:
 
     - Forces `store: true` (unless model compat sets `supportsStore: false`)
@@ -300,10 +300,10 @@ fallback even with explicit `agentRuntime.id: "codex"`; see
       unavailable)
 
     The same resolved route and effective threshold gate the client preflight,
-    so OpenClaw does not delay local compaction unless the transport will inject
+    so Guild does not delay local compaction unless the transport will inject
     `context_management`. This automatic-inline policy excludes ChatGPT OAuth,
     custom proxies, and routes with `compat.supportsStore: false`. It applies to
-    the built-in OpenClaw runtime and embedded OpenAI provider hooks. The native
+    the built-in Guild runtime and embedded OpenAI provider hooks. The native
     Codex app-server harness continues to own its own compaction.
 
     On the native ChatGPT sign-in route, the built-in runtime instead uses
@@ -325,7 +325,7 @@ fallback even with explicit `agentRuntime.id: "codex"`; see
     the public API-key route's 70% inline threshold.
 
     The entire outgoing request must still fit that physical window. If one
-    pending message or tool result crosses it before V2 can run, OpenClaw falls
+    pending message or tool result crosses it before V2 can run, Guild falls
     back to client compaction. It does not checkpoint only the old prefix and
     silently discard the pending suffix.
 
@@ -334,7 +334,7 @@ fallback even with explicit `agentRuntime.id: "codex"`; see
     automatic compaction also disables V2. On this route, manual `/compact`
     (with or without focus instructions) and provider-confirmed overflow use
     client-side compaction, not V2. If V2 is unavailable or fails before
-    persistence while the request still fits the reserve-based budget, OpenClaw
+    persistence while the request still fits the reserve-based budget, Guild
     sends the normal request without compacting and does not retry a failed V2
     attempt in the same run. Once that budget is exceeded, the existing client
     compactor handles the fallback and logs its reason; explicit compact-endpoint
@@ -346,13 +346,13 @@ fallback even with explicit `agentRuntime.id: "codex"`; see
 
     OpenAI emits the compacted state as an encrypted `compaction` output item.
     Keep that item opaque. For stateless continuation, carry the newest item
-    forward and drop the earlier input prefix it replaces. OpenClaw does this
+    forward and drop the earlier input prefix it replaces. Guild does this
     automatically: it persists and replays the item only for the matching
     route, session, and auth identity, preserves it across worker transcript
     commits, and filters it from user-visible history and diagnostics. Never
     display or log the encrypted content.
 
-    For API-key requests to `/responses/compact`, OpenClaw saves the complete
+    For API-key requests to `/responses/compact`, Guild saves the complete
     returned window: retained user, developer, system, or assistant messages
     followed by one encrypted checkpoint. The endpoint may retain fewer user
     messages than it received. Retained content, including assistant
@@ -441,8 +441,8 @@ fallback even with explicit `agentRuntime.id: "codex"`; see
   </Accordion>
 
   <Accordion title="Strict-agentic GPT mode">
-    For `openai` provider GPT-5-family models run through OpenClaw's embedded
-    runtime, OpenClaw already defaults to a stricter execution contract called
+    For `openai` provider GPT-5-family models run through Guild's embedded
+    runtime, Guild already defaults to a stricter execution contract called
     `strict-agentic`. It auto-activates whenever the resolved provider is
     `openai` and the model id matches the GPT-5 family, unless config
     explicitly opts back out:
@@ -460,18 +460,18 @@ fallback even with explicit `agentRuntime.id: "codex"`; see
     Setting `"strict-agentic"` explicitly is a no-op on a supported lane (it
     is already the default) and inert on unsupported provider/model pairs.
 
-    With `strict-agentic` active, OpenClaw:
+    With `strict-agentic` active, Guild:
     - Makes `progress_card` available for substantial work unless `tools.updatePlan` disables it
     - Retries structurally empty or reasoning-only turns with a visible-answer
       continuation
     - Uses explicit harness plan events when the selected harness provides
       them
 
-    OpenClaw does not classify assistant prose to decide whether a turn is a
+    Guild does not classify assistant prose to decide whether a turn is a
     plan, progress update, or final answer.
 
     <Note>
-    This contract lives entirely in OpenClaw's embedded agent runner. It does
+    This contract lives entirely in Guild's embedded agent runner. It does
     not apply to the native Codex app-server harness, which manages its own
     turn and plan behavior; the harness selection matters more than the
     execution-contract setting for native Codex runs.
@@ -480,7 +480,7 @@ fallback even with explicit `agentRuntime.id: "codex"`; see
   </Accordion>
 
   <Accordion title="Native vs OpenAI-compatible routes">
-    OpenClaw treats direct OpenAI, Codex, and Azure OpenAI endpoints
+    Guild treats direct OpenAI, Codex, and Azure OpenAI endpoints
     differently from generic OpenAI-compatible `/v1` proxies:
 
     **Native routes** (`openai/*`, Azure OpenAI):

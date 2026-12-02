@@ -9,7 +9,7 @@ title: "Zoom meetings plugin"
 
 The `zoom-meetings` plugin joins `zoom.us/j/...` links and account subdomains
 such as `example.zoom.us/j/...` as a guest through the Zoom Web App in the
-OpenClaw Chrome profile. It does not create meetings, dial in, use the Zoom
+Guild Chrome profile. It does not create meetings, dial in, use the Zoom
 Meeting SDK, or capture audio/video recordings.
 
 Use [Meeting plugins](/plugins/meeting-plugins) for shared installation, modes,
@@ -32,7 +32,7 @@ navigation. In-call state uses Zoom's Leave control.
 Zoom can disable browser join or require authentication, email verification, a
 passcode, CAPTCHA completion, host admission, or browser device permissions.
 The plugin reports these as `manualAction`. Complete the requested step in the
-same OpenClaw Chrome profile, then retry status or speech. It does not bypass
+same Guild Chrome profile, then retry status or speech. It does not bypass
 Zoom policy.
 
 The Zoom Web App was live-validated in 2026.8.1 with an official test meeting

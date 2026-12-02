@@ -114,7 +114,7 @@ Backend adapters retain protocol validation and special-mode handling.
 <AccordionGroup>
   <Accordion title="api.runtime.llm">
     Run a host-owned text completion without importing provider internals or
-    duplicating OpenClaw model/auth/base URL preparation.
+    duplicating Guild model/auth/base URL preparation.
 
     ```typescript
     const result = await api.runtime.llm.complete({
@@ -197,7 +197,7 @@ Backend adapters retain protocol validation and special-mode handling.
     Studio adapters. The host owns startup serialization, readiness checks,
     request leases, abort handling, and idle shutdown.
 
-    The helper uses the same simple-completion preparation path as OpenClaw's
+    The helper uses the same simple-completion preparation path as Guild's
     built-in runtime and the host-owned runtime config snapshot. Context engines
     receive a session-bound `llm.complete` capability, so model calls use the
     active session's agent and do not silently fall back to the default agent. The

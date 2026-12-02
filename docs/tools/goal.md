@@ -11,10 +11,10 @@ title: "Goal"
 
 <a id="goal" />
 
-A **goal** is one durable objective attached to the current OpenClaw session.
+A **goal** is one durable objective attached to the current Guild session.
 It gives the agent and the operator a shared target for long-running work.
 In built-in chat runs and supported local or cloud-worker Codex sessions,
-OpenClaw continues pursuing an active goal after a normal turn finishes, even
+Guild continues pursuing an active goal after a normal turn finishes, even
 when the model ends with a final reply instead of calling another tool. A goal
 is not a reminder, cron job, or standing order.
 
@@ -39,7 +39,7 @@ a separate sandbox policy session.
 ```
 
 `start` is optional: `/goal get CI green for PR 87469` also creates a goal,
-OpenClaw treats any text after `/goal` that is not a known action word as a
+Guild treats any text after `/goal` that is not a known action word as a
 new objective.
 
 Explicit actions such as `start` and `edit` preserve line breaks, indentation,
@@ -127,7 +127,7 @@ start fresh session context.
 Goals can have an optional positive token budget, set through the
 `create_goal` tool's `token_budget` parameter. The budget is measured from the
 session's fresh token count at goal-creation time. If the session only has a
-stale or unknown token snapshot when the goal starts, OpenClaw waits for the
+stale or unknown token snapshot when the goal starts, Guild waits for the
 next fresh snapshot and uses that as the baseline, so tokens spent before the
 goal existed are not charged to it.
 
@@ -142,11 +142,11 @@ count.
 
 Token budgets are a session-goal guardrail, not a billing cap. Provider
 quota, cost reporting, and context-window behavior still use the normal
-OpenClaw usage and model controls.
+Guild usage and model controls.
 
 ## Model tools
 
-OpenClaw exposes three goal tools to agent harnesses:
+Guild exposes three goal tools to agent harnesses:
 
 | Tool          | Purpose                                                                                                                  |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -177,13 +177,13 @@ Every user/chat turn with an active goal includes this user-role context line:
 Active goal: <objective> — advance; keep active until fully achieved; block only after the same blocker on 3 consecutive turns; after update_goal, provide the requested visible final.
 ```
 
-OpenClaw keeps the line compact by truncating long objectives. Paused,
+Guild keeps the line compact by truncating long objectives. Paused,
 blocked, budget-limited, usage-limited, and complete goals are not injected,
 so an operator stop remains in effect until the goal is resumed.
 
 ## Automatic continuation
 
-After a built-in chat or auto-reply turn finishes normally, OpenClaw checks the
+After a built-in chat or auto-reply turn finishes normally, Guild checks the
 current goal and its token usage. If the same goal is still active, it queues a
 hidden internal nudge: **Advance the active goal; keep it active until fully
 achieved.** Each successfully settled continuation makes the same check; this
@@ -227,7 +227,7 @@ the objective as a normal chat draft. Complete pasted commands such as
 Starting a Goal saves the Goal, its user turn, and the run admission together
 before acknowledging Send. A failed admission leaves the draft intact and
 does not create a Goal. A failed older chat send stays separate from a newly opened
-Goal draft instead of filling its empty objective. Start and Resume require the built-in OpenClaw runtime
+Goal draft instead of filling its empty objective. Start and Resume require the built-in Guild runtime
 and an idle local session with recoverable history. They are unavailable for
 native Codex and other external runtimes, and are not queued or steered into
 another run. The UI reports unsupported or busy sessions rather than creating
@@ -337,7 +337,7 @@ note, token budget, and available commands.
 
 ## Channel behavior
 
-`/goal` works in command-capable OpenClaw sessions, including the TUI and
+`/goal` works in command-capable Guild sessions, including the TUI and
 chat surfaces that permit text commands. Goal state attaches to the
 session key, not the transport, so two surfaces sharing a session key see the
 same goal.
@@ -356,7 +356,7 @@ a cron schedule or bypass an existing continuation owner.
 | `Goal error: goal is already complete` | The goal must be explicitly resumed before editing, pausing, or blocking it. Clear it to start a different objective.                        |
 
 If token usage shows `0` or looks stale, the active session may not have a
-fresh token snapshot yet. Usage refreshes as OpenClaw records session usage
+fresh token snapshot yet. Usage refreshes as Guild records session usage
 and transcript-derived totals.
 
 ## Related

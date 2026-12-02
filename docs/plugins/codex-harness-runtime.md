@@ -14,8 +14,8 @@ Runtime contract for Codex harness turns. For setup and routing, see
 ## Overview
 
 Codex owns the native model loop, native thread resume, native tool
-continuation, and native compaction. OpenClaw owns channel routing, session
-files, visible message delivery, OpenClaw dynamic tools, approvals, media
+continuation, and native compaction. Guild owns channel routing, session
+files, visible message delivery, Guild dynamic tools, approvals, media
 delivery, and a transcript mirror around that boundary.
 
 Successful `/btw` side questions report aggregate usage to reply usage hooks and,
@@ -37,7 +37,7 @@ back to native thread reconstruction without guaranteed prompt-cache reuse.
 When the prepared request remains in the snapshot budget, native reconstruction retains
 the parent's exact instructions and tool schemas, including the code-mode catalog. Tool choice
 remains `none` and native hosted search stays disabled.
-The separately retained OpenClaw instruction text is limited to 256 KiB per
+The separately retained Guild instruction text is limited to 256 KiB per
 thread and 256 threads per route. Thread retirement or client shutdown removes
 the retained context. None of these snapshots extends the parent's authority:
 each fork uses the current side request's authorization and cancellation lifetime.
@@ -46,7 +46,7 @@ is disabled in Codex, and replayed requests use `tool_choice: "none"` so retaini
 the parent's exact tool schemas cannot enable hosted execution.
 
 For native connected apps, Codex also owns the final per-thread app and tool
-policy. OpenClaw caches a runtime-and-workspace-scoped `plugin/installed`
+policy. Guild caches a runtime-and-workspace-scoped `plugin/installed`
 snapshot, reads exact configured plugin details, provisionally admits only
 explicitly allowed, ownership-proven apps, and creates a deny-by-default
 native thread. One `app/installed` request verifies the actual thread ID
@@ -54,34 +54,34 @@ without forcing an inventory refresh. Missing, disabled, or non-callable apps
 produce one warning; the conversation continues with the remaining tools.
 Codex still enforces app and tool permissions for the actual thread.
 
-This check finishes before OpenClaw injects history, starts a turn, or commits a
+This check finishes before Guild injects history, starts a turn, or commits a
 thread binding. If the snapshot request fails, persistent provisional threads
-are deleted and ephemeral threads are unsubscribed. OpenClaw retires the app-server connection when safe
+are deleted and ephemeral threads are unsubscribed. Guild retires the app-server connection when safe
 cleanup cannot be confirmed. Supervised branches also clean up their temporary
 check and preserve recovery state if cleanup fails.
 
 Account-wide app access cannot override an explicitly disabled configured
-workspace plugin. OpenClaw uses its installed snapshot and reads only that
+workspace plugin. Guild uses its installed snapshot and reads only that
 exact plugin's details to identify and deny its apps; it never scans unrelated
 marketplaces or activates the plugin.
 
 Prompt routing follows the selected runtime, not just the provider string. A
 native Codex turn gets Codex app-server developer instructions; an explicit
-OpenClaw compatibility route keeps the normal OpenClaw system prompt even when
+Guild compatibility route keeps the normal Guild system prompt even when
 it uses Codex-flavored OpenAI auth or transport.
 
-OpenClaw starts and resumes native Codex threads with Codex's built-in
+Guild starts and resumes native Codex threads with Codex's built-in
 personality disabled (`personality: "none"`) so workspace personality files
-and OpenClaw agent identity stay authoritative. Native Codex keeps Codex-owned
+and Guild agent identity stay authoritative. Native Codex keeps Codex-owned
 base/model instructions and project-doc loading otherwise. An ordinary
-policy-restricted turn has no native filesystem environment, so OpenClaw carries
+policy-restricted turn has no native filesystem environment, so Guild carries
 the bounded workspace `AGENTS.md` snapshot as thread-level developer
 instructions instead. Lightweight, ring-zero, message-only, and tool-disabled
 internal turns suppress project-doc loading and that fallback carrier.
 
-OpenClaw developer instructions cover OpenClaw runtime concerns: source-channel
-delivery, OpenClaw dynamic tools, ACP delegation, adapter context, and the
-active agent workspace profile files. With an OpenClaw-managed direct stdio
+Guild developer instructions cover Guild runtime concerns: source-channel
+delivery, Guild dynamic tools, ACP delegation, adapter context, and the
+active agent workspace profile files. With an Guild-managed direct stdio
 app-server, including a Desktop executable selected for Computer Use, skill
 catalogs, persona files, memory-provider instructions, and tool-routed `MEMORY.md` guidance
 are appended to the parent model request instructions by a private inference
@@ -105,13 +105,13 @@ legacy memory tool names or workspace-file routing.
 Custom commands, Desktop proxy attachments, external Unix/WebSocket app-server
 connections, non-OpenAI native providers, custom upstream endpoints, unsupported
 native accounts, locked upstreams, and native `features.respect_system_proxy` profiles use the thread developer carrier. Managed relay requests use the Gateway's HTTP(S) proxy
-and TLS configuration instead of changing native networking settings. OpenClaw leaves the native network and account configuration unchanged. Existing history, including any older embedded
+and TLS configuration instead of changing native networking settings. Guild leaves the native network and account configuration unchanged. Existing history, including any older embedded
 persona or explicitly shared task text, is preserved; this is not a retroactive
 history scrub. See [Workspace bootstrap files](/plugins/codex-harness-reference#workspace-bootstrap-files).
 
 After a managed parent turn registers its inference context, trajectory
 `context.compiled`, the system-prompt report, and `llm_input` include that exact
-registered text alongside OpenClaw's thread instructions. This diagnostic
+registered text alongside Guild's thread instructions. This diagnostic
 projection is not the complete native/provider prompt and is never sent back
 into native thread requests. Existing trajectories are not backfilled.
 
@@ -129,7 +129,7 @@ arrive in a later turn. Native `wait_agent` remains for an intentional same-turn
 wait when the immediate next step is blocked on the child; completion polling
 loops are not a substitute.
 
-Most OpenClaw dynamic tools use the searchable `openclaw` namespace. Tools
+Most Guild dynamic tools use the searchable `openclaw` namespace. Tools
 marked `catalogMode: "direct-only"` use `openclaw_direct`, which Codex keeps
 directly model-visible as `DirectModelOnly` instead of exposing it to nested
 Code Mode execution.
@@ -140,21 +140,21 @@ that evidence so it does not repeat an already accepted background task.
 
 Tool-schema repairs preserve literal property and definition names, including
 `__proto__`. The schema advertised to Codex and the schema used to validate
-OpenClaw tool calls retain the same required fields and constraints.
+Guild tool calls retain the same required fields and constraints.
 
-For a [managed GitHub identity](/gateway/config-tools#tools.github), `gateway_exec` uses OpenClaw's private local process-launch credential binding. Native Codex shell instead receives only the non-secret `GH_CONFIG_DIR` and token-clearing overlay; a missing or tokenless profile can still let GitHub CLI fall back to the OS keyring. Status and Gateway-owned publication guarantees do not cover that native shell path. Use `gateway_exec` when launch-bound managed GitHub credentials are required.
+For a [managed GitHub identity](/gateway/config-tools#tools.github), `gateway_exec` uses Guild's private local process-launch credential binding. Native Codex shell instead receives only the non-secret `GH_CONFIG_DIR` and token-clearing overlay; a missing or tokenless profile can still let GitHub CLI fall back to the OS keyring. Status and Gateway-owned publication guarantees do not cover that native shell path. Use `gateway_exec` when launch-bound managed GitHub credentials are required.
 
 ## Media and delivery
 
-OpenClaw continues to own media delivery and media provider selection. Image,
+Guild continues to own media delivery and media provider selection. Image,
 video, music, PDF, TTS, and media understanding use matching provider/model
 settings such as `agents.defaults.mediaModels.image`,
 `agents.defaults.mediaModels.video`, `pdfModel`, and `tts`.
 
 Text, images, video, music, TTS, approvals, and messaging-tool output continue
-through the normal OpenClaw delivery path; media generation does not require
+through the normal Guild delivery path; media generation does not require
 the legacy runtime. When Codex emits a native image-generation item with a
-`savedPath`, OpenClaw forwards that exact file through the normal reply-media
+`savedPath`, Guild forwards that exact file through the normal reply-media
 path even if the Codex turn has no assistant text.
 
 Sending an attachment suppresses only the matching generated image on the same
@@ -175,7 +175,7 @@ nine child pages below. The anchors from the single-page version still resolve h
 
 ### Codex thread bindings and supervision
 
-[Codex thread bindings and supervision](/plugins/codex-harness-runtime/threads) — How OpenClaw binds native Codex threads, changes models, and continues supervised sessions.
+[Codex thread bindings and supervision](/plugins/codex-harness-runtime/threads) — How Guild binds native Codex threads, changes models, and continues supervised sessions.
 
 - <a id="thread-bindings-and-model-changes"></a>[Thread bindings and model changes](/plugins/codex-harness-runtime/threads#thread-bindings-and-model-changes)
 - <a id="supervision-and-safe-continuation"></a>[Supervision and safe continuation](/plugins/codex-harness-runtime/threads#supervision-and-safe-continuation)
@@ -220,7 +220,7 @@ nine child pages below. The anchors from the single-page version still resolve h
 
 ### Codex compaction and transcript mirror
 
-[Codex compaction and transcript mirror](/plugins/codex-harness-runtime/compaction) — Native Codex compaction, the OpenClaw transcript mirror, and continuity projection.
+[Codex compaction and transcript mirror](/plugins/codex-harness-runtime/compaction) — Native Codex compaction, the Guild transcript mirror, and continuity projection.
 
 - <a id="compaction-and-transcript-mirror"></a>[Compaction and transcript mirror](/plugins/codex-harness-runtime/compaction#compaction-and-transcript-mirror)
 

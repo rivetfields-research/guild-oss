@@ -10,7 +10,7 @@ sidebarTitle: "The Lobster"
 
 When you open a new session in the [Control UI](/web/control-ui), a small lobster may visit the composer, look around, and make itself at home for a few minutes. Other critters sometimes pass through too.
 
-This is normal. This is OpenClaw.
+This is normal. This is Guild.
 
 ## What you are looking at
 
@@ -87,10 +87,10 @@ Collected observations from people who spend too much time watching their compos
 
 ## Privacy
 
-Everything on this page happens locally in your browser: the randomness, the schedule, the Lobsterdex. No lobster data leaves your machine. OpenClaw does not know which lobsters you have met, and frankly it is jealous.
+Everything on this page happens locally in your browser: the randomness, the schedule, the Lobsterdex. No lobster data leaves your machine. Guild does not know which lobsters you have met, and frankly it is jealous.
 
 ## Related
 
 - [Control UI](/web/control-ui) - the dashboard the lobster wanders into
 - [Settings](/web/control-ui/settings#appearance-themes) - the Control UI Appearance panel that holds the visits and sounds toggles
-- [OpenClaw lore](/start/lore) - why there is a lobster at all
+- [Guild lore](/start/lore) - why there is a lobster at all

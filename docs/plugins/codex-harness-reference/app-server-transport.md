@@ -8,11 +8,11 @@ title: "Codex app-server transport"
 sidebarTitle: "App-server transport"
 ---
 
-How OpenClaw starts and reaches the Codex app-server, and every `appServer` field. Part of the [Codex harness reference](/plugins/codex-harness-reference); [Where each section moved](/plugins/codex-harness-reference#where-each-section-moved) lists every section.
+How Guild starts and reaches the Codex app-server, and every `appServer` field. Part of the [Codex harness reference](/plugins/codex-harness-reference); [Where each section moved](/plugins/codex-harness-reference#where-each-section-moved) lists every section.
 
 ## App-server transport
 
-For ordinary harness turns, OpenClaw starts a managed Codex binary: a newer
+For ordinary harness turns, Guild starts a managed Codex binary: a newer
 Codex you installed yourself, or the one shipped with the official plugin
 (currently `@openai/codex` `0.160.0`):
 
@@ -20,7 +20,7 @@ Codex you installed yourself, or the one shipped with the official plugin
 codex app-server --listen stdio://
 ```
 
-OpenClaw resolves the shipped `@openai/codex/bin/codex.js` from the
+Guild resolves the shipped `@openai/codex/bin/codex.js` from the
 loader-selected plugin root using Node package resolution, including
 npm-hoisted and pnpm-linked dependencies. On Windows, Node runs the same package
 entrypoint without requiring a `codex.cmd` shim. Set `appServer.command` only
@@ -28,7 +28,7 @@ when you intentionally want a different executable.
 
 ### Newer installed Codex
 
-ChatGPT gates new models on the Codex version that runs the turn, so OpenClaw
+ChatGPT gates new models on the Codex version that runs the turn, so Guild
 uses a newer Codex from `PATH` (for example `npm i -g @openai/codex`, a Bun
 global install, Homebrew, or the standalone installer) when it is safe, and the
 shipped binary otherwise. Once per Gateway process it checks the first `codex`
@@ -46,7 +46,7 @@ on `PATH` and uses it only when all of these hold:
   Equal, older, unparseable, and prerelease versions are skipped.
 - It has the same major version as the shipped binary. The app-server protocol
   has no negotiated version, so a new major is treated as incompatible. A newer
-  release with the same major can still change a request that OpenClaw uses
+  release with the same major can still change a request that Guild uses
   after `initialize`; these checks do not detect that. If a newer Codex
   misbehaves, set `appServer.command` to a specific binary or remove the newer
   `codex` from the Gateway's `PATH`.
@@ -58,13 +58,13 @@ on `PATH` and uses it only when all of these hold:
   because those sources can override this location. An absent macOS preferences
   domain is not a restriction. No auth or turn is involved.
 
-Otherwise OpenClaw uses the shipped binary. The Gateway logs one line with the
+Otherwise Guild uses the shipped binary. The Gateway logs one line with the
 chosen binary, its version, and the reason, for example
 `Codex app-server: using installed /usr/local/bin/codex 0.162.1 (newer than bundled 0.160.0)`
 or `Codex app-server: using bundled 0.160.0 (installed /usr/local/bin/codex 0.159.0 is not newer)`.
 
 If the selected Codex later fails to start, fails `initialize`, or reports
-another version (for example after an in-place upgrade), OpenClaw starts the
+another version (for example after an in-place upgrade), Guild starts the
 shipped binary for that request before any thread or turn exists, logs one
 warning, and keeps using the shipped binary until the Gateway restarts. ChatGPT
 model discovery reports the selected binary's version as `client_version`, so
@@ -96,12 +96,12 @@ selection even when a macOS desktop bundle is installed. When
 `"user"` and can load native Computer Use state, managed startup instead prefers
 the desktop app binary that owns the required macOS permissions. The same
 desktop-first rule applies when an isolated agent home's effective Codex config
-enables native Computer Use. If no desktop app bundle is installed, OpenClaw
+enables native Computer Use. If no desktop app bundle is installed, Guild
 falls back to the package selection. A desktop-first start that finds the
 desktop app does not check `PATH`: the shipped binary is its fallback, and
 ChatGPT model discovery for that agent keeps reporting the shipped version.
 
-Before cutting over a staged OpenClaw package, run the opt-in managed-binary
+Before cutting over a staged Guild package, run the opt-in managed-binary
 check against the candidate installation:
 
 ```bash
@@ -131,9 +131,9 @@ with native clients. A private supervised binding uses the supervision
 connection regardless of the ordinary harness default. Independent App Server
 processes retain separate live status and approval state.
 
-For managed local app-servers with an agent home, OpenClaw sets
+For managed local app-servers with an agent home, Guild sets
 `thread_unload_delay_secs=0`, overriding native post-unsubscribe retention.
-OpenClaw keeps warm subscriptions and protects active child work itself. When a
+Guild keeps warm subscriptions and protects active child work itself. When a
 conversation needs new configuration, it waits up to two seconds for that
 thread's unload notification before resuming its history, so a failed thread can
 recover while a sibling continues. If unloading is not confirmed, the binding is
@@ -172,25 +172,25 @@ managed stdio or the local Unix control socket for production workloads.
 | Field                            | Default                                                | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | -------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `transport`                      | `"stdio"`                                              | `"stdio"` spawns Codex; explicit `"unix"` connects to the local control socket; `"websocket"` connects to `url`.                                                                                                                                                                                                                                                                                                                                                             |
-| `homeScope`                      | `"agent"`                                              | `"agent"` isolates ordinary harness state per OpenClaw agent. `"user"` is an explicit opt-in that shares the native `$CODEX_HOME` or `~/.codex`, uses native auth, and enables owner-only thread management. User scope supports local stdio or Unix transport. For the separate supervision connection, an unset value resolves to `"user"` for stdio or Unix and `"agent"` for WebSocket.                                                                                  |
+| `homeScope`                      | `"agent"`                                              | `"agent"` isolates ordinary harness state per Guild agent. `"user"` is an explicit opt-in that shares the native `$CODEX_HOME` or `~/.codex`, uses native auth, and enables owner-only thread management. User scope supports local stdio or Unix transport. For the separate supervision connection, an unset value resolves to `"user"` for stdio or Unix and `"agent"` for WebSocket.                                                                                  |
 | `command`                        | managed Codex binary                                   | Executable for stdio transport. Leave unset to use the managed binary.                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `args`                           | `["app-server", "--listen", "stdio://"]`               | Arguments for stdio transport.                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `url`                            | unset                                                  | WebSocket App Server URL or `unix://` URL. An empty explicit Unix path selects the standard user-home control socket.                                                                                                                                                                                                                                                                                                                                                        |
 | `authToken`                      | unset                                                  | Bearer token for WebSocket transport. Accepts a literal string or SecretInput such as `${CODEX_APP_SERVER_TOKEN}`.                                                                                                                                                                                                                                                                                                                                                           |
 | `headers`                        | `{}`                                                   | Extra WebSocket headers. Header values accept literal strings or SecretInput values, for example `x-codex-client-session-token: "${CODEX_CLIENT_SESSION_TOKEN}"`.                                                                                                                                                                                                                                                                                                            |
-| `clearEnv`                       | `[]`                                                   | Extra environment variable names removed from the spawned stdio app-server process after OpenClaw builds its inherited environment.                                                                                                                                                                                                                                                                                                                                          |
-| `remoteWorkspaceRoot`            | unset                                                  | Remote Codex app-server workspace root. OpenClaw maps the local cwd into this root and transfers authoritative remote attachments over an output-capped, no-shell `command/exec` reader. Paths escaping either workspace, symbolic links, oversized files, and unbounded attachment batches are rejected; uploads retain the configured channel identity and app-server request timeout.                                                                                     |
-| `loopDetectionPreToolUseRelay`   | `true`                                                 | Enables the Codex `PreToolUse` relay for loop detection when OpenClaw loop detection is enabled. OpenClaw installs no `PreToolUse` relay when no before-tool plugin hook, trusted-tool policy, or enabled loop detector has local work. Set `false` to disable the loop-detection relay even when detection is enabled; before-tool plugin hooks and trusted-tool policy still install their required relay that blocks calls on error.                                      |
+| `clearEnv`                       | `[]`                                                   | Extra environment variable names removed from the spawned stdio app-server process after Guild builds its inherited environment.                                                                                                                                                                                                                                                                                                                                          |
+| `remoteWorkspaceRoot`            | unset                                                  | Remote Codex app-server workspace root. Guild maps the local cwd into this root and transfers authoritative remote attachments over an output-capped, no-shell `command/exec` reader. Paths escaping either workspace, symbolic links, oversized files, and unbounded attachment batches are rejected; uploads retain the configured channel identity and app-server request timeout.                                                                                     |
+| `loopDetectionPreToolUseRelay`   | `true`                                                 | Enables the Codex `PreToolUse` relay for loop detection when Guild loop detection is enabled. Guild installs no `PreToolUse` relay when no before-tool plugin hook, trusted-tool policy, or enabled loop detector has local work. Set `false` to disable the loop-detection relay even when detection is enabled; before-tool plugin hooks and trusted-tool policy still install their required relay that blocks calls on error.                                      |
 | `requestTimeoutMs`               | `60000`                                                | Timeout for app-server control-plane calls.                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `mode`                           | `"yolo"` unless local Codex requirements disallow YOLO | Preset for YOLO or guardian-reviewed execution.                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `approvalPolicy`                 | `"never"` or an allowed guardian approval policy       | Native Codex approval policy sent to thread start, resume, and turn.                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `sandbox`                        | `"danger-full-access"` or an allowed guardian sandbox  | Native Codex sandbox mode sent to thread start and resume. Active OpenClaw sandboxes narrow `danger-full-access` turns to Codex `workspace-write`; the turn network flag follows OpenClaw sandbox egress.                                                                                                                                                                                                                                                                    |
+| `sandbox`                        | `"danger-full-access"` or an allowed guardian sandbox  | Native Codex sandbox mode sent to thread start and resume. Active Guild sandboxes narrow `danger-full-access` turns to Codex `workspace-write`; the turn network flag follows Guild sandbox egress.                                                                                                                                                                                                                                                                    |
 | `approvalsReviewer`              | `"user"` or an allowed guardian reviewer               | Use `"auto_review"` to let Codex review native approval prompts when allowed.                                                                                                                                                                                                                                                                                                                                                                                                |
 | `defaultWorkspaceDir`            | current process directory                              | Workspace used by `/codex bind` when `--cwd` is omitted.                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `serviceTier`                    | unset                                                  | Native app-server preference when no shared Fast-mode control is supplied. Non-empty strings pass through; documented values are `"priority"` and `"flex"`. Legacy `"fast"` normalizes to `"priority"`, and `null` clears the override. Native `"ultrafast"` starts from `priority` and requires an explicit shared Ultrafast selection. Shared Fast sends `priority`, off sends `null`, and Auto decides per call. This does not configure direct embedded OpenAI requests. |
 | `enableUltrafast`                | `true`                                                 | Allow `ultrafast` only for an explicit shared `"ultrafast"` selection and an advertised native model. Unset or `true` permits that selection; `false` hides Ultrafast in the Codex picker, sends ordinary Fast (`priority`) for an explicit selection, and skips the Ultrafast catalog check. Fast, Auto, and unspecified selections never automatically upgrade. Unsupported models and unavailable catalogs keep the baseline tier.                                        |
-| `networkProxy`                   | disabled                                               | Opt into Codex permissions-profile networking for app-server commands. OpenClaw defines the selected `permissions.<profile>.network` config and selects it with `default_permissions` instead of sending `sandbox`.                                                                                                                                                                                                                                                          |
-| `experimental.sandboxExecServer` | `false`                                                | Preview opt-in that registers an OpenClaw sandbox-backed Codex environment with the supported Codex app-server so native Codex execution can run inside the active OpenClaw sandbox.                                                                                                                                                                                                                                                                                         |
+| `networkProxy`                   | disabled                                               | Opt into Codex permissions-profile networking for app-server commands. Guild defines the selected `permissions.<profile>.network` config and selects it with `default_permissions` instead of sending `sandbox`.                                                                                                                                                                                                                                                          |
+| `experimental.sandboxExecServer` | `false`                                                | Preview opt-in that registers an Guild sandbox-backed Codex environment with the supported Codex app-server so native Codex execution can run inside the active Guild sandbox.                                                                                                                                                                                                                                                                                         |
 
 `appServer.args` accepts an array (recommended) or a quoted argument string.
 `OPENCLAW_CODEX_APP_SERVER_ARGS` uses the same string parsing on every platform:
@@ -217,10 +217,10 @@ before converting existing strings to arrays.
 
 `appServer.serviceTier` is used only when no shared Fast-mode run control is
 supplied. On Codex harness turns, shared Fast on starts from `priority`, Fast off
-sends `null` to clear the OpenClaw-owned tier, and auto decides for each model
+sends `null` to clear the Guild-owned tier, and auto decides for each model
 call. `/codex fast off` is separate: it persists `flex` in the bound native
 conversation preference for later conversation-bound turns and does not change
-the shared OpenClaw session policy. These values describe native configuration
+the shared Guild session policy. These values describe native configuration
 and preference state, not observed provider routing.
 
 Ultrafast requires an effective shared Fast-mode selection of `"ultrafast"`.
@@ -247,9 +247,9 @@ starts from `priority` until the shared selection explicitly requests Ultrafast.
 Standard (`false`) and inactive Auto remain off.
 
 `appServer.networkProxy` is explicit because it changes the Codex sandbox
-contract. When enabled, OpenClaw also sets `features.network_proxy.enabled` and
+contract. When enabled, Guild also sets `features.network_proxy.enabled` and
 `default_permissions` in the Codex thread config so the generated permission
-profile can start Codex-managed networking. OpenClaw generates a
+profile can start Codex-managed networking. Guild generates a
 collision-resistant `openclaw-network-<fingerprint>` profile name from the
 profile body by default; use `profileName` only when a stable local name is
 required.
@@ -297,14 +297,14 @@ parseable semantic version of `0.149.0` or newer. Older, malformed, and
 unversioned handshakes are rejected. Newer versions log a compatibility warning
 and continue through normal runtime and capability validation.
 
-OpenClaw treats non-loopback WebSocket app-server URLs as remote and requires
+Guild treats non-loopback WebSocket app-server URLs as remote and requires
 identity-bearing WebSocket auth through `appServer.authToken` or an
 `Authorization` header. `appServer.authToken` and each `appServer.headers.*`
 value can be a SecretInput; the secrets runtime resolves SecretRefs and env
-shorthand before OpenClaw builds app-server start options, and unresolved
+shorthand before Guild builds app-server start options, and unresolved
 structured SecretRefs fail before any token or header is sent.
 
-When native Codex plugins are configured, OpenClaw caches one
+When native Codex plugins are configured, Guild caches one
 runtime-and-workspace-scoped `plugin/installed` snapshot. This snapshot covers
 installed plugins from Codex-discovered marketplaces, including disabled ownership;
 `plugin/read` resolves only exact configured plugin identities. Failed or
@@ -316,23 +316,23 @@ configured curated plugins retain their automatic recovery path. The model's
 plugin-discovery tool cannot install, enable, or authenticate a plugin.
 
 `app/installed` reports installed app runtime state, and `app/read` returns
-authenticated metadata for at most 100 requested app IDs per call. OpenClaw
+authenticated metadata for at most 100 requested app IDs per call. Guild
 force-refreshes the first cold installed snapshot and consolidates successful
 curated installations into one app-inventory refresh. Later cached reads do
 not force repeated connector refreshes.
 
 Deny-by-default Codex app policy is evaluated per thread, so an explicitly
 allowed app can be installed and authenticated before it becomes callable.
-OpenClaw provisionally admits only ownership-proven, policy-approved apps,
+Guild provisionally admits only ownership-proven, policy-approved apps,
 creates the thread with `_default.enabled = false` and explicit app overrides,
 then calls `app/installed` once with that thread's ID and `forceRefresh: false`.
-If that snapshot reports missing, disabled, or non-callable apps, OpenClaw logs
+If that snapshot reports missing, disabled, or non-callable apps, Guild logs
 one warning and continues with the remaining tools. Codex still enforces
 managed restrictions, workspace policy, and app/tool permissions; unavailable
 apps gain no access.
 
-The check completes before OpenClaw injects history, starts a turn, or
-persists the native thread binding. If the snapshot request fails, OpenClaw deletes a persistent
+The check completes before Guild injects history, starts a turn, or
+persists the native thread binding. If the snapshot request fails, Guild deletes a persistent
 provisional thread with `thread/delete` or unsubscribes an ephemeral thread
 with `thread/unsubscribe`. If safe cleanup cannot be confirmed, it retires the
 owning app-server connection. Supervised branches also clean up their temporary
@@ -340,12 +340,12 @@ check and retain recovery state when cleanup fails.
 
 With `allow_all_plugins`, an explicitly disabled configured workspace plugin
 still denies its owned apps. When `app/read` does not expose that ownership,
-OpenClaw uses its `plugin/installed` snapshot and reads only the exact
+Guild uses its `plugin/installed` snapshot and reads only the exact
 configured plugin's details to reserve the denied app IDs. It does not scan
 unrelated marketplaces or install, enable, or authenticate the disabled plugin;
 missing ownership blocks account-wide access.
 
-Only connect OpenClaw to a `0.149.0` or newer remote app-server trusted to accept
+Only connect Guild to a `0.149.0` or newer remote app-server trusted to accept
 configured marketplace plugin installs and inventory refreshes. Missing modern
 inventory methods and server, authentication, or transport failures block the request.
 

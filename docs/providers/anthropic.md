@@ -1,12 +1,12 @@
 ---
-summary: "Use Anthropic Claude via API keys or Claude CLI in OpenClaw"
+summary: "Use Anthropic Claude via API keys or Claude CLI in Guild"
 read_when:
   - You want to use Anthropic models in OpenClaw
   - You want to browse Claude CLI or Claude Desktop sessions across paired computers
 title: "Anthropic"
 ---
 
-Anthropic builds the **Claude** model family. OpenClaw supports two auth routes:
+Anthropic builds the **Claude** model family. Guild supports two auth routes:
 
 - **API key** - Anthropic API access with usage-based billing
 - **Claude CLI** - reuse an existing Claude Code login through the installed executable on the same host
@@ -21,7 +21,7 @@ through Claude CLI, the picker omits its matching `claude-cli/*` entry, unless t
 agent's model policy or a Gateway role allows that `claude-cli/*` entry but not
 the `anthropic/*` one.
 
-- **API / API · OpenClaw** uses the configured Anthropic API connection.
+- **API / API · Guild** uses the configured Anthropic API connection.
 - **Claude CLI / Claude CLI · native** runs through Claude Code, using its native
   login or a selected saved account.
 - **Configured route** means the picker does not have a resolved runtime to show.
@@ -47,7 +47,7 @@ refs remain available.
 Haiku 5.5 supports text and image input, a 1M context window, and up to 128K
 output tokens. Thinking defaults to adaptive at medium effort. Available levels
 are `off`, `low`, `medium`, `high`, `xhigh`, and `max`; `minimal` maps to `low`.
-OpenClaw omits unsupported sampling parameters and preserves signed thinking
+Guild omits unsupported sampling parameters and preserves signed thinking
 for same-model replay. It does not enable native fast mode, Priority Tier, or
 server-side fallback for this model.
 
@@ -59,24 +59,24 @@ for the new tokenizer and account-bound thinking requirements.
 
 ## Usage and cost tracking
 
-OpenClaw detects the available Anthropic credential and selects the matching usage surface:
+Guild detects the available Anthropic credential and selects the matching usage surface:
 
-- OpenClaw-managed subscription/setup credentials show quota windows and optional extra-usage budget.
-- Native Claude CLI logins stay under Claude's exclusive refresh control, so OpenClaw does not poll their quota endpoint.
+- Guild-managed subscription/setup credentials show quota windows and optional extra-usage budget.
+- Native Claude CLI logins stay under Claude's exclusive refresh control, so Guild does not poll their quota endpoint.
 - `ANTHROPIC_ADMIN_KEY` or `ANTHROPIC_ADMIN_API_KEY` shows 30 days of provider-reported organization cost and Messages API usage in Control UI **Usage**, including daily spend, token/cache totals, top models, and cost categories.
 - An `sk-ant-admin...` credential stored in the Anthropic provider profile is detected as an Admin API key automatically.
 
-Admin API cost history comes from Anthropic's [Usage and Cost API](https://platform.claude.com/docs/en/manage-claude/usage-cost-api). It is actual provider billing, separate from OpenClaw's session-derived estimated cost.
+Admin API cost history comes from Anthropic's [Usage and Cost API](https://platform.claude.com/docs/en/manage-claude/usage-cost-api). It is actual provider billing, separate from Guild's session-derived estimated cost.
 
 <Warning>
-Claude Code owns its existing login and subscription; OpenClaw does not persist
+Claude Code owns its existing login and subscription; Guild does not persist
 or refresh that login. Agent SDK and `claude -p`
 usage currently draw from the signed-in subscription's limits. API-key auth
 uses separate pay-as-you-go billing and is preferable for shared automation or
 predictable production spend.
 
 Anthropic's current support articles can change this behavior without an
-OpenClaw release:
+Guild release:
 
 - [Claude Code CLI reference](https://code.claude.com/docs/en/cli-usage)
 - [Use the Claude Agent SDK with your Claude plan](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan)
@@ -146,7 +146,7 @@ OpenClaw release:
     <Steps>
       <Step title="Install Claude CLI and log in">
         <a id="ensure-claude-cli-is-installed-and-logged-in" />
-        OpenClaw communicates directly with the installed Claude Code executable.
+        Guild communicates directly with the installed Claude Code executable.
         Verify that Claude Code is installed and up to date:
 
         ```bash
@@ -161,7 +161,7 @@ OpenClaw release:
         ```
 
         If the installed build is incompatible, update Claude Code and restart
-        OpenClaw so the gateway launches the new binary:
+        Guild so the gateway launches the new binary:
 
         ```bash
         claude update
@@ -174,7 +174,7 @@ OpenClaw release:
         ```
 
         Normal agent turns use the installed, authenticated Claude Code executable
-        through OpenClaw's direct CLI transport. OpenClaw uses a non-secret route
+        through Guild's direct CLI transport. Guild uses a non-secret route
         marker and never reads, persists, refreshes, selects, or forwards the
         native login tokens. Claude owns the login and token refresh lifecycle.
         Gateway startup shares the native login check across agent workspaces using
@@ -192,8 +192,8 @@ OpenClaw release:
         thinking to be disabled also offer `/think off`, independently of those
         effort levels. Models with mandatory adaptive thinking do not offer `off`.
         Account and organization restrictions therefore affect the menu. The hosted
-        OpenClaw catalog adds metadata only to those exact IDs; it cannot add native models.
-        New native models do not require an OpenClaw upgrade or a catalog edit.
+        Guild catalog adds metadata only to those exact IDs; it cannot add native models.
+        New native models do not require an Guild upgrade or a catalog edit.
 
         Before the first discovery completes, only already configured or selected
         models are available through the native route. Pickers never wait for the
@@ -213,8 +213,8 @@ OpenClaw release:
         `openclaw models auth paste-token --provider anthropic`. API keys saved for
         the `anthropic` provider require an explicit account selection for CLI
         forwarding. Existing sessions keep their account until you select another
-        or remove its saved profile. Native-tool approvals remain under OpenClaw
-        control. Schema-valid native calls pass through OpenClaw's shared
+        or remove its saved profile. Native-tool approvals remain under Guild
+        control. Schema-valid native calls pass through Guild's shared
         tool policy before native approval. Isolated side-question completions
         and paired-node execution retain the supervised CLI path.
 
@@ -240,13 +240,13 @@ OpenClaw release:
     </Note>
 
     <Warning>
-    Claude CLI reuse expects the OpenClaw process to run on the same host as the
+    Claude CLI reuse expects the Guild process to run on the same host as the
     Claude CLI login. Docker installs can persist a container home and log in to
     Claude Code there; see
     [Claude CLI backend in Docker](/install/docker#claude-cli-backend-in-docker).
     Other container installs such as [Podman](/install/podman) do not mount host
     `~/.claude` into setup or runtime; use an Anthropic API key there, or choose
-    a provider with OpenClaw-managed OAuth such as
+    a provider with Guild-managed OAuth such as
     [OpenAI Codex](/providers/openai).
     </Warning>
 
@@ -265,7 +265,7 @@ OpenClaw release:
     Direct Messages API requests using a setup token advertise a maintained
     Claude Code client version, or the installed CLI version when newer.
     Anthropic uses that identity to gate newer models. A missing, older, or
-    failed CLI check uses OpenClaw's maintained version floor. Discovery is
+    failed CLI check uses Guild's maintained version floor. Discovery is
     shared with the CLI backend and cached until process restart; API-key
     requests do not run the check.
 
@@ -307,12 +307,12 @@ OpenClaw release:
       the subscription Agent SDK credit.
 
     Anthropic can change Claude Code billing and rate-limit behavior without an
-    OpenClaw release. Check `claude auth status`, `/status`, and
+    Guild release. Check `claude auth status`, `/status`, and
     Anthropic's linked docs when billing predictability matters.
 
     <Tip>
     For shared production automation, use an Anthropic API key instead of
-    Claude CLI. OpenClaw also supports subscription-style options from
+    Claude CLI. Guild also supports subscription-style options from
     [OpenAI Codex](/providers/openai), [Qwen Cloud](/providers/qwen),
     [MiniMax](/providers/minimax), and [Z.AI / GLM](/providers/zai).
     </Tip>
@@ -354,15 +354,15 @@ The API and Claude CLI catalogs expose a 1,000,000-token context window and
 tokens, with `$0.20` cache reads and `$5` five-minute cache writes. See
 Anthropic's [Opus 5.5 specifications](https://platform.claude.com/docs/en/models/opus-5-5/overview).
 
-Opus 5.5 always uses adaptive thinking. OpenClaw defaults to `medium` and offers
+Opus 5.5 always uses adaptive thinking. Guild defaults to `medium` and offers
 `low`, `medium`, `high`, `xhigh`, and `max`. Stored `off` and `minimal` settings
 map to `low`; stored `adaptive` uses the `medium` default. Use `/think low`
-to reduce thinking effort. OpenClaw omits manual thinking budgets, custom
+to reduce thinking effort. Guild omits manual thinking budgets, custom
 sampling parameters, assistant prefills, and Priority Tier.
 
 Forced tool choices become `auto`; state in the prompt when a particular tool
 must run. Opus 5.5 also binds retained thinking to its conversation prefix.
-OpenClaw applies the append-only context and retained-thinking repair described
+Guild applies the append-only context and retained-thinking repair described
 under [Tool calls and retained thinking](/providers/anthropic#tool-calls-and-retained-thinking).
 See Anthropic's [migration guide](https://platform.claude.com/docs/en/models/opus-5-5/migration-guide)
 for model-switching and response-shape changes.
@@ -403,19 +403,19 @@ is `$2/$10` per million input/output tokens, with `$0.20` cache reads and `$2.50
 five-minute cache writes, the same rates as Sonnet 5. See Anthropic's
 [Sonnet 5.5 specifications](https://platform.claude.com/docs/en/models/sonnet-5-5/overview).
 
-Sonnet 5.5 uses adaptive thinking at `high` effort by default. OpenClaw offers
+Sonnet 5.5 uses adaptive thinking at `high` effort by default. Guild offers
 `off`, `low`, `medium`, `high`, `xhigh`, and `max`. `/think off` sends Anthropic's
 `between_tools` setting: it disables up-front thinking, while notes between tool
 calls still return as ordinary text. New `/think minimal` and `/think adaptive`
 directives are rejected with the supported choices; stored `minimal` maps to
 `low`, and stored `adaptive` uses the `high` default. Use `/think default` to
-restore that default. OpenClaw omits manual thinking budgets, custom sampling
+restore that default. Guild omits manual thinking budgets, custom sampling
 parameters, and assistant prefills. Sonnet 5.5 supports neither native fast mode
 nor Priority Tier.
 
 Forced tool choices become `auto`, including with `/think off`; state in the
 prompt when a particular tool must run. Sonnet 5.5 binds retained thinking to its
-conversation prefix. OpenClaw applies the append-only context and
+conversation prefix. Guild applies the append-only context and
 retained-thinking repair described under
 [Tool calls and retained thinking](/providers/anthropic#tool-calls-and-retained-thinking).
 A session moving onto Sonnet 5.5 keeps reasoning from Sonnet 5 or Claude 4.x
@@ -451,26 +451,26 @@ For Claude CLI authentication, keep that same ref and select the CLI runtime:
 ```
 
 The API and Claude CLI catalogs expose a 1,000,000-token context window and
-128,000-token output limit. Fable 5.1 always uses adaptive thinking. OpenClaw defaults to
+128,000-token output limit. Fable 5.1 always uses adaptive thinking. Guild defaults to
 `medium`, with native `low`, `medium`, `high`, `xhigh`, and `max` effort available.
 For API-key billing, input and output remain `$10/$50` per million tokens;
 cache reads cost `$0.25` per million tokens, one quarter of Fable 5's rate.
 See Anthropic's [Fable 5.1 specifications](https://platform.claude.com/docs/en/models/fable-5-1/overview).
 
 The bare `fable` alias now selects `anthropic/claude-fable-5-1`. Explicit
-`fable-5` and `anthropic/claude-fable-5` selections still use Fable 5; OpenClaw
+`fable-5` and `anthropic/claude-fable-5` selections still use Fable 5; Guild
 does not rewrite them to Fable 5.1.
 
 ### Tool calls and retained thinking
 
 Fable 5.1 accepts automatic or disabled tool use, not forced tool calls.
-OpenClaw's Anthropic adapter converts a forced tool choice to `auto`
+Guild's Anthropic adapter converts a forced tool choice to `auto`
 when thinking is enabled. State in the prompt when a particular tool must run;
 see Anthropic's [migration guide](https://platform.claude.com/docs/en/models/fable-5-1/migration-guide).
 
 Fable 5.1 binds retained thinking to the preceding system prompt, tools, and
 conversation history. Changing that prefix can invalidate later thinking
-blocks. On direct Anthropic API-key Messages routes, OpenClaw enables
+blocks. On direct Anthropic API-key Messages routes, Guild enables
 `inHistorySystemUpdates` for Opus 4.8, Opus 5/5.5, Sonnet 5/5.5, Fable 5/5.1,
 and Mythos 5/5.1. It pins the complete system prompt and appends changed, added,
 or removed prompt sections as system messages after the current user turn.
@@ -481,17 +481,17 @@ continues and any refreshed sections arrive as appended updates. Dynamic suffix
 changes use the same update path.
 
 These routes also keep runtime context append-only as turn-scoped system
-messages, without user-message delimiters. OpenClaw sends
+messages, without user-message delimiters. Guild sends
 `clear_at: "next_user_message"` with the
 `mid-conversation-system-clear-at-2026-08-21` beta: earlier carriers stay in the
 transcript but consume no input tokens after the next user message. Persistent
 prompt updates need no beta header. Operator system messages follow all other
 context for their user turn, including tool results.
-When replay excludes a Talk consult prompt, OpenClaw inserts a neutral user
+When replay excludes a Talk consult prompt, Guild inserts a neutral user
 anchor (`.`) before any stranded system updates. This preserves their content,
 order, and lifetime without changing the pinned system prompt.
 Tool results and queued extension context also clear turn-scoped messages, so
-OpenClaw renews the current user turn's runtime context after those continuations.
+Guild renews the current user turn's runtime context after those continuations.
 
 OAuth, proxies, Bedrock, Vertex, and Foundry keep their existing behavior.
 Prefix-binding models such as Fable 5.1, Opus 5.5, and Sonnet 5.5 retain hidden
@@ -507,7 +507,7 @@ later context or repeated cache-read charges.
 Direct Anthropic API-key requests with adaptive thinking send the
 `thinking-binding-controls-2026-08-01` beta and
 `thinking.block_binding.prefix_mismatch_behavior: "drop_block"`. Anthropic drops
-invalidated replayed thinking server-side, and OpenClaw logs a warning with the
+invalidated replayed thinking server-side, and Guild logs a warning with the
 count and up to five affected paths. These controls are not sent for OAuth,
 proxies, Bedrock, Vertex, Foundry, or budget-based, disabled, or `between_tools`
 thinking.
@@ -522,7 +522,7 @@ With `contextPruning.mode: "cache-ttl"`, direct Anthropic API-key requests use
 Anthropic's server-side clearing and compaction never invalidate Fable 5.1
 thinking: the prefix check uses the history sent by the client, before those
 server edits. See Anthropic's [context-editing contract](https://platform.claude.com/docs/en/build-with-claude/context-editing).
-On other eligible routes, a client-side prune is a one-time prefix edit. OpenClaw
+On other eligible routes, a client-side prune is a one-time prefix edit. Guild
 retains that projection for later requests, so pruning does not flip back to the
 original bytes and invalidate newly created thinking. Earlier thinking affected
 by a client-side edit is handled by `drop_block` where the binding controls above
@@ -531,14 +531,14 @@ apply, or by the existing rejection-and-repair path elsewhere.
 Fable 5.1 thinking is also bound to the model that produced it. Switching a
 session from Fable 5.1 to any other model (Opus 5.5, Opus 5, Sonnet 5.5, Sonnet 5,
 Fable 5, or older) continues the visible conversation without Fable's earlier reasoning;
-Anthropic drops those blocks unbilled, and OpenClaw's embedded runtime omits
+Anthropic drops those blocks unbilled, and Guild's embedded runtime omits
 them from the replay for the same result. The reverse move keeps compatible
 reasoning: Fable 5.1 reads thinking produced by Opus 5, Sonnet 5, Opus 4.8, and
 Fable 5, so a session that moves onto Fable 5.1 replays that history intact. It
 cannot read Sonnet 5.5 reasoning. Switching away and back does not restore the
 pre-switch Fable reasoning: the switch
 changes the system prompt, which invalidates every earlier Fable block. On
-direct API-key routes Anthropic drops those blocks server-side and OpenClaw
+direct API-key routes Anthropic drops those blocks server-side and Guild
 logs the drop; elsewhere, organizations that enforce the prefix check reject
 the request once and the embedded runtime retries without prior thinking.
 Changing the thinking level with `/think` has the same effect. Pick the model
@@ -579,7 +579,7 @@ look up matching transcripts independently of that frontier; reading, continuing
 and opening a known session in a terminal use the same bounded lookup. Per-file
 metadata windows and normal path, sidechain, and archive checks still apply.
 
-No additional OpenClaw config is required for discovery. The Anthropic plugin
+No additional Guild config is required for discovery. The Anthropic plugin
 is bundled and enabled by default; a native macOS node advertises the read-only
 Claude session commands when the local Claude projects directory exists
 (`$CLAUDE_CONFIG_DIR/projects/` when `CLAUDE_CONFIG_DIR` is set, otherwise
@@ -589,7 +589,7 @@ Approve the node pairing upgrade when those commands first appear.
 The sidebar groups rows by their Gateway or paired-node host and shows each
 host's newest bounded page as soon as that computer answers. It reconciles again
 after host-connectivity changes, when the page regains focus, and at most every
-30 seconds while visible, so Claude sessions created outside OpenClaw appear
+30 seconds while visible, so Claude sessions created outside Guild appear
 without a reload. A changed catalog gets a faster follow-up pass. Use **Load more
 sessions** below a catalog group to append the next page for every host that has
 more history; appended rows stay visible and are re-fetched to the same depth
@@ -626,14 +626,14 @@ reasoning, tool-call, and tool-result content is preserved. An individual item
 larger than the node/Gateway safety ceiling is clearly marked as truncated.
 
 For a Gateway-local `claude-cli` row, typing in the normal composer calls
-`sessions.catalog.continue`. OpenClaw re-resolves the local catalog record,
+`sessions.catalog.continue`. Guild re-resolves the local catalog record,
 creates or reuses a model-locked native session, imports at most 200 visible
 items or 512 KiB, and seeds the Claude CLI binding. The first turn resumes with
 `--fork-session`; Claude assigns the fork a new session ID, so later turns use
 the fork and the source session stays untouched.
 
-The new OpenClaw session starts with the catalog title and color. Continuing an
-already adopted session preserves any title or color changes made in OpenClaw.
+The new Guild session starts with the catalog title and color. Continuing an
+already adopted session preserves any title or color changes made in Guild.
 
 A headless node host can also make its Claude CLI rows continuable by enabling
 the node-local setting below and restarting the node host:
@@ -649,7 +649,7 @@ the node-local setting below and restarting the node host:
 ```
 
 The node advertises `agent.cli.claude.run.v1` only when the setting is enabled
-and its local `claude` executable resolves. OpenClaw re-resolves the catalog
+and its local `claude` executable resolves. Guild re-resolves the catalog
 record on that node, imports the same bounded history, and binds the adopted
 session to the node and catalog-reported working directory. Each turn runs the
 node's real `claude -p` process using that node's Claude files and login. The
@@ -662,7 +662,7 @@ macOS app nodes also remain view-only until the app advertises the run command.
 
 <Note>
 Paired-node Claude sessions remain read-only unless the headless node explicitly
-advertises `agent.cli.claude.run.v1`. OpenClaw never modifies Claude Desktop
+advertises `agent.cli.claude.run.v1`. Guild never modifies Claude Desktop
 metadata or archives Claude sessions. Catalog list and read use `operator.read`,
 while continuation uses `operator.write`. Paired-node command advertisement and
 Gateway node policy remain additional requirements for node-backed rows.
@@ -673,9 +673,9 @@ for the node command and security boundary.
 
 ## Live model discovery
 
-With an Anthropic API key configured, OpenClaw refreshes the Claude catalog from
+With an Anthropic API key configured, Guild refreshes the Claude catalog from
 Anthropic's models endpoint, so newly published models appear without an
-OpenClaw release. Models the shipped catalog already describes keep their
+Guild release. Models the shipped catalog already describes keep their
 published metadata and pricing.
 
 Each listed row carries the thinking and effort capabilities Anthropic
@@ -684,7 +684,7 @@ advertises for it (adaptive thinking, whether thinking can be disabled, and
 Request shaping and the offered thinking levels follow those capabilities, so a
 new model gets the request shape it accepts on its first turn. Rows without
 them (shipped models absent from the listing, configured rows, and catalogs
-saved before discovery ran) keep OpenClaw's model-id rules. An unknown model
+saved before discovery ran) keep Guild's model-id rules. An unknown model
 whose listing carries no capability data stays hidden.
 Discovery is advisory: without an API key, or if the endpoint is unreachable,
 the shipped catalog is used unchanged.
@@ -696,14 +696,14 @@ the shipped catalog is used unchanged.
 
 Bare family aliases are rolling: `opus` currently resolves to
 `anthropic/claude-opus-5-5`, and `sonnet` resolves to
-`anthropic/claude-sonnet-5-5`. Upgrading OpenClaw can move either alias onto a
+`anthropic/claude-sonnet-5-5`. Upgrading Guild can move either alias onto a
 newer model generation. Pin a version to opt out: `opus-5`, `sonnet-5`,
 `claude-opus-5`, `claude-sonnet-5`, and other explicit versioned selections keep
 their own model.
 
 `anthropic/claude-opus-5` uses adaptive thinking at `high` effort by default.
 Use `/think off` to disable thinking, or `/think xhigh|max` for the model's
-higher native effort levels. OpenClaw omits manual thinking budgets, custom
+higher native effort levels. Guild omits manual thinking budgets, custom
 sampling parameters, assistant prefills, and Priority Tier for Opus 5 because
 Anthropic does not support those request features on this model. The catalog
 publishes its 1,000,000-token context window, 128,000-token output limit, image
@@ -715,20 +715,20 @@ per million tokens. Anthropic canceled the previously scheduled September 2026
 increase; see [current model pricing](https://platform.claude.com/docs/en/about-claude/pricing#model-pricing).
 
 `anthropic/claude-fable-5-1` and `anthropic/claude-fable-5` always use adaptive
-thinking. OpenClaw defaults both versions to `medium` effort. Anthropic does not allow thinking to be
+thinking. Guild defaults both versions to `medium` effort. Anthropic does not allow thinking to be
 disabled for these models, so stored `off` and `minimal` settings map to `low`
-effort instead. OpenClaw also omits caller-selected sampling parameters for
+effort instead. Guild also omits caller-selected sampling parameters for
 both Fable versions.
 
 Fable effort controls offer `low`, `medium`, `high`, `xhigh`, and `max`, matching
 [Anthropic's effort levels](https://platform.claude.com/docs/en/build-with-claude/effort).
 Adaptive thinking is always on; it is not a separate effort choice. Existing
-stored `adaptive` selections resolve to OpenClaw's `medium` default. Custom
+stored `adaptive` selections resolve to Guild's `medium` default. Custom
 `anthropic-messages` providers use the same profile, including model IDs with
 routing namespaces such as `Claude Gateway/claude-fable-5-1`.
 
 `anthropic/claude-mythos-5` is a limited-access model with the same always-on
-adaptive-thinking and five-effort contract. OpenClaw defaults to `high`, maps
+adaptive-thinking and five-effort contract. Guild defaults to `high`, maps
 stored `off` and `minimal` settings to `low`, and omits caller-selected sampling parameters.
 The catalog publishes its 1,000,000-token context window, 128,000-token output
 limit, image input, and `$10/$50` input/output pricing.
@@ -739,8 +739,8 @@ For Opus 5.5, Sonnet 5.5, Fable, and Mythos, new `/think minimal` and
 and `/think default` to use the model's default effort. The remapping above
 applies to previously stored settings.
 
-Claude Opus 4.8 keeps thinking off by default in OpenClaw. When you explicitly
-enable adaptive thinking with `/think high|xhigh|max`, OpenClaw sends
+Claude Opus 4.8 keeps thinking off by default in Guild. When you explicitly
+enable adaptive thinking with `/think high|xhigh|max`, Guild sends
 Anthropic's Opus 4.8 effort values; Claude 4.6 models (Opus 4.6 and Sonnet 4.6)
 default to `adaptive`.
 
@@ -775,7 +775,7 @@ Related Anthropic docs:
 
 <Warning>
 Claude Opus 5.5, Opus 5, Sonnet 5.5, Fable 5.1, and Fable 5 can route a
-safety-classifier refusal to another Claude model. OpenClaw opts into Anthropic's recommended per-category
+safety-classifier refusal to another Claude model. Guild opts into Anthropic's recommended per-category
 routing for direct API-key requests. A fallback-served turn is billed at the model
 that answered. If your policy requires every turn to stay on the requested
 model, do not use these models through the automatic fallback path.
@@ -791,14 +791,14 @@ Anthropic has a recommended model for that refusal category.
 
 1. For every direct API-key request to `anthropic/claude-opus-5-5`,
    `anthropic/claude-opus-5`, `anthropic/claude-sonnet-5-5`,
-   `anthropic/claude-fable-5-1`, or `anthropic/claude-fable-5`, OpenClaw sends the
+   `anthropic/claude-fable-5-1`, or `anthropic/claude-fable-5`, Guild sends the
    `server-side-fallback-2026-07-01` beta header plus
    `fallbacks: "default"`. Anthropic selects the recommended model for the
    reported refusal category. Sonnet 5.5 falls back to Sonnet 5 for `cyber` and
    `frontier_llm` declines.
 2. Only a safety-classifier decline triggers the fallback. Rate limits,
    overloads, and server errors behave exactly as before and go through
-   OpenClaw's normal [model failover](/concepts/model-failover).
+   Guild's normal [model failover](/concepts/model-failover).
 3. The rescue happens inside the same call. A decline before any output is
    invisible apart from latency; the whole answer comes from the serving
    model. On a
@@ -807,24 +807,24 @@ Anthropic has a recommended model for that refusal category.
    are discarded per Anthropic's replay rules (they must not be echoed back or
    executed).
 4. If the recommended model declines as well, the turn surfaces the refusal
-   as an error. OpenClaw does not retry a final refusal or advance to another
+   as an error. Guild does not retry a final refusal or advance to another
    configured model.
 
 The fallback happens at the Anthropic API level, so the serving model does not
-need to be in your configured OpenClaw fallback chain.
+need to be in your configured Guild fallback chain.
 
 ### Observability and billing
 
 - A fallback-served turn records a `provider_fallback` diagnostic on the
   assistant message naming `fromModel` and `toModel`, and the message's
   `responseModel` reports the model that answered.
-- Anthropic bills the fallback attempt at the serving model's rates. OpenClaw
+- Anthropic bills the fallback attempt at the serving model's rates. Guild
   prices known Opus 4.8 fallback-served turns at Opus 4.8 rates. Sonnet 5.5
   fallback-served turns on Sonnet 5 keep the requested cost because their rates
   are identical.
 - A mid-stream decline additionally bills the already-streamed primary-model partial
   on Anthropic's side; that portion is reported in the API's per-attempt
-  usage but not folded into OpenClaw's per-turn estimate.
+  usage but not folded into Guild's per-turn estimate.
 
 ### Scope
 
@@ -840,7 +840,7 @@ for the underlying behavior.
 
 ## Prompt caching
 
-OpenClaw supports Anthropic's prompt caching feature for API-key auth.
+Guild supports Anthropic's prompt caching feature for API-key auth.
 
 | Value               | Cache duration | Description                            |
 | ------------------- | -------------- | -------------------------------------- |
@@ -911,7 +911,7 @@ OpenClaw supports Anthropic's prompt caching feature for API-key auth.
 
 <AccordionGroup>
   <Accordion title="Fast mode">
-    For Claude Opus 5.5, Opus 5, and Opus 4.8, OpenClaw's shared `/fast` toggle uses
+    For Claude Opus 5.5, Opus 5, and Opus 4.8, Guild's shared `/fast` toggle uses
     Anthropic's native fast mode for direct API-key traffic to `api.anthropic.com`.
 
     | Command | Maps to |
@@ -934,12 +934,12 @@ OpenClaw supports Anthropic's prompt caching feature for API-key auth.
     ```
 
     <Note>
-    - Native fast mode is a research preview with up to 2.5x higher output-token throughput. It is billed at `$8/$40` per million input/output tokens for Opus 5.5 and `$10/$50` for Opus 5 and Opus 4.8. OpenClaw applies the same 2x multiplier to cache pricing in its cost estimate.
+    - Native fast mode is a research preview with up to 2.5x higher output-token throughput. It is billed at `$8/$40` per million input/output tokens for Opus 5.5 and `$10/$50` for Opus 5 and Opus 4.8. Guild applies the same 2x multiplier to cache pricing in its cost estimate.
     - Native fast mode only applies to direct `api.anthropic.com` requests made with an API key. OAuth/subscription-token requests, Claude CLI, proxies, Bedrock, Vertex, and Foundry never receive the beta or `speed` field.
     - Accounts need fast-mode access and a non-zero fast-mode rate limit. Anthropic returns a fast-specific `429` when the separate fast quota is exhausted or zero.
     - For other direct Anthropic models, `/fast` retains the existing Priority Tier mapping: on uses `service_tier: "auto"` and off uses `service_tier: "standard_only"`.
     - Explicit `serviceTier` or `service_tier` params override `/fast` when both are set.
-    - Claude Sonnet 5.5 and Sonnet 5 support neither native fast mode nor Priority Tier, so OpenClaw omits both fields.
+    - Claude Sonnet 5.5 and Sonnet 5 support neither native fast mode nor Priority Tier, so Guild omits both fields.
     - The Control UI disables confirmed no-op Fast choices, including Sonnet 5.5, Sonnet 5, and requests governed by an explicit service tier. Saved Fast preferences remain clearable; unknown route or auth facts preserve existing controls.
 
     </Note>
@@ -947,7 +947,7 @@ OpenClaw supports Anthropic's prompt caching feature for API-key auth.
   </Accordion>
 
   <Accordion title="Server-side compaction">
-    OpenClaw enables Anthropic server-side compaction by default for direct
+    Guild enables Anthropic server-side compaction by default for direct
     `api.anthropic.com` requests authenticated with an API key on the models
     Anthropic documents for threshold compaction: Claude Fable 5.1, Mythos 5.1,
     Fable 5, Mythos 5, Mythos Preview, Opus 5.5, Opus 5, Opus 4.8, Opus 4.7,
@@ -972,22 +972,22 @@ OpenClaw supports Anthropic's prompt caching feature for API-key auth.
     Memory flush turns never use server-side compaction, so they can extract
     durable memories from the unsummarized history.
 
-    OpenClaw adds the `compact-2026-01-12` beta header and sends an Anthropic
+    Guild adds the `compact-2026-01-12` beta header and sends an Anthropic
     `context_management` compaction edit. The edit carries summarization
     instructions that tell Claude not to call tools while summarizing, because
     a tool call during summarization returns an empty compaction block. When
-    compaction occurs, OpenClaw assembles the streamed summary and stores it
+    compaction occurs, Guild assembles the streamed summary and stores it
     with the provider's opaque compaction metadata as hidden replay state. Both
     survive session reopening and are sent first on the next matching request.
     Summary text and opaque metadata are preserved without secret masking for
     replay. The full transcript remains local; only the outbound
     history before the checkpoint is omitted. An empty compaction block is not
     stored as a checkpoint, so the next request sends the same history as
-    before and OpenClaw's client-side compaction stays available. If Anthropic
+    before and Guild's client-side compaction stays available. If Anthropic
     rejects a stored checkpoint, that turn reports the provider error and the
     following turn falls back to full local history.
 
-    When `anthropicCompactThreshold` is omitted, OpenClaw uses
+    When `anthropicCompactThreshold` is omitted, Guild uses
     `max(50000, floor(budget * 0.7))`, where the budget is the model's
     `contextTokens` cap when set and its `contextWindow` otherwise. Explicit session
     context-window choices still apply when live model discovery is unavailable.
@@ -1021,7 +1021,7 @@ OpenClaw supports Anthropic's prompt caching feature for API-key auth.
     Anthropic server-side compaction is a beta feature. It applies only to
     direct Anthropic API requests authenticated with an API key.
     OAuth/subscription tokens, Claude CLI, proxies, Bedrock, Vertex, and
-    Foundry are excluded. OpenClaw does not send `pause_after_compaction`.
+    Foundry are excluded. Guild does not send `pause_after_compaction`.
     </Warning>
 
     See Anthropic's [compaction guide](https://platform.claude.com/docs/en/build-with-claude/compaction).
@@ -1029,7 +1029,7 @@ OpenClaw supports Anthropic's prompt caching feature for API-key auth.
   </Accordion>
 
   <Accordion title="Media understanding (image and PDF)">
-    The bundled Anthropic plugin registers image and PDF understanding. OpenClaw
+    The bundled Anthropic plugin registers image and PDF understanding. Guild
     auto-resolves media capabilities from the configured Anthropic auth; no
     additional config is needed.
 
@@ -1038,7 +1038,7 @@ OpenClaw supports Anthropic's prompt caching feature for API-key auth.
     | Default model   | `claude-opus-5-5`       |
     | Supported input | Images, PDF documents |
 
-    When an image or PDF is attached to a conversation, OpenClaw automatically
+    When an image or PDF is attached to a conversation, Guild automatically
     routes it through the Anthropic media understanding provider.
 
   </Accordion>
@@ -1048,7 +1048,7 @@ OpenClaw supports Anthropic's prompt caching feature for API-key auth.
     Fable 5 have an exact 1,000,000-token input window and support up to 128,000 output tokens.
     Anthropic's 1M context window is also GA on Claude 4.x models with adaptive
     thinking: Opus 4.8,
-    Opus 4.7, Opus 4.6, and Sonnet 4.6. OpenClaw sizes these models
+    Opus 4.7, Opus 4.6, and Sonnet 4.6. Guild sizes these models
     automatically, no `params.context1m` needed:
 
     ```json5
@@ -1068,20 +1068,20 @@ OpenClaw supports Anthropic's prompt caching feature for API-key auth.
     ```
 
     Older configs can keep `params.context1m: true`; it is a harmless no-op for
-    these models and OpenClaw no longer sends the retired
+    these models and Guild no longer sends the retired
     `context-1m-2025-08-07` beta header regardless. Older `anthropicBeta` config
     entries with that value are dropped during request header resolution, and
     unsupported older Claude models stay on their normal context window.
 
     Claude CLI (`claude-cli/*`) has its own context budget. For older models
     such as Sonnet 4.6, API availability does not automatically select the CLI's
-    extended context. OpenClaw uses CLI-owned metadata and configured limits;
+    extended context. Guild uses CLI-owned metadata and configured limits;
     an eligible `[1m]` model ref or `params.context1m: true` selects a 1M budget.
     Native extended-context access still depends on the installed CLI and your
     account; see [Claude Code extended context](https://code.claude.com/docs/en/model-config#extended-context).
 
     <Warning>
-    Requires long-context access on your Anthropic credential. OAuth/subscription token auth keeps its required Anthropic beta headers, but OpenClaw strips the retired 1M beta header if it remains in older config.
+    Requires long-context access on your Anthropic credential. OAuth/subscription token auth keeps its required Anthropic beta headers, but Guild strips the retired 1M beta header if it remains in older config.
     </Warning>
 
   </Accordion>
@@ -1096,7 +1096,7 @@ OpenClaw supports Anthropic's prompt caching feature for API-key auth.
 
 <AccordionGroup>
   <Accordion title="Claude CLI login could not be verified">
-    OpenClaw waits up to 10 seconds for `claude auth status --json`, including
+    Guild waits up to 10 seconds for `claude auth status --json`, including
     startup on slow hosts. A timeout does not mean that you are logged out.
     Run that command as the Gateway user on the same host, then retry setup.
     If it reports `loggedIn: false`, run `claude auth login` first.
@@ -1111,7 +1111,7 @@ OpenClaw supports Anthropic's prompt caching feature for API-key auth.
     openclaw gateway restart
     ```
 
-    Claude Code owns its login and refresh lifecycle; do not copy an OAuth token into OpenClaw.
+    Claude Code owns its login and refresh lifecycle; do not copy an OAuth token into Guild.
 
   </Accordion>
 
@@ -1126,7 +1126,7 @@ OpenClaw supports Anthropic's prompt caching feature for API-key auth.
 
     Read-through is separate from copying: non-portable profiles can still be used from the shared store. Explicit copy flows follow the [agent copy portability policy](/auth-credential-semantics#agent-copy-portability).
 
-    Native Claude CLI logins remain owned by Claude Code, not the shared OpenClaw auth store. For that route, use the [Claude CLI setup](/providers/anthropic#getting-started); do not copy native OAuth tokens into OpenClaw.
+    Native Claude CLI logins remain owned by Claude Code, not the shared Guild auth store. For that route, use the [Claude CLI setup](/providers/anthropic#getting-started); do not copy native OAuth tokens into Guild.
 
   </Accordion>
 

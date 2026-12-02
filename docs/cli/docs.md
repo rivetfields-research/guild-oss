@@ -8,7 +8,7 @@ title: "Docs"
 
 # `openclaw docs`
 
-Search the live OpenClaw docs index from the terminal.
+Search the live Guild docs index from the terminal.
 
 ## Usage
 

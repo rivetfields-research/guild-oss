@@ -15,7 +15,7 @@ Key ideas:
 - Tailscale Serve identity headers and `gateway.auth.mode: "trusted-proxy"` do
   **not** authenticate this standalone loopback browser API.
 - If an HTTP listener (the standalone browser server or a sandbox browser bridge)
-  starts and no shared-secret auth is configured, OpenClaw generates a
+  starts and no shared-secret auth is configured, Guild generates a
   browser-control credential for it:
   - When `gateway.auth.mode` is `none`, it generates a token and persists it as
     `gateway.auth.token`.

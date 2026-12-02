@@ -1,5 +1,5 @@
 ---
-summary: "Use Particle-1 with an API key in OpenClaw"
+summary: "Use Particle-1 with an API key in Guild"
 title: "Particle"
 read_when:
   - You want to use Particle-1 with OpenClaw
@@ -60,7 +60,7 @@ alias `particle-1` is accepted wherever you type a model.
 
 - Text and image input; text output, reasoning, and function tool calling.
 - 1,048,576-token context window; up to 131,072 output tokens. Particle defaults
-  to 32,000 output tokens when a client does not send a limit; OpenClaw sends
+  to 32,000 output tokens when a client does not send a limit; Guild sends
   its own output limit.
 - Standard prices: $0.25 input, $0.03 cached input, and $1.00 output per million
   tokens. Reasoning tokens count as output tokens. These are catalog estimates,
@@ -72,7 +72,7 @@ Limits and prices were checked against Particle's
 
 ## Reasoning and caching
 
-Particle-1 defaults to high reasoning. OpenClaw exposes `off`, `minimal`,
+Particle-1 defaults to high reasoning. Guild exposes `off`, `minimal`,
 `low`, `medium`, `high`, `xhigh`, and `max`:
 
 - `off` sends `reasoning_effort: "none"`.

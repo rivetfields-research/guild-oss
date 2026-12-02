@@ -46,7 +46,7 @@ preserve their file snapshot's references even when the active runtime uses a di
 The direct SDK `updateConfig` helper returns the config produced by its mutator.
 Its disk write restores environment references using the original read snapshot.
 
-Internal OpenClaw runtime code follows the same direction: load config once at the CLI, gateway, or process boundary, then pass that value through. Successful mutation writes refresh the process runtime snapshot and advance its internal revision; long-lived caches should key off the runtime-owned cache key instead of serializing config locally. Long-lived runtime modules have a zero-tolerance scanner for ambient `loadConfig()` calls; use a passed `cfg`, a request `context.getRuntimeConfig()`, or `getRuntimeConfig()` at an explicit process boundary.
+Internal Guild runtime code follows the same direction: load config once at the CLI, gateway, or process boundary, then pass that value through. Successful mutation writes refresh the process runtime snapshot and advance its internal revision; long-lived caches should key off the runtime-owned cache key instead of serializing config locally. Long-lived runtime modules have a zero-tolerance scanner for ambient `loadConfig()` calls; use a passed `cfg`, a request `context.getRuntimeConfig()`, or `getRuntimeConfig()` at an explicit process boundary.
 
 Provider and channel execution paths must use the active runtime config snapshot, not a file snapshot returned for config readback or editing. File snapshots preserve source values such as SecretRef markers for UI and writes; provider callbacks need the resolved runtime view. When a helper may be called with either the active source snapshot or the active runtime snapshot, route through `selectApplicableRuntimeConfig()` before reading credentials. The selector replaces a distinct supplied config only when it matches the runtime snapshot's paired source, including resolution provenance. A pinned snapshot without that source cannot override an explicit config, including a command-scoped config whose secrets have already been resolved. With no supplied config, the selector returns the runtime snapshot.
 
@@ -143,9 +143,9 @@ Node runtime returns `undefined`; the caller reports the missing requirement.
 Interactive process adapters can use `spawnTerminalPty` from the same subpath.
 It owns platform-specific terminal creation. On macOS and Linux, Bun uses its
 native PTY without Node only on builds providing `Bun.Terminal.pause()` and
-`resume()`, such as the OpenClaw Bun fork builds that also carry the macOS
+`resume()`, such as the Guild Bun fork builds that also carry the macOS
 child-exit fix. Other Bun releases use the Node helper and require an installed
-Node runtime; OpenClaw skips Bun's `node` shim when selecting it. Node and
+Node runtime; Guild skips Bun's `node` shim when selecting it. Node and
 Windows keep `node-pty`. See
 [Bun compatibility](/install/bun-compatibility#known-limitations).
 Pass the caller's construction signal and current-authority check through its

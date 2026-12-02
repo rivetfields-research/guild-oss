@@ -19,14 +19,14 @@ examples, and provider-neutral plugin API.
 
 ## Setup
 
-The decision-provider API was added after released OpenClaw `2026.9.5`.
+The decision-provider API was added after released Guild `2026.9.5`.
 Packaged ONNX installs require a host and plugin API of at least `2026.9.6`;
 the installer rejects `2026.9.5` before loading the plugin. The native runtime
 belongs to the plugin package and is not bundled into core.
 
 ### Current development checkout
 
-Until a supporting release is available, use an OpenClaw source checkout that
+Until a supporting release is available, use an Guild source checkout that
 contains both the decision-provider API and `extensions/onnx`. Build that
 checkout with `pnpm install --frozen-lockfile` and `pnpm build`, then enable the
 plugin and select its model using the configuration below. Run commands from
@@ -101,7 +101,7 @@ The hosted presets use FP32 graphs. Model licenses and conversion sources are
 linked from the original [GLiClass](https://github.com/Knowledgator/GLiClass),
 [GLiNER2](https://github.com/fastino-ai/GLiNER2), and
 [DeBERTa model](https://huggingface.co/MoritzLaurer/deberta-v3-base-zeroshot-v2.0)
-pages. Downloaded weights remain separate from OpenClaw's package.
+pages. Downloaded weights remain separate from Guild's package.
 
 For Instruct models, use the installed plugin's `dist/scripts/export-gliclass-instruct.py`
 helper with the pinned Python packages listed by `--help`. Supply a local copy of

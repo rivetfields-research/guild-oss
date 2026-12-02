@@ -154,10 +154,10 @@ Interactive `memory_search` keeps three attempts and at most eight seconds of
 total retry sleep within the agent tool's 30-second deadline. A cancelled caller
 interrupts its retry wait.
 
-After an OpenClaw index-format upgrade, the first search rebuilds the index before
+After an Guild index-format upgrade, the first search rebuilds the index before
 returning results. Rebuilding can take longer, and the search result discloses
 possible costs from the configured embedding provider. An index written by a
-newer OpenClaw version remains paused; upgrade OpenClaw or reindex explicitly.
+newer Guild version remains paused; upgrade Guild or reindex explicitly.
 Later searches reuse the repaired index;
 status inspection alone does not rebuild it.
 Concurrent searches wait for the active repair. A slow repair can exceed the

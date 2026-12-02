@@ -6,7 +6,7 @@ read_when:
   - You want one OpenAI-compatible API for Telnyx AI inference
 ---
 
-[Telnyx AI inference](https://developers.telnyx.com/docs/inference/getting-started) provides hosted, OpenAI-compatible access to open-weight models plus proxied frontier routes. The vendor-maintained external [`@telnyx/openclaw-provider`](https://github.com/team-telnyx/openclaw-telnyx-provider) plugin supplies the runtime; OpenClaw carries its catalog and onboarding metadata. Authenticated discovery follows the complete model set enabled for your Telnyx account, while the offline fallback contains the models available when that plugin release was built.
+[Telnyx AI inference](https://developers.telnyx.com/docs/inference/getting-started) provides hosted, OpenAI-compatible access to open-weight models plus proxied frontier routes. The vendor-maintained external [`@telnyx/openclaw-provider`](https://github.com/team-telnyx/openclaw-telnyx-provider) plugin supplies the runtime; Guild carries its catalog and onboarding metadata. Authenticated discovery follows the complete model set enabled for your Telnyx account, while the offline fallback contains the models available when that plugin release was built.
 
 | Property        | Value                                                            |
 | --------------- | ---------------------------------------------------------------- |
@@ -21,7 +21,7 @@ read_when:
 
 ## Requirements
 
-The catalog pin for `@telnyx/openclaw-provider@0.2.0` requires OpenClaw `2026.8.1` or newer. Upgrade OpenClaw before installing the plugin:
+The catalog pin for `@telnyx/openclaw-provider@0.2.0` requires Guild `2026.8.1` or newer. Upgrade Guild before installing the plugin:
 
 ```bash
 openclaw update
@@ -75,7 +75,7 @@ export TELNYX_API_KEY=...
 
 ## Default model
 
-`telnyx/moonshotai/Kimi-K3` is the default model. In OpenClaw it supports text and image input, tool calling, reasoning, a 1M-token context window, and up to 64k output tokens:
+`telnyx/moonshotai/Kimi-K3` is the default model. In Guild it supports text and image input, tool calling, reasoning, a 1M-token context window, and up to 64k output tokens:
 
 ```json5
 {
@@ -166,7 +166,7 @@ If the Gateway runs as a daemon (launchd, systemd, Docker), make sure `TELNYX_AP
     Choosing providers, model refs, and failover behavior.
   </Card>
   <Card title="Thinking modes" href="/tools/thinking" icon="brain">
-    Select OpenClaw reasoning effort levels.
+    Select Guild reasoning effort levels.
   </Card>
   <Card title="Models CLI" href="/cli/models" icon="terminal">
     List, inspect, and select discovered models.

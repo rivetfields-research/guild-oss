@@ -1,5 +1,5 @@
 ---
-summary: "Index of the OpenClaw OpenTelemetry export documentation, one page per reader job"
+summary: "Index of the Guild OpenTelemetry export documentation, one page per reader job"
 title: "OpenTelemetry export"
 sidebarTitle: "OpenTelemetry export"
 read_when:
@@ -8,7 +8,7 @@ read_when:
   - You need the exact metric names, span names, or attribute shapes to build dashboards or alerts
 ---
 
-OpenClaw exports diagnostics through the official `diagnostics-otel` plugin
+Guild exports diagnostics through the official `diagnostics-otel` plugin
 using **OTLP/HTTP (protobuf)**. Logs can also be written as stdout JSONL for
 container and sandbox log pipelines. Any collector or backend that accepts
 OTLP/HTTP works without code changes. For local file logs, see

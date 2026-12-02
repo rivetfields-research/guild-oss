@@ -31,7 +31,7 @@ openclaw dns setup --apply
 | `--domain <domain>` | Wide-area discovery domain (for example `openclaw.internal`).                       |
 | `--apply`           | Install/update CoreDNS config and (re)start the service. Requires sudo, macOS only. |
 
-Without `--domain`, OpenClaw uses `discovery.wideArea.domain` from config. Setting that domain enables wide-area discovery.
+Without `--domain`, Guild uses `discovery.wideArea.domain` from config. Setting that domain enables wide-area discovery.
 
 The preview escapes control characters in displayed paths; the actual zone path is unchanged.
 

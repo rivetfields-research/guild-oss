@@ -1,5 +1,5 @@
 ---
-summary: "OpenClaw reconnaissance threats (AML.TA0002): T-RECON-001, T-RECON-002"
+summary: "Guild reconnaissance threats (AML.TA0002): T-RECON-001, T-RECON-002"
 title: "Reconnaissance (AML.TA0002)"
 read_when:
   - Reviewing reconnaissance threats against an OpenClaw deployment
@@ -15,7 +15,7 @@ The trust boundaries and data flows these threats cross are defined in the [thre
 | Attribute               | Value                                                                |
 | ----------------------- | -------------------------------------------------------------------- |
 | **ATLAS ID**            | AML.T0006 - Active Scanning                                          |
-| **Description**         | Attacker scans for exposed OpenClaw gateway endpoints                |
+| **Description**         | Attacker scans for exposed Guild gateway endpoints                |
 | **Attack vector**       | Network scanning, Shodan queries, DNS enumeration                    |
 | **Affected components** | Gateway, exposed API endpoints                                       |
 | **Current mitigations** | Tailscale auth option, bind to loopback by default                   |

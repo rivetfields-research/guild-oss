@@ -6,7 +6,7 @@ read_when:
 title: "Zalo personal plugin"
 ---
 
-The zalouser plugin adds unofficial Zalo Personal support to OpenClaw. It uses
+The zalouser plugin adds unofficial Zalo Personal support to Guild. It uses
 native `zca-js` to automate a normal Zalo user account. No external
 `zca`/`openzca` CLI binary is required.
 

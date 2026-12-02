@@ -7,13 +7,13 @@ read_when:
   - You are planning a plugin SDK or manifest migration
 ---
 
-OpenClaw keeps older plugin contracts wired through named compatibility
+Guild keeps older plugin contracts wired through named compatibility
 adapters before removing them. This protects existing bundled and external
 plugins while the SDK, manifest, setup, config, and agent runtime contracts
 evolve.
 
 All plugin APIs are [experimental](/plugins/sdk-overview#api-stability).
-Plugin authors should pin and test supported OpenClaw host versions. This
+Plugin authors should pin and test supported Guild host versions. This
 stability designation does not cancel existing deprecation windows,
 compatibility adapters, or supported-upgrade migrations described below.
 
@@ -64,7 +64,7 @@ and channels move out of core.
 
 ## Observed SDK usage
 
-OpenClaw records deprecated SDK subpaths when a plugin imports them and
+Guild records deprecated SDK subpaths when a plugin imports them and
 deprecated members when the plugin calls them. Importing a supported module
 does not flag its unused deprecated members. Observations stay in memory,
 once per plugin and API per Gateway process; they do not add database work.
@@ -83,7 +83,7 @@ clear previous observations and collect its current usage.
 
 ## Deprecation policy
 
-OpenClaw should not remove a documented plugin contract in the same release
+Guild should not remove a documented plugin contract in the same release
 that introduces its replacement. Migration sequence:
 
 1. Add the new contract.
@@ -266,7 +266,7 @@ Plugins should inspect `label`, `source`, and `type` before treating its
 
 ## Plugin inspector package
 
-The plugin inspector should live outside the core OpenClaw repo as a
+The plugin inspector should live outside the core Guild repo as a
 separate package/repository backed by the versioned compatibility and
 manifest contracts. The day-one CLI should be:
 
@@ -277,15 +277,15 @@ openclaw-plugin-inspector ./my-plugin
 It should emit manifest/schema validation, the contract compatibility
 version being checked, install/source metadata checks, cold-path import
 checks, and deprecation/compatibility warnings. Use `--json` for stable
-machine-readable output in CI annotations. OpenClaw core should expose
+machine-readable output in CI annotations. Guild core should expose
 contracts and fixtures the inspector can consume, but should not publish the
 inspector binary from the main `openclaw` package.
 
 ### Maintainer acceptance lane
 
 Use Crabbox-backed Blacksmith Testbox for the installable-package acceptance
-lane when validating the external inspector against OpenClaw plugin
-packages. Run it from a clean OpenClaw checkout after the package is built:
+lane when validating the external inspector against Guild plugin
+packages. Run it from a clean Guild checkout after the package is built:
 
 ```sh
 pnpm crabbox:run -- --provider blacksmith-testbox --timing-json --shell -- "pnpm install && pnpm build && npm exec --yes @openclaw/plugin-inspector@0.1.0 -- ./extensions/telegram --json"

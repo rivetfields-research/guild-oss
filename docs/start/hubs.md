@@ -1,12 +1,12 @@
 ---
-summary: "Hubs that link the main OpenClaw docs"
+summary: "Hubs that link the main Guild docs"
 read_when:
   - You want a complete map of the documentation
 title: "Docs hubs"
 ---
 
 <Note>
-If you are new to OpenClaw, start with [Getting Started](/start/getting-started).
+If you are new to Guild, start with [Getting Started](/start/getting-started).
 </Note>
 
 Use these hubs to discover more of the documentation, including deep dives and reference docs that don't appear in the left nav.
@@ -23,7 +23,7 @@ Use these hubs to discover more of the documentation, including deep dives and r
 - [Docs directory](/start/docs-directory)
 - [Configuration](/gateway/configuration)
 - [Configuration examples](/gateway/configuration-examples)
-- [OpenClaw assistant](/start/openclaw)
+- [Guild assistant](/start/openclaw)
 - [Lore](/start/lore)
 
 ## Installation + updates

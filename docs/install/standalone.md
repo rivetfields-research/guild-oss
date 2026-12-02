@@ -1,5 +1,5 @@
 ---
-summary: "Build a standalone OpenClaw executable with Bun and a companion runtime directory"
+summary: "Build a standalone Guild executable with Bun and a companion runtime directory"
 read_when:
   - You want to build or package OpenClaw as a standalone executable
   - You need the standalone output or macOS signing contract
@@ -7,7 +7,7 @@ read_when:
 title: "Standalone builds"
 ---
 
-The standalone builder packages OpenClaw and Bun into one executable, with a
+The standalone builder packages Guild and Bun into one executable, with a
 companion `runtime/` directory for native libraries, plugins, and other resources.
 This is also called a **fat binary** build. It runs without a separate Node or Bun
 installation, but the executable and its sidecar must stay together.
@@ -36,7 +36,7 @@ where the result will run; choose a matching pinned Bun artifact. The staging he
 verifies the download's checksums and Bun identity. Use a fresh output directory
 for each build so an earlier runtime snapshot cannot leak into the result.
 
-The manifest reads the OpenClaw version and commit from `dist/build-info.json`.
+The manifest reads the Guild version and commit from `dist/build-info.json`.
 Rerun `pnpm build` after source changes; changing the checkout alone does not update
 the identity of an existing runtime build.
 
@@ -85,7 +85,7 @@ bytecode. An AOT artifact needs its own runtime and signing qualification.
 | `mode`          | `jit`, `bytecode`, or `aot`.                                              |
 | `target`        | `platform` and `arch` for the compiled executable.                        |
 | `bun`           | Compiler `version`, `revision`, `commit`, and `executableSha256`.         |
-| `openclaw`      | OpenClaw `version` and source `commit`.                                   |
+| `openclaw`      | Guild `version` and source `commit`.                                   |
 | `executable`    | Relative `path`, `sizeBytes`, and `sha256`.                               |
 | `runtime`       | Relative `path`, `sizeBytes`, `sha256`, `fileCount`, and `symlinkCount`.  |
 | `embedded`      | Counts for `workers`, `plugins`, `modules`, and `inlineWorkers`.          |
@@ -151,7 +151,7 @@ Native dependencies must match the target platform and architecture. A
 standalone build does not make an arbitrary plugin portable, provide a signing
 identity, install a service, or migrate user state during compilation.
 
-The executable is an OpenClaw launcher, not a general-purpose Bun CLI. The
+The executable is an Guild launcher, not a general-purpose Bun CLI. The
 builder embeds known worker and child programs. Plugins that use
 `process.execPath` to run arbitrary scripts or Bun flags need a separate runtime
 or their own standalone integration and qualification.
@@ -164,7 +164,7 @@ are manual because their resource cost is too high for routine PR checks.
 
 For each production-pinned JIT and bytecode artifact:
 
-1. Record compiler revision and checksum, OpenClaw commit, output sizes and
+1. Record compiler revision and checksum, Guild commit, output sizes and
    hashes, and the mode-specific signing entitlements.
 2. Use isolated HOME, configuration, state, workspace, and temporary directories.
    Reserve ports `19995` and `19996`; refuse to run if another process owns them.

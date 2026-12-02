@@ -56,7 +56,7 @@ headless wall-clock deadline. A checkpoint does not reset that wall deadline.
 When the shell `exec` tool is available, use it for heavier computation
 and keep guest JavaScript focused on coordinating tools and processing results.
 
-If code mode is enabled but the selected executor cannot load, OpenClaw stops
+If code mode is enabled but the selected executor cannot load, Guild stops
 that run; it does not silently expose normal tools as a fallback. This
 holds for `true` and for `"auto"` runs where the model resolves as preferred:
 an engaged run never silently falls back to another executor or broad direct
@@ -71,7 +71,7 @@ tool exposure.
 - `"auto"`: code mode engages only when the run's model is flagged as a
   preferred code-mode performer in its provider catalog.
 
-When the global setting is completely absent, OpenClaw behaves as if it were
+When the global setting is completely absent, Guild behaves as if it were
 `"auto"`. An authored object without `enabled` behaves as `false`. These values
 supply the default when no agent or model override takes precedence. `"auto"`
 uses catalog capability; an explicit per-model boolean bypasses that capability
@@ -137,9 +137,9 @@ preferred tier came from evaluations on the first-party endpoints, and those
 runs have not been repeated per reseller. Promoting one of those rows is a
 deliberate, evidence-backed change rather than an oversight.
 
-For OpenAI models, the flag matters only when the run resolves to the OpenClaw
+For OpenAI models, the flag matters only when the run resolves to the Guild
 embedded agent runtime. Default OpenAI routing uses the Codex-style harness
-surface, where OpenClaw code mode does not apply; the catalog flag never
+surface, where Guild code mode does not apply; the catalog flag never
 changes that routing decision.
 
 ### Choosing when to enable
@@ -164,7 +164,7 @@ final model request is assembled:
 
 1. Resolve the agent, model, provider, sandbox, channel, sender, and run
    policy.
-2. Build the effective OpenClaw tool list, adding eligible plugin, MCP, and
+2. Build the effective Guild tool list, adding eligible plugin, MCP, and
    client tools.
 3. Apply allow/deny policy.
 4. Resolve activation using the [agent and model precedence](/tools/code-mode/quickstart#override-one-model).
@@ -178,7 +178,7 @@ final model request is assembled:
 
 Runs that intentionally have no tools (raw model calls, `disableTools: true`,
 or an empty `tools.allow` list) do not activate the code-mode surface even
-when `tools.codeMode.enabled: true` is configured. Code mode and OpenClaw Tool
+when `tools.codeMode.enabled: true` is configured. Code mode and Guild Tool
 Search are mutually exclusive for a run; if code mode activates, Tool Search's
 compaction does not.
 

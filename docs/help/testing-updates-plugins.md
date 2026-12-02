@@ -1,5 +1,5 @@
 ---
-summary: "How OpenClaw validates update paths, package migrations, and plugin install/update behavior"
+summary: "How Guild validates update paths, package migrations, and plugin install/update behavior"
 read_when:
   - Changing OpenClaw update, doctor, package acceptance, or plugin install behavior
   - Preparing or approving a release candidate

@@ -1,5 +1,5 @@
 ---
-summary: "Open the OpenClaw Control UI as a Telegram WebApp with /controlui"
+summary: "Open the Guild Control UI as a Telegram WebApp with /controlui"
 read_when:
   - Opening the OpenClaw Control UI from inside Telegram
   - Publishing the gateway over Tailscale serve or funnel
@@ -13,9 +13,9 @@ Run the Control UI inside Telegram as a Mini App.
 
 ## Control UI Mini App
 
-The Control UI Mini App opens the full [OpenClaw Control UI](/web/control-ui) as a Telegram WebApp. Run `/controlui` in a DM with the bot, then tap **Open Control UI**. The command is registered automatically when the Telegram plugin is active; there is no separate Mini App flag.
+The Control UI Mini App opens the full [Guild Control UI](/web/control-ui) as a Telegram WebApp. Run `/controlui` in a DM with the bot, then tap **Open Control UI**. The command is registered automatically when the Telegram plugin is active; there is no separate Mini App flag.
 
-`/dashboard` creates or updates a session dashboard on Telegram, as it does on other channels. Use `/controlui` to open OpenClaw’s Control UI.
+`/dashboard` creates or updates a session dashboard on Telegram, as it does on other channels. Use `/controlui` to open Guild’s Control UI.
 
 Requirements:
 
@@ -24,13 +24,13 @@ Requirements:
 - Use a DM. In groups, `/controlui` replies with `open this in a DM with the bot` and sends no button.
 - Docker installs: Serve/Funnel modes require the gateway to bind loopback next to `tailscaled`, which bridge networking with published ports cannot satisfy. Run the gateway container with `network_mode: host` and mount the host `tailscaled` socket (`/var/run/tailscale`) plus the `tailscale` CLI into the container.
 
-If `/controlui` replies with `Restricted to the bot owner`, ask your OpenClaw administrator to add the numeric Telegram user ID shown in the reply to the selected bot account's `allowFrom` (for example, `channels.telegram.accounts.ops.allowFrom`) or to `commands.ownerAllowFrom` using a `telegram:<userId>` entry. Keep existing allowlist entries and retry `/controlui` after the configuration change takes effect. The administrator can also add the numeric ID to the Telegram members of an access group already referenced by that owner list.
+If `/controlui` replies with `Restricted to the bot owner`, ask your Guild administrator to add the numeric Telegram user ID shown in the reply to the selected bot account's `allowFrom` (for example, `channels.telegram.accounts.ops.allowFrom`) or to `commands.ownerAllowFrom` using a `telegram:<userId>` entry. Keep existing allowlist entries and retry `/controlui` after the configuration change takes effect. The administrator can also add the numeric ID to the Telegram members of an access group already referenced by that owner list.
 
 <a id="upgrading-from-dashboard" />
 
 ## Upgrading from `/dashboard`
 
-Earlier releases, including OpenClaw 2026.8.x and 2026.9.1, used `/dashboard` to open the Telegram Mini App. Use `/controlui` after upgrading, and update saved instructions, shortcuts, and custom bot-menu descriptions that referred to the Mini App. `/dashboard` now creates or updates a session dashboard; it does not redirect to `/controlui`.
+Earlier releases, including Guild 2026.8.x and 2026.9.1, used `/dashboard` to open the Telegram Mini App. Use `/controlui` after upgrading, and update saved instructions, shortcuts, and custom bot-menu descriptions that referred to the Mini App. `/dashboard` now creates or updates a session dashboard; it does not redirect to `/controlui`.
 
 The Gateway registers the new command in the bot menu when the Telegram account starts. The Mini App URL and Tailscale configuration stay the same. Request a fresh `/controlui` button; previous launch links are short-lived.
 
@@ -50,9 +50,9 @@ Configure one of the supported Tailscale publishing modes:
 }
 ```
 
-OpenClaw automatically honors `gateway.controlUi.basePath` when building the Control UI and WebSocket URLs.
+Guild automatically honors `gateway.controlUi.basePath` when building the Control UI and WebSocket URLs.
 
-When the Mini App opens, Telegram provides signed WebApp `initData`. OpenClaw verifies its signature with the selected bot account's token, rejects missing, invalid, expired, or replayed data, extracts the numeric Telegram user ID, and checks owner access again before handing off to the Control UI.
+When the Mini App opens, Telegram provides signed WebApp `initData`. Guild verifies its signature with the selected bot account's token, rejects missing, invalid, expired, or replayed data, extracts the numeric Telegram user ID, and checks owner access again before handing off to the Control UI.
 
 If `/controlui` cannot resolve a published HTTPS URL, it replies with:
 

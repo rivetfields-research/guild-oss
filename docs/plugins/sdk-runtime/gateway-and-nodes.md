@@ -373,13 +373,13 @@ applicable policy also requires fresh publication admission.
     `maxMessageBytes`, cannot be smaller than that limit, and cannot exceed
     100 MiB. A protocol that can follow a maximum-sized response with a bounded
     asynchronous notification may request a larger outstanding-delivery budget
-    without raising its per-message ceiling. OpenClaw splits each binary message
+    without raising its per-message ceiling. Guild splits each binary message
     into ordered 8 KiB payload fragments that fit the existing 16 KiB
     transport-frame limit; callers always send and receive complete
     `Uint8Array` messages. Concurrent sends preserve message boundaries.
 
     Register the channel's single message listener immediately after
-    `openDuplex` resolves. Before a listener is registered, OpenClaw buffers at
+    `openDuplex` resolves. Before a listener is registered, Guild buffers at
     most eight complete messages and 1 MiB total; exceeding either limit closes
     the invocation. The unsubscribe callback removes that listener. Listeners
     may return `Promise<void>`; a thrown error or rejected promise, caller
@@ -474,7 +474,7 @@ applicable policy also requires fresh publication admission.
     Node shutdown awaits that callback and reports cleanup failures.
 
     <Warning>
-    The optional `scopes` field requests Gateway operator scopes for the invocation. OpenClaw honors it only for bundled plugins and trusted official plugin installations; requests from other plugins do not elevate the call. When `openDuplex` runs inside an authenticated Gateway request, its effective scopes never exceed that authenticated caller's actual scopes, even if a trusted plugin requests stronger scopes. Without an authenticated incoming client, existing trusted-plugin scope behavior applies. Use requested scopes only when a trusted plugin must invoke a node command with a stricter Gateway scope, such as `operator.admin`.
+    The optional `scopes` field requests Gateway operator scopes for the invocation. Guild honors it only for bundled plugins and trusted official plugin installations; requests from other plugins do not elevate the call. When `openDuplex` runs inside an authenticated Gateway request, its effective scopes never exceed that authenticated caller's actual scopes, even if a trusted plugin requests stronger scopes. Without an authenticated incoming client, existing trusted-plugin scope behavior applies. Use requested scopes only when a trusted plugin must invoke a node command with a stricter Gateway scope, such as `operator.admin`.
     </Warning>
 
   </Accordion>
@@ -644,7 +644,7 @@ the full current session entry. Handle asynchronous refresh failures in the plug
 The synchronous `getSessionEntry` compatibility method is deprecated through
 2026-12-31; see the [session reader migration](/plugins/sdk-migration/sqlite-async#session-reads-and-inbound-envelopes).
 
-OpenClaw calls a service's `stop()` at most once per startup attempt, including when a replacement
+Guild calls a service's `stop()` at most once per startup attempt, including when a replacement
 times out before startup fails. Failed-start rollback and shutdown share the same cleanup result;
 a cleanup failure is recorded rather than retried within that attempt.
 

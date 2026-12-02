@@ -7,7 +7,7 @@ read_when:
 title: "Fish Audio"
 ---
 
-OpenClaw supports Fish Audio in two distinct ways:
+Guild supports Fish Audio in two distinct ways:
 
 - **Hosted S2.1 and Drama 3** run through the `fish-audio` speech provider on the Gateway and work across channels, voice notes, Talk, and telephony.
 - **Local S2 Pro** runs inside the native macOS app through the existing `mlx` Talk provider. It stays on the Mac and does not require a Fish API key.
@@ -70,7 +70,7 @@ plugins, but `FISH_API_KEY` is the standard Fish SDK environment variable.
 | `s1`              | Previous generation with parenthesized emotion controls.                                                      |
 
 The provider requests MP3 for ordinary audio, Opus at 48 kHz for native voice
-notes, and raw PCM at 8 kHz for telephony. For Discord voice, OpenClaw consumes
+notes, and raw PCM at 8 kHz for telephony. For Discord voice, Guild consumes
 Fish Audio's chunked HTTP response as it arrives instead of waiting for the
 entire clip.
 
@@ -105,7 +105,7 @@ Supported delivery tags include `<whisper>`, `<emphasis>`, `<soft>`, `<fast>`,
 not a separate model or voice setting.
 
 See [Fish Audio Drama 3](https://docs.fish.audio/features/text-to-speech/drama-3)
-for direction examples and preview limitations. OpenClaw currently selects one
+for direction examples and preview limitations. Guild currently selects one
 Fish voice per synthesis request; Fish's multi-speaker `reference_id` arrays
 are not exposed by this provider.
 
@@ -113,7 +113,7 @@ are not exposed by this provider.
 
 Use `/tts status` to inspect the active provider and `/tts audio <text>` for a
 one-off clip. Fish voice ids can come from your own trained voices or the public
-Fish voice library. OpenClaw lists your voices first, then a bounded page of
+Fish voice library. Guild lists your voices first, then a bounded page of
 popular public voices.
 
 The speech provider consumes existing voice ids; it does not upload recordings
@@ -138,7 +138,7 @@ the existing `mlx` Talk provider at the 8-bit Fish conversion:
 }
 ```
 
-The first utterance downloads about 6.8 GB of model and codec data. OpenClaw
+The first utterance downloads about 6.8 GB of model and codec data. Guild
 keeps one selected MLX model resident for repeated utterances, then unloads it
 after five idle minutes, app shutdown, or memory pressure.
 

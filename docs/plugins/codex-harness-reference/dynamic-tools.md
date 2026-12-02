@@ -1,5 +1,5 @@
 ---
-summary: "How OpenClaw dynamic tools are exposed to Codex app-server turns"
+summary: "How Guild dynamic tools are exposed to Codex app-server turns"
 read_when:
   - You need to know which OpenClaw tools Codex can call
   - You are changing dynamic tool loading or exclusions
@@ -8,12 +8,12 @@ title: "Codex dynamic tools"
 sidebarTitle: "Dynamic tools"
 ---
 
-Which OpenClaw dynamic tools reach a Codex turn, and how they are loaded. Part of the [Codex harness reference](/plugins/codex-harness-reference); [Where each section moved](/plugins/codex-harness-reference#where-each-section-moved) lists every section.
+Which Guild dynamic tools reach a Codex turn, and how they are loaded. Part of the [Codex harness reference](/plugins/codex-harness-reference); [Where each section moved](/plugins/codex-harness-reference#where-each-section-moved) lists every section.
 
 ## Dynamic tools
 
 Codex dynamic tools default to `searchable` loading, exposed under the
-`openclaw` namespace with `deferLoading: true`. OpenClaw normally does not
+`openclaw` namespace with `deferLoading: true`. Guild normally does not
 expose dynamic tools that duplicate Codex-native workspace operations or
 Codex's own tool-search surface:
 
@@ -28,15 +28,15 @@ Codex's own tool-search surface:
 - `tool_search`
 
 `progress_card` is not filtered with those native workspace tools. It remains
-available through the OpenClaw dynamic-tool bridge as the durable session status
+available through the Guild dynamic-tool bridge as the durable session status
 surface.
 
-When a finite runtime allowlist disables native Code Mode, OpenClaw sends an
+When a finite runtime allowlist disables native Code Mode, Guild sends an
 empty execution-environment selection. In that direct, unsandboxed case,
-OpenClaw keeps its policy-filtered `exec` and `process` tools as the shell
+Guild keeps its policy-filtered `exec` and `process` tools as the shell
 fallback. Runtime allowlists and `codexDynamicToolsExclude` still apply.
 
-Most remaining OpenClaw integration tools, such as messaging, media, cron,
+Most remaining Guild integration tools, such as messaging, media, cron,
 browser, nodes, gateway, `heartbeat_respond`, and `web_search`, are available
 through Codex tool search under that namespace. This keeps the initial model
 context smaller. A small set of tools stay directly callable regardless of
@@ -44,18 +44,18 @@ context smaller. A small set of tools stay directly callable regardless of
 resolve a connector-only universe: `agents_list`, `sessions_spawn`, and
 `sessions_yield`. Developer instructions still steer normal Codex subagents
 toward native `spawn_agent` for Codex-native subagent work, while
-`sessions_spawn` remains available for explicit OpenClaw or ACP delegation.
+`sessions_spawn` remains available for explicit Guild or ACP delegation.
 Message-tool-only source replies also stay direct, since that is a
 turn-control contract.
 
-Codex Code Mode projects generic OpenClaw dynamic-tool results as text. Parse a
+Codex Code Mode projects generic Guild dynamic-tool results as text. Parse a
 JSON result before reading fields. Nested dynamic calls are serialized by the
 Codex runtime, so `Promise.all` does not submit them concurrently; use a
 bounded sequential launch loop when starting collector children.
 
-Tools marked `catalogMode: "direct-only"`, including the OpenClaw `computer`
+Tools marked `catalogMode: "direct-only"`, including the Guild `computer`
 tool and regular-agent `openclaw` delegation, are grouped under `openclaw_direct`.
-OpenClaw adds that namespace to Codex's
+Guild adds that namespace to Codex's
 `features.code_mode.direct_only_tool_namespaces` list without replacing
 operator-supplied entries. Codex therefore exposes those tools as
 `DirectModelOnly` in normal and code-mode-only threads instead of routing them
@@ -70,7 +70,7 @@ the full tool payload.
 
 ## Protected conversation continuity
 
-While native work protects a thread, OpenClaw retains its accepted tool declarations.
+While native work protects a thread, Guild retains its accepted tool declarations.
 Those declarations do not grant execution: current tools must still match the
 accepted description and canonical JSON schema after preparation. Registered
 fallback executors are not used to recover protected declarations.
@@ -83,7 +83,7 @@ together with current tool bindings, through the existing parent-local inference
 relay. Managed inference receives it on every admitted parent request, including
 immediate post-compaction continuation.
 
-Without a parent-local inference relay, OpenClaw also keeps the initial conversation
+Without a parent-local inference relay, Guild also keeps the initial conversation
 snapshot in creation policy. A protected thread refuses a changed creation snapshot
 instead of replacing or borrowing that thread. This baseline does not add a native
 per-turn developer handoff without the relay, so native compaction can discard
@@ -94,7 +94,7 @@ full prompt persistent. Other harnesses still receive the complete prompt unchan
 
 Protected continuations carrying producer-annotated conversation context require
 a current parent-local inference relay even when conversation bytes are unchanged.
-Without that carrier, OpenClaw rejects before
+Without that carrier, Guild rejects before
 native turn dispatch and preserves active native work. This avoids relying on
 native compaction to retain instructions. Ordinary idle no-relay turns continue
 to use native creation/resume instructions and retain their existing compaction

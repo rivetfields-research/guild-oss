@@ -19,7 +19,7 @@ openclaw config set plugins.entries.acpx.enabled true
 Source checkouts can use the local `extensions/acpx` workspace plugin after
 `pnpm install`. Run `/acp doctor` for a readiness check.
 
-OpenClaw only teaches agents about ACP spawning when ACP is **truly usable**:
+Guild only teaches agents about ACP spawning when ACP is **truly usable**:
 ACP must be enabled, dispatch must not be disabled, the current session must
 not be sandbox-blocked, and a runtime backend must be loaded and healthy. If
 any condition fails, ACP skills and `sessions_spawn` ACP guidance stay hidden
@@ -31,7 +31,7 @@ settings govern subsequent turns. Admitted turns retain their session ownership.
 The ACPX health check selects from the current allowed agents unless its plugin
 config sets an explicit `probeAgent`.
 
-ACPX session state defaults to `acpx/` inside the OpenClaw state directory
+ACPX session state defaults to `acpx/` inside the Guild state directory
 (`OPENCLAW_STATE_DIR`, normally `~/.openclaw`). The working directory and installed
 package directory do not need to be writable for session resets. An explicit
 `plugins.entries.acpx.config.stateDir` still overrides this location. Sessions in
@@ -44,18 +44,18 @@ using the old location for that process; the warning names the override to set.
   <Accordion title="First-run gotchas">
     - If `plugins.allow` is set, it is a restrictive plugin inventory and **must** include `acpx`, or the installed ACP backend is intentionally blocked (`/acp doctor` reports the missing allowlist entry).
     - The Codex ACP adapter ships with the `acpx` plugin and launches locally when possible.
-    - Codex ACP runs with an isolated `CODEX_HOME`. OpenClaw copies trusted project trust entries plus safe model/provider routing config (`model`, `model_provider`, `model_reasoning_effort`, `sandbox_mode`, and safe `model_providers.<name>` fields) from the host Codex config; auth, notifications, and hooks stay on the host config only.
+    - Codex ACP runs with an isolated `CODEX_HOME`. Guild copies trusted project trust entries plus safe model/provider routing config (`model`, `model_provider`, `model_reasoning_effort`, `sandbox_mode`, and safe `model_providers.<name>` fields) from the host Codex config; auth, notifications, and hooks stay on the host config only.
     - Other target harness adapters may be fetched on demand with `npx` on first use.
     - Vendor auth must already exist on the host for that harness.
     - If the host has no npm or network access, first-run adapter fetches fail until caches are pre-warmed or the adapter is installed another way.
 
   </Accordion>
   <Accordion title="Runtime prerequisites">
-    ACP launches a real external harness process. OpenClaw owns routing,
+    ACP launches a real external harness process. Guild owns routing,
     background-task state, delivery, bindings, and policy; the harness owns
     its provider login, model catalog, filesystem behavior, and native tools.
 
-    Before blaming OpenClaw, verify:
+    Before blaming Guild, verify:
 
     - `/acp doctor` reports an enabled, healthy backend.
     - The target id is allowed by `acp.allowedAgents` when that allowlist is set.
@@ -68,7 +68,7 @@ using the old location for that process; the warning names the override to set.
   </Accordion>
 </AccordionGroup>
 
-OpenClaw plugin tools and built-in OpenClaw tools are **not** exposed to ACP
+Guild plugin tools and built-in Guild tools are **not** exposed to ACP
 harnesses by default. Enable the explicit MCP bridges in
 [ACP agents - setup](/tools/acp-agents-setup) only when the harness should
 call those tools directly.
@@ -94,7 +94,7 @@ With the `acpx` backend, use these ids as `/acp spawn <id>` or
 | `kiro`       | Kiro CLI                                       | Adapter availability and model control depend on the installed CLI.                 |
 | `mux`        | Mux CLI ACP adapter                            | Fetched on demand with `npx`.                                                       |
 | `opencode`   | OpenCode ACP adapter                           | Requires OpenCode CLI/provider auth.                                                |
-| `openclaw`   | OpenClaw Gateway bridge through `openclaw acp` | Lets an ACP-aware harness talk back to an OpenClaw Gateway session.                 |
+| `openclaw`   | Guild Gateway bridge through `openclaw acp` | Lets an ACP-aware harness talk back to an Guild Gateway session.                 |
 | `pool`       | Poolside Agent (`pool acp`)                    | Requires the Poolside CLI installed and authenticated on the Gateway host.          |
 | `qoder`      | Qoder CLI                                      | Adapter availability and model control depend on the installed CLI.                 |
 | `qwen`       | Qwen Code / Qwen CLI                           | Requires Qwen-compatible auth on the host.                                          |
@@ -105,8 +105,8 @@ harness in the same sense as the others above.
 
 `grok-build` is the ACPX agent target that launches the Grok Build CLI, not
 the xAI model id `xai/grok-build-0.1`. Pass `grok-build` as `agentId` for ACP;
-use the xAI model id only in an OpenClaw model field.
+use the xAI model id only in an Guild model field.
 
-Custom acpx agent aliases can be configured in acpx itself, but OpenClaw
+Custom acpx agent aliases can be configured in acpx itself, but Guild
 policy still checks `acp.allowedAgents` and any
 `agents.entries.*.runtime.acp.agent` mapping before dispatch.

@@ -16,7 +16,7 @@ work using tools allowed by both the originating turn and the current session.
 The completion agent sends a short user-facing caption and every structured
 generated attachment through the session's current reply route. If generation
 fails, the agent returns a concise visible failure instead. If the requester
-session is inactive or its active wake fails, OpenClaw sends a
+session is inactive or its active wake fails, Guild sends a
 direct fallback with the generated images so the result is not lost. Retries do
 not post the same images again.
 
@@ -60,7 +60,7 @@ or sign in with OpenAI ChatGPT/Codex OAuth.
     ```
 
     ChatGPT/Codex OAuth uses the same `openai/gpt-image-2` model ref. When an
-    `openai` OAuth profile is configured, OpenClaw routes image requests
+    `openai` OAuth profile is configured, Guild routes image requests
     through that OAuth profile instead of first trying `OPENAI_API_KEY`.
     Explicit `models.providers.openai` config (API key, custom/Azure base URL)
     opts back into the direct OpenAI Images API route.
@@ -85,11 +85,11 @@ internal image endpoints remain blocked by default.
 </Warning>
 
 Custom endpoints configured under `models.providers.openai` can return either
-`b64_json` or `data[].url`. OpenClaw downloads URL results using the provider's
+`b64_json` or `data[].url`. Guild downloads URL results using the provider's
 existing network policy and the image size cap from `agents.defaults.mediaMaxMb`.
 The image server must return an image `Content-Type`. Provider HTTP credentials are
 not forwarded to image URLs; provider TLS credentials stay on the provider's
-origin, including across redirects. GPT Image models return base64 directly; OpenClaw
+origin, including across redirects. GPT Image models return base64 directly; Guild
 does not force the legacy `response_format` parameter on custom endpoints.
 
 ## Common routes
@@ -221,7 +221,7 @@ the peer who requested the image.
 
 <Note>
 Not all providers support all parameters. When a fallback provider supports a
-nearby geometry option instead of the exact requested one, OpenClaw remaps to
+nearby geometry option instead of the exact requested one, Guild remaps to
 the closest supported size, aspect ratio, or resolution before submission.
 Unsupported output hints are dropped for providers that do not declare
 support and reported in the tool result. Tool results report the applied
@@ -255,7 +255,7 @@ translation.
 
 ### Provider selection order
 
-For `image_generate`, OpenClaw tries providers in this order:
+For `image_generate`, Guild tries providers in this order:
 
 1. **`model` parameter** from the tool call. When set, only this model is tried.
 2. **`agents.defaults.mediaModels.image.primary`** from config.
@@ -279,7 +279,7 @@ the supplied reference count are skipped.
   <Accordion title="Auto-detection uses configured providers">
     Auto-detection considers provider defaults whose readiness or auth checks pass.
     Explicit image model configuration limits fallback to the configured list.
-    OpenClaw does not append auto-detected providers.
+    Guild does not append auto-detected providers.
   </Accordion>
   <Accordion title="Timeouts">
     Set `agents.defaults.mediaModels.image.timeoutMs` for slow image
@@ -289,7 +289,7 @@ the supplied reference count are skipped.
     defaults. Microsoft Foundry MAI, xAI, and Azure OpenAI image generation use
     600 seconds. Codex dynamic-tool calls use a 120 second `image_generate`
     bridge default and honor the same timeout budget when configured, bounded
-    by OpenClaw's 600000 ms dynamic-tool bridge maximum.
+    by Guild's 600000 ms dynamic-tool bridge maximum.
   </Accordion>
   <Accordion title="Inspect at runtime">
     Use `action: "list"` to inspect the currently registered providers,
@@ -326,7 +326,7 @@ and ComfyUI support 1.
 
     Both variants support generation, edits, `xhigh` and `max` quality,
     PNG/JPEG/WebP output, and transparent backgrounds with PNG or WebP.
-    OpenAI accepts up to 5 reference images through OpenClaw. fal accepts 16.
+    OpenAI accepts up to 5 reference images through Guild. fal accepts 16.
     With reference images, fal replaces `/text-to-image` with `/edit`.
     Explicit fal `/edit` paths remain unchanged.
 
@@ -345,11 +345,11 @@ and ComfyUI support 1.
   </Accordion>
   <Accordion title="OpenAI gpt-image-2 (and gpt-image-1.5)">
     OpenAI image generation defaults to `openai/gpt-image-2`. If an
-    `openai` OAuth profile is configured, OpenClaw reuses the same
+    `openai` OAuth profile is configured, Guild reuses the same
     OAuth profile used by Codex subscription chat models and sends the
     image request through the Codex Responses backend. Legacy Codex base
     URLs such as `https://chatgpt.com/backend-api` are converted to
-    `https://chatgpt.com/backend-api/codex` for image requests. OpenClaw
+    `https://chatgpt.com/backend-api/codex` for image requests. Guild
     does **not** silently fall back to `OPENAI_API_KEY` for that request -
     to force direct OpenAI Images API routing, configure
     `models.providers.openai` explicitly with an API key, custom base URL,
@@ -362,9 +362,9 @@ and ComfyUI support 1.
 
     `gpt-image-2` supports both text-to-image generation and
     reference-image editing through the same `image_generate` tool.
-    OpenClaw forwards `prompt`, `count`, `size`, `quality`, `outputFormat`,
+    Guild forwards `prompt`, `count`, `size`, `quality`, `outputFormat`,
     and reference images to OpenAI. OpenAI does **not** receive
-    `aspectRatio` or `resolution` directly. When possible OpenClaw maps
+    `aspectRatio` or `resolution` directly. When possible Guild maps
     those into a supported `size`, otherwise the tool reports them as
     ignored overrides.
 
@@ -374,7 +374,7 @@ and ComfyUI support 1.
     dimensions must be multiples of 16, neither may exceed 3840 pixels,
     the aspect ratio cannot exceed 3:1, and the image must contain
     between 655,360 and 8,294,400 pixels. For example, `1024x640` is
-    valid. When only `aspectRatio` is specified, OpenClaw still selects
+    valid. When only `aspectRatio` is specified, Guild still selects
     the closest supported size.
 
     OpenAI-specific options live under the `openai` object:
@@ -394,7 +394,7 @@ and ComfyUI support 1.
 
     `openai.background` accepts `transparent`, `opaque`, or `auto`.
     Transparent outputs require `outputFormat` `png` or `webp` and a
-    transparency-capable OpenAI image model. OpenClaw routes default
+    transparency-capable OpenAI image model. Guild routes default
     `gpt-image-2` transparent-background requests to `gpt-image-1.5`.
     `openai.outputCompression` applies to JPEG/WebP outputs and is ignored
     for PNG outputs.
@@ -443,7 +443,7 @@ and ComfyUI support 1.
 
     Prompt-only generation can use a custom deployment name with just the
     Foundry endpoint configured. Edits with custom deployment names need
-    onboarding/model metadata so OpenClaw can verify that the deployment is
+    onboarding/model metadata so Guild can verify that the deployment is
     backed by `MAI-Image-2.5-Flash` or `MAI-Image-2.5`.
 
     Current MAI image models are `MAI-Image-2.5-Flash`, `MAI-Image-2.5`,
@@ -473,7 +473,7 @@ and ComfyUI support 1.
     }
     ```
 
-    OpenClaw forwards `prompt`, `count`, reference images, and
+    Guild forwards `prompt`, `count`, reference images, and
     Gemini-compatible `aspectRatio` / `resolution` hints to OpenRouter.
     Current built-in OpenRouter image model shortcuts include
     `google/gemini-3.1-flash-image`,
@@ -483,7 +483,7 @@ and ComfyUI support 1.
   </Accordion>
   <Accordion title="fal Krea 2">
     Krea 2 models on fal use fal's native Krea schema instead of the generic
-    `image_size` schema used by Flux. OpenClaw sends:
+    `image_size` schema used by Flux. Guild sends:
 
     - `aspect_ratio` for aspect-ratio hints
     - `creativity`, defaulting to `medium`
@@ -507,7 +507,7 @@ and ComfyUI support 1.
     ```
 
     Krea 2 returns one image per request. Prefer `aspectRatio` for
-    Krea. OpenClaw maps `size` to the closest supported Krea aspect ratio and
+    Krea. Guild maps `size` to the closest supported Krea aspect ratio and
     rejects `resolution` for Krea rather than dropping it. Use `fal.creativity`
     when you want a native Krea creativity level:
 
@@ -542,9 +542,9 @@ and ComfyUI support 1.
     - Aspect ratios: `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, `2:1`,
       `1:2`, `19.5:9`, `9:19.5`, `20:9`, `9:20`
     - Resolutions: `1K`, `2K`
-    - Outputs: returned as OpenClaw-managed image attachments
+    - Outputs: returned as Guild-managed image attachments
 
-    OpenClaw intentionally does not expose xAI-native `quality`, `mask`,
+    Guild intentionally does not expose xAI-native `quality`, `mask`,
     `user`, or the `auto` aspect ratio until those controls exist in the shared
     cross-provider `image_generate` contract.
 

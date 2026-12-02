@@ -1,5 +1,5 @@
 ---
-summary: "Enable OpenClaw Code Mode, override one model, and recover from tool errors"
+summary: "Enable Guild Code Mode, override one model, and recover from tool errors"
 title: "Code Mode quickstart"
 read_when:
   - You want to enable OpenClaw code mode for an agent run
@@ -9,7 +9,7 @@ read_when:
 
 ## Enable code mode
 
-When `tools.codeMode` is absent, OpenClaw uses the `"auto"` tier for future
+When `tools.codeMode` is absent, Guild uses the `"auto"` tier for future
 agent runs. It engages Code Mode only for models marked preferred in the
 provider catalog. No configuration is required for this default.
 
@@ -252,7 +252,7 @@ number` identifies a malformed count without printing the returned value. Check
 current state before retrying: result validation does not undo earlier effects,
 and `effectStatus` remains `"unknown"`.
 
-Await every tool call or handle its rejection explicitly. OpenClaw drains
+Await every tool call or handle its rejection explicitly. Guild drains
 dispatched calls before completing a cell; an unhandled rejection, including
 one from an unawaited call or timer callback, fails the cell instead of silently
 reporting success. Handlers attached after a suspension still handle their
@@ -265,7 +265,7 @@ surface. A failed cell does not impose a separate recovery mode or mutation budg
 
 Source syntax errors are detected before guest execution. Their parser-message text is bounded to 240 UTF-16 units and clipped at a Unicode code-point boundary.
 
-OpenClaw does not automatically replay a failed program. Earlier calls may have
+Guild does not automatically replay a failed program. Earlier calls may have
 changed state, and a failed call may have partially applied. Inspect authoritative
 state before deciding what remains, and do not repeat completed actions. This
 also applies when `wait` resumes a suspended cell: its earlier calls belong to the
@@ -301,7 +301,7 @@ Use normal JavaScript control flow for fan-out, decision gates, and structured
 collection.
 
 The Swarm globals, `API.read("agents.d.ts")`, and Swarm prompt hints appear only
-when Swarm is enabled and the native OpenClaw `sessions_spawn` tool is present
+when Swarm is enabled and the native Guild `sessions_spawn` tool is present
 in the Code Mode catalog and permitted by the run's execution allowlist. An MCP
 tool with the same name does not qualify. Code Mode waits for collector results
 internally, so `agents.run()` does not require the standalone `agents_wait`

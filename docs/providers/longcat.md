@@ -7,7 +7,7 @@ read_when:
 ---
 
 [LongCat](https://longcat.ai) provides a hosted API for LongCat-2.0, a
-reasoning model built for coding and agentic workloads. OpenClaw provides the
+reasoning model built for coding and agentic workloads. Guild provides the
 official LongCat plugin for LongCat's OpenAI-compatible endpoint.
 
 | Property   | Value                              |
@@ -66,12 +66,12 @@ openclaw onboard --non-interactive --accept-risk --skip-health \
 
 ## Reasoning behavior
 
-LongCat exposes binary thinking control. OpenClaw maps enabled thinking levels
+LongCat exposes binary thinking control. Guild maps enabled thinking levels
 to `thinking: { type: "enabled" }` and `/think off` to
-`thinking: { type: "disabled" }`. OpenClaw removes `reasoning_effort`
+`thinking: { type: "disabled" }`. Guild removes `reasoning_effort`
 from LongCat requests.
 
-LongCat returns reasoning in `reasoning_content`. OpenClaw preserves that field
+LongCat returns reasoning in `reasoning_content`. Guild preserves that field
 when replaying assistant tool-call turns so multi-turn agent sessions retain
 the provider's expected message shape.
 
@@ -86,7 +86,7 @@ and your billing records are authoritative.
 
 The `longcat` provider targets LongCat's hosted API. For the open weights on
 [Hugging Face](https://huggingface.co/meituan-longcat/LongCat-2.0), serve the
-model through an OpenAI-compatible runtime and use OpenClaw's existing
+model through an OpenAI-compatible runtime and use Guild's existing
 [vLLM](/providers/vllm) or [SGLang](/providers/sglang) provider instead.
 
 Keep the runtime's exact model identifier in the self-hosted provider catalog;

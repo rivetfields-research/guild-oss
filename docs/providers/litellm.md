@@ -1,5 +1,5 @@
 ---
-summary: "Run OpenClaw through LiteLLM Proxy for unified model access and cost tracking"
+summary: "Run Guild through LiteLLM Proxy for unified model access and cost tracking"
 title: "LiteLLM"
 read_when:
   - You want to route OpenClaw through a LiteLLM proxy
@@ -7,8 +7,8 @@ read_when:
 ---
 
 [LiteLLM](https://litellm.ai) is an open-source LLM gateway with a unified API to 100+ model
-providers. Route OpenClaw through LiteLLM for centralized cost tracking, logging, virtual keys with
-spend limits, and backend failover without changing OpenClaw config.
+providers. Route Guild through LiteLLM for centralized cost tracking, logging, virtual keys with
+spend limits, and backend failover without changing Guild config.
 
 ## Quick start
 
@@ -135,7 +135,7 @@ without a global private-network override. For a LAN-hosted proxy, set
 
 <AccordionGroup>
   <Accordion title="Virtual keys">
-    Create a dedicated key for OpenClaw with spend limits:
+    Create a dedicated key for Guild with spend limits:
 
     ```bash
     curl -X POST "http://localhost:4000/key/generate" \
@@ -168,7 +168,7 @@ without a global private-network override. For a LAN-hosted proxy, set
           api_key: os.environ/OPENAI_API_KEY
     ```
 
-    OpenClaw keeps requesting `claude-opus-4-6`; LiteLLM handles the routing.
+    Guild keeps requesting `claude-opus-4-6`; LiteLLM handles the routing.
 
   </Accordion>
 
@@ -187,11 +187,11 @@ without a global private-network override. For a LAN-hosted proxy, set
 
   <Accordion title="Proxy behavior notes">
     - LiteLLM runs on `http://localhost:4000` by default.
-    - OpenClaw connects through LiteLLM's proxy-style OpenAI-compatible `/v1` endpoint.
+    - Guild connects through LiteLLM's proxy-style OpenAI-compatible `/v1` endpoint.
     - Native-OpenAI-only request shaping does not apply through a configured LiteLLM base URL:
       no `service_tier`, no Responses `store`, no prompt-cache hints, no OpenAI reasoning-effort
       payload shaping.
-    - Hidden OpenClaw attribution headers (`originator`, `version`, `User-Agent`) are only sent to
+    - Hidden Guild attribution headers (`originator`, `version`, `User-Agent`) are only sent to
       verified native OpenAI endpoints, so they are not injected on a custom LiteLLM base URL.
   </Accordion>
 </AccordionGroup>

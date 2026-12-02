@@ -1,5 +1,5 @@
 ---
-summary: "OpenClaw collection and exfiltration threats (AML.TA0009, AML.TA0010): T-EXFIL-001, T-EXFIL-002, T-EXFIL-003"
+summary: "Guild collection and exfiltration threats (AML.TA0009, AML.TA0010): T-EXFIL-001, T-EXFIL-002, T-EXFIL-003"
 title: "Collection and exfiltration (AML.TA0009, AML.TA0010)"
 read_when:
   - Reviewing collection and exfiltration threats against an OpenClaw deployment

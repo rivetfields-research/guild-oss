@@ -7,7 +7,7 @@ read_when:
   - You are reviewing what the openclaw release publishes to npm besides the root package
 ---
 
-`@openclaw/ai` is the publishable library form of OpenClaw's model execution
+`@openclaw/ai` is the publishable library form of Guild's model execution
 layer: provider-neutral message/tool/stream contracts, validation, diagnostics,
 event streams, an isolated runtime registry, and lazy adapters for the eight
 built-in API families (Anthropic Messages, OpenAI Completions, OpenAI
@@ -18,7 +18,7 @@ It publishes alongside the root `openclaw` package on every release, pinned to
 the same version. Its exact-pinned direct dependencies resolve at install time;
 the package ships no npm lockfile. Installing `openclaw` installs the matching
 `@openclaw/ai` automatically, and library consumers can depend on it directly
-without any OpenClaw application code.
+without any Guild application code.
 
 ## Quick start
 
@@ -50,14 +50,14 @@ A runnable version lives in the repository at `examples/ai-chat`.
   example SSRF policy), credential masking for diagnostics, OpenAI
   strict-tool defaults, and diagnostics logging are `AiTransportHost` ports
   configured with `configureAiTransportHost`. The library defaults are inert;
-  OpenClaw installs its real implementations in its stream facade.
+  Guild installs its real implementations in its stream facade.
 - **One event-stream identity.** `@openclaw/ai/event-stream` is the shared
-  `EventStream` constructor shared by OpenClaw core, agent-core, and external
+  `EventStream` constructor shared by Guild core, agent-core, and external
   consumers.
-- **`internal/*` subpaths are not API.** They exist for the OpenClaw
+- **`internal/*` subpaths are not API.** They exist for the Guild
   application itself and carry no semver guarantee.
 - Provider ids, credentials, model catalogs, retries, and failover remain
-  application concerns. OpenClaw layers those around this package; a library
+  application concerns. Guild layers those around this package; a library
   consumer supplies a `Model` object and options directly.
 
 ## Subpath exports
@@ -70,7 +70,7 @@ A runnable version lives in the repository at `examples/ai-chat`.
 | `./validation`   | Tool argument validation                                                       |
 | `./diagnostics`  | Diagnostics contracts, transport logging, and sanitized URL formatting         |
 | `./event-stream` | Shared `EventStream` implementation                                            |
-| `./internal/*`   | OpenClaw-internal, no semver guarantee                                         |
+| `./internal/*`   | Guild-internal, no semver guarantee                                         |
 
 Use `@openclaw/ai/diagnostics` for `emitModelTransportDebug`,
 `formatModelTransportDebugUrl`, and `formatModelTransportDebugBaseUrl` when

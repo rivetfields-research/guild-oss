@@ -1,5 +1,5 @@
 ---
-summary: "How OpenClaw reviews finished work in the background and saves lessons as learned skills"
+summary: "How Guild reviews finished work in the background and saves lessons as learned skills"
 read_when:
   - You want OpenClaw to learn reusable procedures from its conversations
   - You are deciding whether to leave self-learning on or turn it off
@@ -27,7 +27,7 @@ appear in the Control UI chat. See [Undo](/tools/skill-workshop#undo).
 
 ## When a review runs
 
-OpenClaw counts model iterations per session, across turns. When a session
+Guild counts model iterations per session, across turns. When a session
 reaches 10 since its last review, a review is queued and the count starts over.
 The count also resets when the foreground turn itself changed a learned skill,
 so work the agent already saved is not reviewed again.
@@ -61,7 +61,7 @@ starts them over.
 The review forks the conversation through the finished turn and appends one
 instruction, reusing the foreground provider, model, auth profile, and tool
 schemas so the provider's prompt cache applies. Model fallbacks are disabled. It
-runs on the embedded OpenClaw harness under a private session that never
+runs on the embedded Guild harness under a private session that never
 appears in your transcript. It is internal system work, not a new user turn;
 user-only reply hooks, including Advisor admission, do not run for it.
 

@@ -224,7 +224,7 @@ For a matched comparison, pass `installed_startup_package` as
 `{"baseline": <package-binding>, "candidate": <package-binding>}`. Both bindings
 use the same fields above. The workflow resolves and normally installs both
 packages on one runner before measurement. Their complete npm lock records must
-match, except the independently verified OpenClaw tarball references and integrity.
+match, except the independently verified Guild tarball references and integrity.
 Any dependency drift stops the comparison before a Gateway starts; both raw locks
 remain evidence. The packages must have the same version and dependency graph.
 

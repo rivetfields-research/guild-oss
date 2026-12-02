@@ -1,5 +1,5 @@
 ---
-summary: "Step-by-step guide to building a messaging channel plugin for OpenClaw"
+summary: "Step-by-step guide to building a messaging channel plugin for Guild"
 title: "Building channel plugins"
 sidebarTitle: "Channel Plugins"
 read_when:
@@ -8,11 +8,11 @@ read_when:
   - You need to understand the ChannelPlugin adapter surface
 ---
 
-This guide builds a channel plugin that connects OpenClaw to a messaging
+This guide builds a channel plugin that connects Guild to a messaging
 platform: DM security, pairing, reply threading, and outbound messaging.
 
 <Info>
-  New to OpenClaw plugins? Read [Getting Started](/plugins/building-plugins)
+  New to Guild plugins? Read [Getting Started](/plugins/building-plugins)
   first for package structure and manifest setup.
 </Info>
 
@@ -32,7 +32,7 @@ shared `message` tool. Your plugin owns:
   targets
 - **Formatting contract** - optional `agentPrompt.inboundFormattingHints`,
   resolved per delivering account. Despite its name, core gives it to every
-  OpenClaw agent turn whose visible text reaches the channel: replies,
+  Guild agent turn whose visible text reaches the channel: replies,
   heartbeats, cron announces, subagent announces, and cron runs without a
   reply route that can send with the `message` tool (for example
   `delivery.mode: "none"`). Such a run uses the message tool's default
@@ -499,7 +499,7 @@ when initialization must finish before the child runs.
     by skipping sender-specific overlays at both the matched-group and wildcard
     scopes while still applying the base `tools` policy.
 
-    OpenClaw sets this mode only for trusted non-ingress execution whose sender
+    Guild sets this mode only for trusted non-ingress execution whose sender
     authority was already captured in a server-owned envelope, such as an
     explicitly capped scheduled run. Plugins must not derive the mode from
     inbound metadata, persist it as channel state, or expose it as config. Add
@@ -573,7 +573,7 @@ when initialization must finish before the child runs.
     });
     ```
 
-    Put channel-owned CLI descriptors in `registerCliMetadata(...)` so OpenClaw
+    Put channel-owned CLI descriptors in `registerCliMetadata(...)` so Guild
     can show them in root help without activating the full channel runtime,
     while normal full loads still pick up the same descriptors for real command
     registration. Keep `registerFull(...)` for runtime-only work.
@@ -597,7 +597,7 @@ when initialization must finish before the child runs.
     export default defineSetupPluginEntry(acmeChatPlugin);
     ```
 
-    OpenClaw loads this instead of the full entry when the channel is disabled
+    Guild loads this instead of the full entry when the channel is disabled
     or unconfigured. It avoids pulling in heavy runtime code during setup flows.
     See [Setup and Config](/plugins/sdk-setup#setup-entry) for details.
 
@@ -610,7 +610,7 @@ when initialization must finish before the child runs.
 
   <Step title="Handle inbound messages">
     Your plugin needs to receive messages from the platform and forward them to
-    OpenClaw. The typical pattern is a webhook that verifies the request and
+    Guild. The typical pattern is a webhook that verifies the request and
     dispatches it through your channel's inbound handler:
 
     ```typescript
@@ -855,7 +855,7 @@ before reporting its outcome. Apply provider-specific failure normalization only
 after entering the SDK or transport call.
 
 The initiation boundary is the call into the provider SDK, CLI runner, or native
-transport. OpenClaw finishes its asynchronous preparation before that call and
+transport. Guild finishes its asynchronous preparation before that call and
 does not hold the interval while awaiting a provider response. Provider libraries
 can still queue, authenticate, encrypt, connect, or retry internally after the
 handoff; those windows are part of the initiated operation. Application retries
@@ -975,7 +975,7 @@ This optional field keeps older adapters source-compatible. An omitted or empty
 declaration leaves newly enabled scheduled actions denied. Existing bundled
 provider-owned interactive paths keep their admission rules. To support the new
 installed-plugin path,
-upgrade OpenClaw and the plugin, implement the request and retry checks above,
+upgrade Guild and the plugin, implement the request and retry checks above,
 declare only the covered actions, and load the updated registration. Existing
 direct-operator and interactive actions retain their admission rules. Upgrading
 the plugin does not grant additional authority to an existing job.
