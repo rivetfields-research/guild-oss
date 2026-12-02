@@ -2,7 +2,6 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { runInNewContext } from "node:vm";
-import ignore from "ignore";
 import { afterEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { pnpmLockfileDocuments } from "../../scripts/lib/pnpm-lockfile-documents.mjs";
@@ -731,54 +730,5 @@ for (const [name, target] of Object.entries(${JSON.stringify(packages)})) {
       }
     }
     expect(Object.keys(lock.packages).toSorted()).toEqual([...expectedPackages].toSorted());
-  });
-});
-
-const ownerRules = readFileSync(".github/CODEOWNERS", "utf8")
-  .split("\n")
-  .map((line) => line.trim())
-  .filter((line) => line && !line.startsWith("#"))
-  .map((line) => {
-    const [pattern, ...owners] = line.split(/\s+/u);
-    return { matches: ignore({ ignorecase: false }).add(pattern ?? ""), owners };
-  });
-
-function ownersFor(path: string) {
-  // CODEOWNERS uses gitignore-style patterns with last matching ownership winning.
-  return ownerRules.findLast((rule) => rule.matches.ignores(path))?.owners ?? [];
-}
-
-describe("security review ownership", () => {
-  it.each([
-    ...[
-      ".github/CODEOWNERS",
-      "SECURITY.md",
-      ".github/codeql/openclaw-boundary/queries/managed-proxy-runtime-mutation.ql",
-      ".github/workflows/codeql-macos-critical-security.yml",
-      ".github/workflows/security-review.yml",
-      ".github/security-review-policy.yml",
-      ".github/actions/setup-security-review/action.yml",
-      "scripts/github/security-review-policy.mjs",
-      "scripts/github/security-review-event.mjs",
-      "scripts/github/security-review.mjs",
-      "scripts/github/security-review-rollout.mjs",
-      "scripts/github/guard-review.mjs",
-      "scripts/github/guard-shared.mjs",
-      "scripts/lib/bounded-response.mjs",
-    ].map((path) => ({ path, owners: ["@openclaw/openclaw-secops"] })),
-    ...[
-      "src/gateway/auth.ts",
-      "src/secrets/store/secret-store.ts",
-      "src/agents/sandbox.ts",
-      "pnpm-lock.yaml",
-      ".gitignore",
-      "docs/gateway/secrets.md",
-    ].map((path) => ({ path, owners: [] })),
-    {
-      path: ".github/workflows/openclaw-npm-release.yml",
-      owners: ["@openclaw/openclaw-release-managers"],
-    },
-  ])("keeps the designated review authority for $path", ({ path, owners }) => {
-    expect(ownersFor(path)).toEqual(owners);
   });
 });

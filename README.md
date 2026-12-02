@@ -1,10 +1,16 @@
 # Guild: your Chief of Staff
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/rivetfields-research/guild-oss)](../../releases/latest)
+[![Platform: macOS Apple Silicon](https://img.shields.io/badge/platform-macOS%20Apple%20Silicon-lightgrey)](#download)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+
 Guild gives you a Chief of Staff that lives on your computer. Tell it what you need, in chat or out loud. It plans the work, hands pieces to workers it sets up for the job, runs things on a schedule, and uses your browser and apps when you allow it. You stay in charge of the decisions that matter.
 
 It runs on the models you already have: sign in with a subscription you already pay for, paste an API key, or use a model running on your own machine. Guild has no account and no server of its own. Your conversations, files and keys stay on your computer.
 
-<!-- Demo video: drag the .mp4 into the GitHub editor here; GitHub turns it into a playable video. -->
+<!-- Demo video: when it's ready, upload the .mp4 (drag it into GitHub's editor here), then point the poster link below at the video's URL. -->
+[![Watch the Guild demo](.github/assets/guild-demo-poster.png)](../../releases/latest)
 
 ## What it does
 
@@ -83,6 +89,10 @@ Signing and notarization are optional. They're turned on by setting `GUILD_MAC_S
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Bug reports and pull requests are welcome.
+
+## Getting help
+
+Questions go in [Discussions](../../discussions); bugs go in [Issues](../../issues). More in [SUPPORT.md](SUPPORT.md).
 
 ## Security
 

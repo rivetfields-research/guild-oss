@@ -49,4 +49,4 @@ Every change to Guild goes through this repository, including changes from the c
 
 ## Code of conduct
 
-Be respectful. We'll remove comments, issues or pull requests that harass anyone.
+Everyone taking part follows our [code of conduct](CODE_OF_CONDUCT.md).
