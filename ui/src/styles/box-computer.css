@@ -1,0 +1,44 @@
+.guild-computer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 400px;
+  height: 100%;
+}
+.guild-computer__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.guild-computer__screen {
+  flex: 1;
+  min-height: 320px;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.guild-computer__screen--control {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.guild-computer__viewport {
+  position: absolute;
+  inset: 0;
+}
+.guild-computer__input {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+.guild-computer__error {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--danger);
+}
+.guild-computer-action {
+  white-space: nowrap;
+}

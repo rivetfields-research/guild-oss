@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; font-src 'self'">
+  <title>Guild</title>
+  <link rel="stylesheet" href="./welcome.css">
+  <script src="./welcome.js" defer></script>
+</head>
+<body>
+  <header class="wordmark" aria-hidden="true">Guild</header>
+  <main id="simple" aria-labelledby="title">
+    <span class="avatar" aria-hidden="true"></span>
+    <section id="status" aria-live="polite" aria-atomic="true">
+      <h1 id="title">Connect the AI you already use</h1>
+      <p id="detail">Use a subscription, an API key, or a model running on this Mac.</p>
+    </section>
+    <div class="actions">
+      <button id="primary" type="button" hidden></button>
+      <span id="busy" class="busy" hidden aria-hidden="true"></span>
+      <button id="secondary" type="button" class="quiet" hidden></button>
+    </div>
+  </main>
+
+  <section id="connect" class="setup" aria-labelledby="connect-title" hidden>
+    <h1 id="connect-title" tabindex="-1"></h1>
+    <p id="connect-lead" class="lead"></p>
+    <section id="subscriptions" class="connect-group" aria-labelledby="subscriptions-title">
+      <h2 id="subscriptions-title">Sign in</h2>
+      <div id="connect-rows" class="options"></div>
+    </section>
+    <section id="connect-keys" class="connect-group" aria-label="API keys">
+      <div id="connect-links"></div>
+    </section>
+    <section id="connect-local" class="connect-group" aria-labelledby="connect-local-title">
+      <h2 id="connect-local-title">Use a local model</h2>
+      <div id="local-rows" class="options"></div>
+    </section>
+    <div class="setup-nav">
+      <button id="connect-back" type="button" class="quiet">Back</button>
+      <button id="connect-start" type="button" class="go" disabled>Continue</button>
+    </div>
+  </section>
+
+  <section id="accounts" class="setup" aria-labelledby="accounts-title" hidden>
+    <h1 id="accounts-title" tabindex="-1">Accounts &amp; Models</h1>
+    <p id="accounts-notice" class="note" role="status"></p>
+    <p id="accounts-error" class="error" role="alert" hidden></p>
+    <section class="connect-group" aria-labelledby="accounts-list-title">
+      <h2 id="accounts-list-title">Connected accounts</h2>
+      <ul id="accounts-list" class="options" hidden></ul>
+      <p id="accounts-empty" class="note" hidden>No accounts or local models connected.</p>
+    </section>
+    <section class="connect-group" aria-labelledby="accounts-model-title">
+      <h2 id="accounts-model-title">Default model</h2>
+      <div class="options">
+        <div class="provider provider-top">
+          <span id="accounts-model" class="words name"></span>
+          <button id="accounts-change-model" type="button" class="row-button quiet-button" aria-label="Change default model">Change</button>
+        </div>
+      </div>
+    </section>
+    <div class="setup-nav">
+      <button id="accounts-close" type="button" class="quiet">Done</button>
+      <button id="accounts-connect" type="button" class="go">Connect another…</button>
+    </div>
+    <button id="accounts-sign-out-all" type="button" class="quiet">Sign out of everything</button>
+  </section>
+
+  <section id="secret" class="setup" aria-labelledby="secret-title" hidden>
+    <h1 id="secret-title"></h1>
+    <p id="secret-lead" class="lead"></p>
+    <form id="secret-form" class="setup-form" autocomplete="off">
+      <label id="secret-provider-label" for="secret-providers">Provider</label>
+      <select id="secret-providers"></select>
+      <div id="azure-fields" class="fields" hidden>
+        <label for="azure-endpoint">Azure resource URL</label>
+        <input id="azure-endpoint" type="url" placeholder="https://your-resource.openai.azure.com" spellcheck="false" autocapitalize="off" maxlength="2048">
+        <label for="azure-deployment">Deployment name</label>
+        <input id="azure-deployment" type="text" spellcheck="false" autocapitalize="off" maxlength="128">
+        <label for="azure-api">API</label>
+        <select id="azure-api">
+          <option value="openai-completions">Chat Completions</option>
+          <option value="openai-responses">Responses</option>
+        </select>
+      </div>
+      <label id="secret-label" for="secret-input"></label>
+      <input id="secret-input" type="password" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="4096">
+      <p id="secret-error" class="error" role="alert" hidden></p>
+      <div class="setup-nav">
+        <button id="secret-back" type="button" class="quiet">Back</button>
+        <button id="secret-go" type="submit" class="go">Connect</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="model" class="setup" aria-labelledby="model-title" hidden>
+    <h1 id="model-title" tabindex="-1">Choose a default model</h1>
+    <p id="model-lead" class="lead"></p>
+    <form id="model-form" class="setup-form">
+      <label for="model-picker">Default model</label>
+      <select id="model-picker" required></select>
+      <p id="model-detail" class="note" hidden></p>
+      <p id="model-error" class="error" role="alert" hidden></p>
+      <div class="setup-nav">
+        <button id="model-back" type="button" class="quiet">Back</button>
+        <button id="model-go" type="submit" class="go">Continue</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="computer" class="setup" aria-labelledby="computer-title" hidden>
+    <h1 id="computer-title" tabindex="-1"></h1>
+    <p id="computer-lead" class="lead"></p>
+    <div id="computer-rows" class="options"></div>
+    <p id="computer-note" class="note"></p>
+    <div class="setup-nav">
+      <button id="computer-skip" type="button" class="quiet"></button>
+      <button id="computer-done" type="button" class="go"></button>
+    </div>
+  </section>
+</body>
+</html>

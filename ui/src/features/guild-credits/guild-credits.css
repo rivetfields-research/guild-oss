@@ -1,0 +1,154 @@
+.guild-plan {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin: 0 0 20px;
+  background: var(--card);
+}
+.guild-plan__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.guild-plan__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.guild-plan__title {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+}
+.guild-plan__plan {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 2px 0 0;
+}
+.guild-plan__left {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.guild-plan__left strong {
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--text-strong);
+  margin-right: 4px;
+}
+.guild-plan__left span {
+  margin-left: 4px;
+}
+.guild-plan__bar {
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--muted) 15%, transparent);
+  margin: 12px 0 10px;
+  overflow: hidden;
+}
+.guild-plan__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.guild-plan__bar--low span {
+  background: var(--warn);
+}
+.guild-plan__today {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0;
+}
+.guild-plan__picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin: 14px 0 0;
+}
+.guild-plan__card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/* The Mac app's #199 highlight, on the recommended plan (Pro). */
+.guild-plan__card--recommended {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.guild-plan__card .btn {
+  margin-top: auto;
+}
+.guild-plan__card-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0;
+}
+.guild-plan__badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-left: 6px;
+}
+.guild-plan__card-price {
+  font-size: 20px;
+  font-weight: 500;
+  margin: 2px 0 0;
+}
+.guild-plan__card-price span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.guild-plan__pro-points {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 6px 0 10px;
+  padding-left: 18px;
+}
+.guild-credit-nudge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 4px 0 6px;
+}
+.guild-credit-nudge__link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+/* Choose a plan: one more icon action in the sidebar footer, sized like its neighbours. */
+.guild-upgrade-entry {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--accent, currentColor);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent, currentColor);
+  cursor: pointer;
+}
+.guild-upgrade-entry svg {
+  width: 14px;
+  height: 14px;
+}
+.sidebar-footer-bar:has(.guild-upgrade-entry) {
+  padding-inline-end: 80px;
+}
+.sidebar-footer-bar:has(.guild-upgrade-entry):has(.sidebar-footer-bar__home) {
+  padding-inline-end: 120px;
+}

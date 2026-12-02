@@ -1,0 +1,658 @@
+#guild-preview {
+  height: 100dvh;
+}
+
+.guild-prototype {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  gap: 22px;
+  overflow-y: auto;
+  padding: 28px clamp(18px, 4vw, 48px);
+  color: var(--text);
+}
+
+.guild-prototype__header,
+.guild-prototype__banner,
+.guild-prototype__layout,
+.guild-prototype__footer {
+  width: min(100%, 1080px);
+  margin-inline: auto;
+}
+
+.guild-prototype__header,
+.guild-prototype__brand,
+.guild-prototype__actions,
+.guild-prototype__choice-row,
+.guild-prototype__footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.guild-prototype__header,
+.guild-prototype__footer {
+  justify-content: space-between;
+}
+.guild-prototype__brand-copy {
+  display: grid;
+  gap: 4px;
+}
+.guild-prototype__avatar {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+}
+.guild-prototype__brand-copy h1 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 20px;
+  letter-spacing: -0.025em;
+}
+.guild-prototype__brand-copy span {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.guild-prototype__badge,
+.guild-prototype__pill,
+.guild-prototype__status {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  width: fit-content;
+  padding: 4px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.guild-prototype__badge {
+  color: var(--muted);
+}
+.guild-prototype__status--warn,
+.guild-prototype__status[data-tone="warn"],
+.guild-prototype__badge[data-tone="warn"] {
+  border-color: color-mix(in srgb, var(--warn) 35%, var(--border));
+  background: var(--warn-subtle);
+  color: var(--warn);
+}
+
+.guild-prototype__banner,
+.guild-prototype__notice {
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.guild-prototype__layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+}
+.guild-prototype__steps {
+  display: grid;
+  gap: 6px;
+  padding-block: 4px;
+}
+.guild-prototype__step {
+  display: flex;
+  width: 100%;
+  min-height: 58px;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--muted);
+  text-align: left;
+  cursor: default;
+  transition:
+    background var(--duration-fast) ease,
+    border-color var(--duration-fast) ease;
+}
+.guild-prototype__step:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.guild-prototype__step[aria-current="step"] {
+  border-color: var(--border-strong);
+  background: var(--card);
+  color: var(--text-strong);
+}
+.guild-prototype__step-number {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  color: var(--muted);
+  font-size: 11px;
+}
+.guild-prototype__step[aria-current="step"] .guild-prototype__step-number {
+  border-color: var(--accent);
+  background: var(--accent-subtle);
+  color: var(--accent);
+}
+.guild-prototype__step-copy {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.guild-prototype__step-copy strong {
+  font-weight: 600;
+}
+.guild-prototype__step-copy span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.guild-prototype__panel {
+  display: grid;
+  min-width: 0;
+  gap: 22px;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+}
+.guild-prototype__eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.guild-prototype__panel h2 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+}
+.guild-prototype__lead {
+  max-width: 54ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.guild-prototype__conversation {
+  display: grid;
+  gap: 14px;
+}
+.guild-prototype__message {
+  max-width: 94%;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.guild-prototype__message p {
+  margin: 6px 0 0;
+}
+.guild-prototype__message strong {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+.guild-prototype__message--user {
+  justify-self: end;
+  background: var(--accent-subtle);
+  border-color: color-mix(in srgb, var(--accent) 20%, var(--border));
+}
+.guild-prototype__form {
+  display: grid;
+  gap: 18px;
+}
+.guild-prototype__field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12px;
+}
+.guild-prototype__field > span:first-child {
+  color: var(--text-strong);
+  font-weight: 500;
+}
+.guild-prototype__field input,
+.guild-prototype__field select,
+.guild-prototype__field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+}
+.guild-prototype__field input:focus-visible,
+.guild-prototype__field select:focus-visible,
+.guild-prototype__field textarea:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.guild-prototype__field textarea {
+  min-height: 96px;
+  resize: vertical;
+  line-height: 1.6;
+}
+.guild-prototype__two-column {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.guild-prototype__actions {
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+.guild-prototype__actions .btn {
+  min-height: 40px;
+}
+.guild-prototype__muted {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.guild-prototype__summary,
+.guild-prototype__scope {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+}
+.guild-prototype__summary h3,
+.guild-prototype__scope h3 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+.guild-prototype__summary p,
+.guild-prototype__scope p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.guild-prototype__summary dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 18px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.guild-prototype__summary dt {
+  color: var(--muted);
+}
+.guild-prototype__summary dd {
+  margin: 0;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+.guild-prototype__scope ul {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.guild-prototype__connection-list {
+  display: grid;
+  gap: 10px;
+}
+.guild-prototype__connection {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+}
+.guild-prototype__connection-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--text);
+}
+.guild-prototype__connection-icon svg {
+  width: 19px;
+  height: 19px;
+}
+.guild-prototype__connection-copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.guild-prototype__connection-copy strong {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+.guild-prototype__connection-copy h3 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+.guild-prototype__connection-copy p {
+  margin: 0;
+  color: var(--muted);
+}
+.guild-prototype__connection-copy .btn {
+  width: fit-content;
+  margin-left: -8px;
+}
+.guild-prototype__connection-copy span {
+  color: var(--muted);
+}
+.guild-prototype__details {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.guild-prototype__details summary {
+  width: fit-content;
+  color: var(--text);
+  cursor: default;
+}
+.guild-prototype__details p {
+  margin: 10px 0 0;
+}
+.guild-prototype__empty {
+  display: grid;
+  gap: 12px;
+  padding: 30px 20px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.guild-prototype__empty strong {
+  color: var(--text-strong);
+  font-size: 14px;
+}
+.guild-prototype__empty h3 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 17px;
+  font-weight: 500;
+}
+.guild-prototype__empty p {
+  max-width: 46ch;
+  margin: auto;
+}
+.guild-prototype__empty .guild-prototype__badge {
+  justify-self: center;
+}
+.guild-prototype__metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.guild-prototype__metric {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  font-size: 11px;
+  color: var(--muted);
+}
+.guild-prototype__metric strong {
+  color: var(--text-strong);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.guild-prototype__footer {
+  padding-block: 2px 12px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.guild-prototype__notice {
+  border-left: 3px solid var(--warn);
+  background: var(--warn-subtle);
+}
+.guild-prototype__choice-row {
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+.guild-prototype__choice-row > .btn {
+  min-height: 42px;
+  flex: 1 1 160px;
+}
+.guild-prototype__selected {
+  border-color: var(--accent);
+  background: var(--accent-subtle);
+  color: var(--text-strong);
+}
+.guild-prototype__review-checks {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.guild-prototype__step:focus-visible,
+.guild-prototype__details summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.guild-prototype__view-switch {
+  display: inline-flex;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--bg-accent);
+}
+.guild-prototype__view-switch button {
+  padding: 7px 15px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+}
+.guild-prototype__view-switch button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--text-strong);
+  box-shadow: 0 1px 3px var(--border);
+}
+.guild-prototype__team {
+  width: min(100%, 1080px);
+  margin-inline: auto;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+}
+.guild-prototype__team-view,
+.guild-prototype__worker-detail {
+  display: grid;
+  gap: 24px;
+}
+.guild-prototype__team h2 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.guild-prototype__team-card {
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+.guild-prototype__team-card .guild-prototype__muted {
+  margin: 0;
+  line-height: 1.7;
+}
+.guild-prototype__team-card h3 {
+  margin: 0 0 5px;
+  color: var(--text-strong);
+  font-size: 17px;
+  font-weight: 600;
+}
+.guild-prototype__team-card .agents-home__name p {
+  font-size: 12px;
+}
+.guild-prototype__team-avatar {
+  display: grid;
+  place-items: center;
+}
+.guild-prototype__team-avatar .guild-prototype__avatar {
+  width: 100%;
+  height: 100%;
+}
+.guild-prototype__team-open {
+  color: var(--accent);
+  font-size: 12px;
+}
+.guild-prototype__worker-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.guild-prototype__worker-heading .guild-prototype__eyebrow {
+  margin-bottom: 8px;
+}
+.guild-prototype__worker-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.guild-prototype__back-to-team {
+  justify-self: start;
+  margin-left: -8px;
+}
+
+@media (max-width: 768px) {
+  .guild-prototype__header {
+    flex-wrap: wrap;
+  }
+  .guild-prototype__worker-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guild-prototype {
+    gap: 18px;
+    padding: 20px;
+  }
+  .guild-prototype__layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .guild-prototype__steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .guild-prototype__step {
+    min-height: 60px;
+    padding: 10px;
+    gap: 8px;
+  }
+  .guild-prototype__step-copy span {
+    display: none;
+  }
+  .guild-prototype__panel {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 560px) {
+  .guild-prototype {
+    padding: 16px 12px;
+  }
+  .guild-prototype__header {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .guild-prototype__brand-copy h1 {
+    font-size: 18px;
+  }
+  .guild-prototype__steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .guild-prototype__step {
+    min-height: 50px;
+  }
+  .guild-prototype__panel {
+    gap: 20px;
+    padding: 20px 16px;
+    border-radius: var(--radius-lg);
+  }
+  .guild-prototype__two-column {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guild-prototype__connection {
+    flex-wrap: wrap;
+    padding: 14px;
+  }
+  .guild-prototype__connection > .btn {
+    width: 100%;
+  }
+  .guild-prototype__message {
+    max-width: 100%;
+    padding: 14px;
+  }
+  .guild-prototype__metrics {
+    gap: 6px;
+  }
+  .guild-prototype__metric {
+    padding: 12px 9px;
+    font-size: 10px;
+  }
+  .guild-prototype__metric strong {
+    font-size: 19px;
+  }
+  .guild-prototype__footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
