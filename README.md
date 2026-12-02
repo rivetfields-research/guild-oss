@@ -4,6 +4,8 @@ Guild gives you a Chief of Staff that lives on your computer. Tell it what you n
 
 It runs on the models you already have: sign in with a subscription you already pay for, paste an API key, or use a model running on your own machine. Guild has no account and no server of its own. Your conversations, files and keys stay on your computer.
 
+<!-- Demo video: drag the .mp4 into the GitHub editor here; GitHub turns it into a playable video. -->
+
 ## What it does
 
 - **Chief of Staff.** One agent you talk to. It plans the work and keeps the important decisions with you.
