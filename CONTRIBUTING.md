@@ -31,6 +31,16 @@ npm start
 
 Add or update tests for what you change. A pull request should pass the tests it touches.
 
+## How changes land
+
+Every change to Guild goes through this repository, including changes from the core team.
+
+1. Branch from `main` (for example `fix/voice-wake-word`).
+2. Make the change, with tests.
+3. Add a line under the next version in [CHANGELOG.md](CHANGELOG.md) if someone using Guild would notice it.
+4. Open a pull request. One of the maintainers reviews it before it merges.
+5. Releases are built from `main` and posted on the [Releases](../../releases) page.
+
 ## Pull requests
 
 - Keep each pull request to one change, and explain what it changes for the person using Guild.
