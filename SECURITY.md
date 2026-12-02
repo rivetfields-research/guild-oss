@@ -4,7 +4,7 @@
 
 Please don't report security problems in public issues.
 
-Use GitHub's private vulnerability reporting on this repository ("Report a vulnerability" under the Security tab), or email security@rivetfields.com.
+Use GitHub's private vulnerability reporting on this repository ("Report a vulnerability" under the Security tab), or email info@rivetfields.com.
 
 Tell us:
 
@@ -12,7 +12,7 @@ Tell us:
 - the steps to reproduce it
 - what an attacker could do with it
 
-We'll reply within 3 working days, and we'll tell you when a fix ships. If you'd like credit, we'll name you in the release notes.
+We'll reply as soon as we can, and we'll tell you when a fix ships. If you'd like credit, we'll name you in the release notes.
 
 ## What's in scope
 
