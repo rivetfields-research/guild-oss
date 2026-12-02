@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Onboarding
-    url: https://discord.gg/clawd
-    about: "New to OpenClaw? Join Discord for setup guidance in #help."
-  - name: Support
-    url: https://discord.gg/clawd
-    about: "Get help from the OpenClaw community on Discord in #help."
+  - name: Questions and ideas
+    url: https://github.com/rivetfields-research/guild-oss/discussions
+    about: Ask how to do something, or share an idea before it becomes a feature request.
+  - name: Report a security problem
+    url: https://github.com/rivetfields-research/guild-oss/security/advisories/new
+    about: Please report security problems privately, not in a public issue.

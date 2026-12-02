@@ -1,72 +1,13 @@
-<!--
-Optional linked context:
-Add a visible `Closes #<issue-number>` or `Related: #<issue-number>` line
-below this comment.
+## What this changes
 
-Required PR title:
-type: user-facing description
-Use a parenthesized scope only when it adds clarity:
-fix(auth): login redirect loops when session cookie is expired
+<!-- One or two sentences on what someone using Guild will notice. Link the issue if there is one: "Closes #12". -->
 
-Types: feat, fix, improve, refactor, docs, chore.
-For fixes, describe the user-visible symptom and trigger:
-fix: task list fails to load when user has no environments
-Avoid implementation details such as:
-fix: add null check to task query
+## How I tested it
 
-Target branch: `main`. If this PR targets another branch, say why and how the
-change reaches `main`. `Closes #N` only closes the issue (and moves its card on
-the Delivery board) when the PR merges into `main`.
-
-**MUST:** Keep **Allow edits from maintainers** enabled for this PR so maintainers
-can help update the branch when needed.
--->
-
-## What Problem This Solves
-
-<!--
-Describe the concrete user, product, or operational problem.
-Use one short, plain-language sentence. For fixes, prefer:
-"Fixes: <what goes wrong> when <trigger or condition>."
-For other changes, describe the need without inventing a bug.
-Name the affected workflow, not the code-level cause.
--->
-
-## User Impact
-
-<!--
-"User impact: <what users, operators, or developers can now do or expect>."
-Lead with the concrete outcome in plain language, usually one sentence.
-For internal-only changes, say there is no user-visible change; do not invent a benefit.
-Keep important risks, breaking changes, migrations, and required user actions visible here.
--->
-
-## Why This Change Was Made
-
-<!--
-Briefly explain how the change addresses the problem without repeating the impact.
-Keep the body short. Leave file lists, internal acronyms, and root-cause walkthroughs
-in the diff or optional <details>; include technical detail only when it explains
-behavior or a material tradeoff. Do not hide risks or required actions in <details>.
--->
-
-## Evidence
-
-<!--
-Show the most useful proof that this change works. Screenshots, screencasts,
-terminal output, focused tests, CI results, live observations, redacted logs,
-and artifact links are all useful. For user-visible UI changes, follow the root
-AGENTS.md "Product and validation" screenshot completion/landing gate; these other
-forms of evidence do not replace the required screenshots in chat AND the PR.
-
-Reviewers will inspect the code, tests, and CI. Use this section to make the
-validation easy to understand, not to restate the diff.
-Summarize what was checked and the result; note meaningful gaps. Link long output
-or put it in optional <details>, keeping the useful evidence summary visible.
--->
+<!-- Commands you ran, and what you checked by hand (screenshots welcome for anything visible). -->
 
 ## Checklist
 
-- [ ] Targets `main` (or the reason it doesn't is stated above).
-- [ ] Reuses the existing owner; no duplicate helpers, wrappers or second code paths, and replaced code is removed.
-- [ ] No `Co-Authored-By` or other agent-attribution trailers in commits or this description.
+- [ ] Tests added or updated for what changed
+- [ ] `CHANGELOG.md` updated if users will notice the change
+- [ ] No keys, tokens or personal data in the code, tests or screenshots
