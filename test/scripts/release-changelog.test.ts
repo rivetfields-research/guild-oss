@@ -180,6 +180,8 @@ test("missing entries, conflicts, path traversal and symlinks fail at the owner"
   assert.throws(() => loadReleaseChangelog({ rootDir, version: "../2026.9.4" }), /Invalid/u);
   fs.writeFileSync(path.join(rootDir, "CHANGELOG.md"), current);
   assert.throws(() => loadReleaseChangelog({ rootDir, version: "2026.9.4" }), /Conflicting/u);
+  fs.writeFileSync(path.join(rootDir, "CHANGELOG.md"), "# Changelog\n\n## Unreleased\n\n- Guild notes.\n");
+  assert.equal(loadReleaseChangelog({ rootDir, version: "2026.9.4" }).sourcePath, "CHANGELOG/2026.9.4.md");
   fs.writeFileSync(path.join(rootDir, "CHANGELOG.md"), "# Changelog\n");
   fs.symlinkSync(path.join(rootDir, "CHANGELOG.md"), path.join(rootDir, "CHANGELOG/2026.1.1.md"));
   assert.throws(() => findReleaseChangelog({ rootDir, version: "2026.9.4" }), /symlink/u);

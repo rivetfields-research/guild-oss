@@ -169,7 +169,9 @@ function layout(reader) {
   }
   const split =
     index.includes(INDEX_MARKER) || reader.files.some((name) => name.startsWith("CHANGELOG/"));
-  if (split && sections(index).some(({ version }) => version)) {
+  // Guild's own notes sit under "## Unreleased" in CHANGELOG.md while the engine's releases
+  // live in CHANGELOG/, so only a released version heading there is a second authority.
+  if (split && sections(index).some(({ version }) => version && version !== "Unreleased")) {
     throw new Error(
       "Conflicting changelog authority: split artifacts and monolithic release sections",
     );
