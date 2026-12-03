@@ -25,6 +25,7 @@ import {
   inspectAgentDatabaseAdmission,
   recordAgentDatabaseAdmissions,
 } from "./agent-database-admission.js";
+import { resolveStartupPriorityAgentIds } from "./agent-database-startup-priority.js";
 import { getAgentDatabaseStartupAdmission } from "./agent-database-startup.js";
 import { readAgentDeletionRecoveryHoldsInWorker } from "./agent-deletion-journal.read.js";
 import type {
@@ -229,6 +230,7 @@ export async function preflightOpenClawDatabaseSchemas(
           resolveConfiguredAgentDatabaseCandidatePaths(admissionConfig, { env: options.env }))
       : [],
     admittedAgentIds,
+    admissionConfig ? resolveStartupPriorityAgentIds(admissionConfig) : [],
   );
   const prepareSchemaHeader = startup?.prepareSchemaHeaders(options.env);
   const preparedStartup =

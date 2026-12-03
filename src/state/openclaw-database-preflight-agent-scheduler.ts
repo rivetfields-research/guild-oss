@@ -29,6 +29,8 @@ export async function preflightAgentDatabasesBounded<T>(
   startup?: {
     signal: AbortSignal;
     canDefer: (target: T) => boolean;
+    /** Startup-priority targets (the Chief) are inspected before the rest of the fleet. */
+    isPriority?: (target: T) => boolean;
     track: (work: Promise<unknown>) => void;
     defer: (
       inspections: { target: T; result: Promise<OpenClawDatabaseSchemaPreflight> }[],
@@ -51,6 +53,20 @@ export async function preflightAgentDatabasesBounded<T>(
     return true;
   };
 
+  // Inspection order only; results keep their original target order below.
+  const order = targets.map((_, index) => index);
+  if (startup?.isPriority) {
+    const isPriority = startup.isPriority;
+    const priority = order.filter((index) => isPriority(targets[index]!));
+    if (priority.length > 0) {
+      order.splice(
+        0,
+        order.length,
+        ...priority,
+        ...order.filter((index) => !isPriority(targets[index]!)),
+      );
+    }
+  }
   const inspections: Array<OpenClawDatabaseSchemaPreflight | undefined> = [];
   const failures = new Map<number, unknown>();
   let nextInspectionIndex = 0;
@@ -102,10 +118,10 @@ export async function preflightAgentDatabasesBounded<T>(
         return;
       }
 
-      const index = nextInspectionIndex;
-      if (index >= targets.length) {
+      if (nextInspectionIndex >= order.length) {
         return;
       }
+      const index = order[nextInspectionIndex]!;
       nextInspectionIndex += 1;
 
       const target = targets[index];

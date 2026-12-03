@@ -708,6 +708,65 @@ describe("GatewayBrowserClient", () => {
     },
   );
 
+  it.each(["board.get", "progressCard.get", "tools.effective"])(
+    "waits quietly while the agent finishes startup preparation: %s",
+    async (method) => {
+      useNodeFakeTimers();
+      const client = createClient({ token: "shared-auth-token" });
+      const { ws, connectFrame } = await startConnect(client);
+      emitHello(ws, connectFrame.id);
+      const settled = vi.fn();
+      const result = client.request(method, { agentId: "main" }).then(
+        (value) => {
+          settled();
+          return { value };
+        },
+        (error: unknown) => {
+          settled();
+          return { error };
+        },
+      );
+      const pending = {
+        code: "UNAVAILABLE",
+        message: "Agent main has not completed startup inspection and preparation.",
+        retryable: true,
+        retryAfterMs: 250,
+        details: { code: "agent-database-inspection-pending", agentId: "main" },
+      };
+      for (let refusal = 0; refusal < 3; refusal++) {
+        const frame = JSON.parse(ws.sent.at(-1)!) as { id: string; method: string };
+        expect(frame.method).toBe(method);
+        ws.emitMessage({ type: "res", id: frame.id, ok: false, error: pending });
+        await vi.advanceTimersByTimeAsync(2_000);
+        expect(settled).not.toHaveBeenCalled();
+      }
+      const ready = JSON.parse(ws.sent.at(-1)!) as { id: string };
+      ws.emitMessage({ type: "res", id: ready.id, ok: true, payload: { ok: true } });
+      expect(await result).toEqual({ value: { ok: true } });
+    },
+  );
+
+  it("still surfaces startup refusals for methods that own their own retry", async () => {
+    useNodeFakeTimers();
+    const client = createClient({ token: "shared-auth-token" });
+    const { ws, connectFrame } = await startConnect(client);
+    emitHello(ws, connectFrame.id);
+    const result = client.request("sessions.list").catch((error: unknown) => error);
+    const frame = JSON.parse(ws.sent.at(-1)!) as { id: string };
+    ws.emitMessage({
+      type: "res",
+      id: frame.id,
+      ok: false,
+      error: {
+        code: "UNAVAILABLE",
+        message: "pending",
+        retryable: true,
+        details: { code: "agent-database-inspection-pending" },
+      },
+    });
+    expect(await result).toBeInstanceOf(GatewayRequestError);
+  });
+
   it.each([
     { method: "config.get", reason: "talk-catalog-warming", retryable: true },
     { method: "talk.catalog", reason: "provider-unavailable", retryable: true },

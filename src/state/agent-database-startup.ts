@@ -64,6 +64,7 @@ type PreparationPhase =
   | "inspection"
   | "activation"
   | "readiness"
+  | "priority-wait"
   | "open-wait"
   | "open"
   | "migration-wait"
@@ -83,6 +84,8 @@ type PendingRecovery = {
 
 const PREPARATION_PROGRESS_INTERVAL_MS = 60_000;
 const STARTUP_PUBLICATION_ATTEMPTS = 4;
+// Fleet agents yield to the Chief's preparation, but never wait on it forever.
+const PRIORITY_PREPARATION_WAIT_MS = 30_000;
 
 function recoveryTiming(recovery: PendingRecovery, now = performance.now()) {
   return {
@@ -150,6 +153,8 @@ class AgentDatabaseStartupAdmission {
   // Readiness releases the whole fleet; leave room for other shared-state readers.
   private readonly journalReads = createPermitPool(8);
   private preparedSchemaHeaders?: PreparedSchemaHeaders;
+  private priorityAgentIds: ReadonlySet<string> = new Set();
+  private readonly priorityPreparations = new Set<Promise<unknown>>();
 
   get signal(): AbortSignal {
     return this.controller.signal;
@@ -291,14 +296,41 @@ class AgentDatabaseStartupAdmission {
     );
   }
 
+  isPriorityAgent(agentId: string | undefined): boolean {
+    return agentId !== undefined && this.priorityAgentIds.has(normalizeAgentId(agentId));
+  }
+
+  /** Fleet agents start writable preparation after the Chief so its chat is admitted first. */
+  private async waitForPriorityPreparation(): Promise<void> {
+    if (this.priorityPreparations.size === 0) {
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const cap = new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, PRIORITY_PREPARATION_WAIT_MS);
+      timer.unref?.();
+    });
+    try {
+      await racePromiseWithAbortSignal(
+        Promise.race([Promise.allSettled(this.priorityPreparations), cap]),
+        this.signal,
+      );
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   scheduling(
     env: NodeJS.ProcessEnv,
     runtimePaths: readonly string[],
     runtimeAgentIds: ReadonlySet<string>,
+    priorityAgentIds: Iterable<string> = [],
   ) {
     const samePath = createOpenClawAgentDatabasePathMatcher();
+    this.priorityAgentIds = new Set([...priorityAgentIds].map((id) => normalizeAgentId(id)));
     return {
       signal: this.signal,
+      isPriority: (target: PendingInspection["target"]) => this.isPriorityAgent(target.agentId),
       canDefer: (target: PendingInspection["target"]) =>
         this.deferInspections &&
         target.agentId !== undefined &&
@@ -369,7 +401,12 @@ class AgentDatabaseStartupAdmission {
       grouped.set(agentId, [...(grouped.get(agentId) ?? []), inspection]);
     }
     const refusals: AgentDatabaseAdmissionRefusal[] = [];
-    for (const [agentId, inspections] of grouped) {
+    // The Chief is registered first so it leads every preparation queue.
+    const ordered = [...grouped].toSorted(
+      ([left], [right]) => Number(this.isPriorityAgent(right)) - Number(this.isPriorityAgent(left)),
+    );
+    for (const [agentId, inspections] of ordered) {
+      const priority = this.isPriorityAgent(agentId);
       const paths = [...new Set(inspections.map(({ target }) => target.path))];
       const refusal = createAgentDatabaseInspectionRefusal({
         agentId,
@@ -394,6 +431,10 @@ class AgentDatabaseStartupAdmission {
         recovery.phaseStartedAt = now;
       };
       this.pending.set(agentId, recovery);
+      if (priority) {
+        this.priorityPreparations.add(completion.promise);
+        void completion.promise.then(() => this.priorityPreparations.delete(completion.promise));
+      }
       this.startProgress();
       refusals.push(refusal);
       log.info(refusal.reason, { agentId, paths });
@@ -483,6 +524,11 @@ class AgentDatabaseStartupAdmission {
           phase("readiness");
           await racePromiseWithAbortSignal(activation.preparationReady, this.signal);
           assertCurrent();
+          if (!priority && this.priorityPreparations.size > 0) {
+            phase("priority-wait");
+            await this.waitForPriorityPreparation();
+            assertCurrent();
+          }
           await withSqliteReadOnlyWorkerScope(
             async () => {
               await assertNotDeleted();

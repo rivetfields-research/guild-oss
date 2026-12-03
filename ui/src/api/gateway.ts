@@ -32,6 +32,7 @@ import {
   storeDeviceAuthToken,
 } from "../lib/nodes/index.ts";
 import { generateUUID } from "../lib/uuid.ts";
+import { isAgentStartupWaitMethod, waitForAgentStartup } from "./gateway-agent-startup-wait.ts";
 import { createBrowserGatewaySocket, probeGatewayReachability } from "./gateway-browser-socket.ts";
 import { GatewayChatEvents } from "./gateway-chat-events.ts";
 import {
@@ -658,9 +659,13 @@ export class GatewayBrowserClient {
         options?.onSent?.(requestId);
       },
     };
-    return method === "talk.catalog"
-      ? this.requestTalkCatalog<T>(params, requestOptions)
-      : this.chatEvents.request<T>(this.client, method, params, requestOptions);
+    const send = () =>
+      method === "talk.catalog"
+        ? this.requestTalkCatalog<T>(params, requestOptions)
+        : this.chatEvents.request<T>(this.client, method, params, requestOptions);
+    return isAgentStartupWaitMethod(method)
+      ? waitForAgentStartup(send, this.catalogRetryAbort.signal, options?.signal)
+      : send();
   }
 
   private async requestTalkCatalog<T>(
