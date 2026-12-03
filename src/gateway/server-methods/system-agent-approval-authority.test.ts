@@ -11,6 +11,15 @@ import {
 } from "../../infra/agent-run-registry.js";
 import type { ExecApprovalDecision } from "../../infra/exec-approvals.js";
 import type { SystemAgentApprovalRequestPayload } from "../../infra/system-agent-approvals.js";
+import {
+  getPluginRuntimeGatewayRequestScope,
+  withPluginRuntimeGatewayRequestScope,
+} from "../../plugins/runtime/gateway-request-scope.js";
+import {
+  captureGatewayDeviceRevocation,
+  invalidateGatewayDeviceRevocation,
+  retainGatewayDeviceRevocation,
+} from "../device-revocation.js";
 import { createTestApprovalManager } from "../exec-approval-manager.test-support.js";
 import type { WorkerSessionTurnClaim } from "../worker-environments/placement-record.js";
 import { prepareDelegatedSystemAgentApproval } from "./system-agent-approval.js";
@@ -479,6 +488,120 @@ describe("prepareDelegatedSystemAgentApproval", () => {
       const completion = session.pendingApproval?.completion;
       await manager.expire(firstApprovalId!);
       await completion;
+    },
+  );
+
+  // Issue #12: the owner's approve request answers before the approved change applies.
+  it.for(["answered", "revoked"] as const)(
+    "applies an approved worker removal as the approving owner after the approve request has %s",
+    async (approver, testContext) => {
+      const proposal = {
+        operation: { kind: "delete-agent" as const, agentId: "research" },
+        hash: "d".repeat(64),
+      };
+      const approveRequestDone = createDeferred();
+      const removeWorker = vi.fn();
+      const resolveOperatorApproval = vi.fn(
+        async (
+          decision: ExecApprovalDecision | null,
+          _hash: string,
+          beforePersistentApply?: () => void,
+        ) => {
+          if (decision === null) {
+            return null;
+          }
+          await approveRequestDone.promise;
+          try {
+            beforePersistentApply?.();
+            // The same hold Gateway worker removal takes on its caller before deleting.
+            const release = retainGatewayDeviceRevocation(
+              getPluginRuntimeGatewayRequestScope()?.hasCurrentClientAuthority,
+            );
+            release?.();
+            removeWorker();
+            return { text: "Removed worker research.", action: "none" as const, applied: true };
+          } catch (error) {
+            return {
+              text: `That did not go through: ${(error as Error).message}`,
+              action: "none" as const,
+              applied: false,
+            };
+          }
+        },
+      );
+      const session = approvalSession(proposal, resolveOperatorApproval);
+      const sessions = new Map([["delegate-remove", session]]);
+      const manager = createTestApprovalManager<SystemAgentApprovalRequestPayload>(testContext, {
+        approvalKind: "system-agent",
+        resolveAllowedDecisions: (request) => request.allowedDecisions,
+        validateAgentRuntimeDelegatedAuthority: validateAgentRunDelegatedAuthority,
+      });
+      const context = {
+        systemAgentApprovalManager: manager,
+        broadcast: vi.fn(),
+      } as unknown as GatewayRequestContext;
+      const operationalRunInstance = createOperationalRunInstanceRef("delegated-run-remove");
+      claimAgentRunDelegatedAuthority(operationalRunInstance);
+
+      let resolution: Awaited<ReturnType<typeof resolveTestProposal>> | undefined;
+      await withGatewayToolCallerIdentity(
+        { agentId: "main", sessionKey: "agent:main:main", operationalRunInstance },
+        async () => {
+          resolution = await resolveTestProposal({
+            context,
+            sessions,
+            session,
+            sessionId: "delegate-remove",
+            delegation: { agentId: "main", sessionKey: "agent:main:main" },
+            proposal,
+          });
+        },
+      );
+      if (resolution?.kind !== "approval") {
+        throw new Error("expected a human approval request");
+      }
+
+      // The owner's approve request, as its WebSocket dispatch scopes it.
+      const gateway = {};
+      const connection = new AbortController();
+      const approveRequest = captureGatewayDeviceRevocation(
+        gateway,
+        { deviceId: "owner-device", role: "operator" },
+        () => true,
+        connection.signal,
+      );
+      await withPluginRuntimeGatewayRequestScope(
+        {
+          context,
+          hasCurrentClientAuthority: approveRequest.isCurrent,
+          isWebchatConnect: () => false,
+        },
+        async () => {
+          expect(await manager.resolve(resolution!.id, "allow-once", "operator-ui")).toBe(true);
+        },
+      );
+      if (approver === "revoked") {
+        invalidateGatewayDeviceRevocation(gateway, "owner-device");
+      }
+      // approval.resolve answers at once and its request releases its own hold.
+      approveRequest.release();
+      approveRequestDone.resolve();
+
+      const reply = await resolution.completion;
+      if (approver === "answered") {
+        expect(reply).toMatchObject({ applied: true, text: "Removed worker research." });
+        expect(removeWorker).toHaveBeenCalledOnce();
+      } else {
+        // A revoked owner still cannot apply the change.
+        expect(reply).toMatchObject({
+          applied: false,
+          text: "That did not go through: Gateway caller authority is no longer active.",
+        });
+        expect(removeWorker).not.toHaveBeenCalled();
+      }
+      // Once the apply settles, the owner's hold ends with their connection.
+      connection.abort();
+      await vi.waitFor(() => expect(approveRequest.isCurrent()).toBe(false));
     },
   );
 });
