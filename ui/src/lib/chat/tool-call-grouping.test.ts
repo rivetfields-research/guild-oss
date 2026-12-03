@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { rememberWorkerNames, summarizeTeamWork, summarizeToolGroup } from "./tool-call-grouping.ts";
+import {
+  rememberWorkerNames,
+  summarizeTeamWork,
+  summarizeTeamWorkUsage,
+  summarizeToolGroup,
+} from "./tool-call-grouping.ts";
 
 type ToolGroupSummaryInput = Parameters<typeof summarizeToolGroup>[0][number];
 
@@ -100,5 +105,41 @@ describe("summarizeTeamWork", () => {
     } finally {
       rememberWorkerNames([]);
     }
+  });
+});
+
+describe("summarizeTeamWorkUsage", () => {
+  it("adds the hand-off's time and cost to the activity line", () => {
+    expect(
+      summarizeTeamWork([
+        {
+          name: "sessions_send",
+          args: { sessionKey: "agent:scout:main" },
+          details: { status: "ok", usage: { worker: "Scout", durationMs: 130_000, costUsd: 0.0412 } },
+        },
+      ]),
+    ).toBe("Worked with Scout · 2m 10s · $0.04");
+  });
+
+  it("sums several hand-offs and shows time alone when nothing was priced", () => {
+    expect(
+      summarizeTeamWorkUsage([
+        { name: "sessions_send", details: { usage: { durationMs: 60_000, costUsd: 0 } } },
+        { name: "sessions_send", details: { usage: { durationMs: 10_000 } } },
+        { name: "exec", details: { usage: { durationMs: 99_000, costUsd: 5 } } },
+      ]),
+    ).toBe("1m 10s");
+    expect(
+      summarizeTeamWorkUsage([{ name: "sessions_send", details: { usage: { costUsd: 0.004 } } }]),
+    ).toBe("<$0.01");
+  });
+
+  it("keeps the line unchanged when no hand-off reported usage", () => {
+    expect(summarizeTeamWorkUsage([{ name: "sessions_spawn", details: { status: "accepted" } }])).toBeNull();
+    expect(
+      summarizeTeamWork([
+        { name: "sessions_spawn", args: { agentId: "scout" }, details: { status: "accepted" } },
+      ]),
+    ).toBe("Worked with Scout");
   });
 });

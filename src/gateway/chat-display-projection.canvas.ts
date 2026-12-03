@@ -98,6 +98,26 @@ export function projectToolResultDetails(
       projected.approvalReviews = reviews;
     }
   }
+  // A hand-off's reported time and cost ("· 2m 10s · $0.04" on the activity line).
+  const usage = readRecord(record.usage);
+  if (usage) {
+    const projectedUsage: Record<string, unknown> = {};
+    for (const key of ["durationMs", "inputTokens", "outputTokens", "costUsd"] as const) {
+      const value = usage[key];
+      if (typeof value === "number" && Number.isFinite(value) && value >= 0) {
+        projectedUsage[key] = value;
+      }
+    }
+    for (const key of ["worker", "model"] as const) {
+      const value = usage[key];
+      if (typeof value === "string" && value.trim()) {
+        projectedUsage[key] = truncateUtf16Safe(value.trim(), 256);
+      }
+    }
+    if (Object.keys(projectedUsage).length > 0) {
+      projected.usage = projectedUsage;
+    }
+  }
   const reviewOutcome = record.approvalReviewOutcome;
   if (reviewOutcome === "approved" || reviewOutcome === "denied" || reviewOutcome === "reviewing") {
     projected.approvalReviewOutcome = reviewOutcome;

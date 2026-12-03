@@ -11,6 +11,7 @@ import {
 } from "../../../../packages/gateway-protocol/src/schema/logs-chat.js";
 import { summarizeAgentActivity } from "../../../../src/agents/agent-activity-presentation.js";
 import { t } from "../../i18n/index.ts";
+import { formatDurationCompact } from "../format-duration.ts";
 
 export function readPreparedActivity(message: unknown): AgentActivityItem[] {
   const activity = asOptionalRecord(message)?.activity;
@@ -153,15 +154,57 @@ export function describeTeamWork(
 }
 
 /** "Used slideshow · Scout, Forge" when a run used a skill or workers; otherwise null. */
-export function summarizeTeamWork(cards: readonly { name: string; args?: unknown }[]): string | null {
+export function summarizeTeamWork(
+  cards: readonly { name: string; args?: unknown; details?: unknown }[],
+): string | null {
   const { skills, workers } = describeTeamWork(cards);
   if (skills.length === 0 && workers.length === 0) {
     return null;
   }
   const names = workers.map(workerLabel).join(", ");
+  const usage = names ? summarizeTeamWorkUsage(cards) : null;
+  const withUsage = (label: string) => (usage ? `${label} · ${usage}` : label);
   if (skills.length === 0) {
-    return t("chat.toolCards.activity.workedWith", { workers: names });
+    return withUsage(t("chat.toolCards.activity.workedWith", { workers: names }));
   }
   const used = t("chat.toolCards.activity.usedSkills", { skills: skills.join(", ") });
-  return names ? `${used} · ${names}` : used;
+  return names ? withUsage(`${used} · ${names}`) : used;
+}
+
+const HAND_OFF_TOOLS = new Set(["sessions_send", "sessions_spawn"]);
+
+/** "$0.04"; "<$0.01" keeps a tiny priced run visible without four decimals. */
+function formatTaskCost(costUsd: number): string {
+  return costUsd < 0.01 ? "<$0.01" : `$${costUsd.toFixed(2)}`;
+}
+
+/**
+ * "2m 10s · $0.04": the worker time and cost a run's hand-offs reported in their
+ * results (`details.usage`). Cost appears only when a provider priced it; null when
+ * no hand-off reported either.
+ */
+export function summarizeTeamWorkUsage(
+  cards: readonly { name: string; details?: unknown }[],
+): string | null {
+  let durationMs: number | undefined;
+  let costUsd: number | undefined;
+  for (const card of cards) {
+    if (!HAND_OFF_TOOLS.has(card.name)) {
+      continue;
+    }
+    const usage = asOptionalRecord(asOptionalRecord(card.details)?.usage);
+    const duration = usage?.durationMs;
+    if (typeof duration === "number" && Number.isFinite(duration) && duration >= 0) {
+      durationMs = (durationMs ?? 0) + duration;
+    }
+    const cost = usage?.costUsd;
+    if (typeof cost === "number" && Number.isFinite(cost) && cost > 0) {
+      costUsd = (costUsd ?? 0) + cost;
+    }
+  }
+  const parts = [
+    durationMs === undefined ? undefined : formatDurationCompact(durationMs),
+    costUsd === undefined ? undefined : formatTaskCost(costUsd),
+  ].filter((part): part is string => Boolean(part));
+  return parts.length > 0 ? parts.join(" · ") : null;
 }
