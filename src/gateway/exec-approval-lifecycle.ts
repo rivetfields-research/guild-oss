@@ -10,6 +10,7 @@ import {
 import { AsyncWorkScope, getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import type {
+  DecisionHandoff,
   ExecApprovalIdLookupResult,
   ExecApprovalManagerOptions,
   ExecApprovalRecord,
@@ -41,11 +42,6 @@ export class ApprovalObserverClosedError extends Error {
     this.name = "ApprovalObserverClosedError";
   }
 }
-
-type DecisionHandoff = {
-  start: (decision: ExecApprovalDecision | null) => void;
-  cancel: () => void;
-};
 
 export type PendingEntry<TPayload> = {
   record: ExecApprovalRecord<TPayload>;
@@ -376,6 +372,8 @@ export abstract class ExecApprovalLifecycle<TPayload> {
         if (!entry.handoffs.delete(handoff)) {
           return;
         }
+        // The deciding request answers before this effect runs; hold its authority now.
+        const releaseDecisionAuthority = entry.record.retainDecisionAuthority?.();
         // Pending approvals stay idle; only a real transition retains its current root.
         const active = this.work.track(() =>
           runWithRetainedGatewayRootWork(async () => {
@@ -384,6 +382,7 @@ export abstract class ExecApprovalLifecycle<TPayload> {
               await Promise.resolve();
               await run(decision);
             } finally {
+              releaseDecisionAuthority?.();
               releaseBinding();
             }
           }),

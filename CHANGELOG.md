@@ -6,6 +6,7 @@
 - Briefings and research answers link every item to its source, mark unverified items on the item itself, and keep their links when sent by email or another channel. Scheduled runs get the same rule (#34).
 - New built-in `guild-help` skill: the Chief knows where Guild's settings, accounts, workers, schedules, approvals, logs and computer-control permissions are, and reads the actual error or log before suggesting a fix instead of guessing (#36).
 - Faster start: the Chief is checked and admitted before the other workers, so its chat is ready first; workspace panels wait quietly instead of failing while workers finish starting (#33).
+- The Chief of Staff can remove workers again after you approve it (#12).
 
 ## 0.7.3 (first open-source release)
 
