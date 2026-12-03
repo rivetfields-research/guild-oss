@@ -1,5 +1,6 @@
 # Guild: your Chief of Staff
 
+[![CI](https://github.com/rivetfields-research/guild-oss/actions/workflows/ci.yml/badge.svg)](https://github.com/rivetfields-research/guild-oss/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/rivetfields-research/guild-oss)](../../releases/latest)
 [![Platform: macOS Apple Silicon](https://img.shields.io/badge/platform-macOS%20Apple%20Silicon-lightgrey)](#download)
