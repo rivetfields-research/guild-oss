@@ -290,3 +290,33 @@ describe("bounded agent database preflight scheduling", () => {
     ]);
   });
 });
+
+describe("startup priority inspection order", () => {
+  it("inspects the Chief first and keeps results in target order", async () => {
+    const started: string[] = [];
+    const result = createResult();
+    await preflightAgentDatabasesBounded(
+      ["alpha", "beta", "main", "zeta"],
+      async (target, inspection) => {
+        started.push(target);
+        inspection.indeterminate.push({ kind: "agent", path: target, reason: "fixture" });
+      },
+      result,
+      undefined,
+      {
+        signal: new AbortController().signal,
+        canDefer: () => false,
+        isPriority: (target) => target === "main",
+        track: () => {},
+        defer: () => [],
+      },
+    );
+    expect(started[0]).toBe("main");
+    expect(result.indeterminate.map((entry) => entry.path)).toEqual([
+      "alpha",
+      "beta",
+      "main",
+      "zeta",
+    ]);
+  });
+});
