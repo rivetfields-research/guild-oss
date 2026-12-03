@@ -58,6 +58,7 @@ import {
 import { resolveToolLoopDetectionConfig } from "./tool-loop-detection-config.js";
 import { createAgentsListTool } from "./tools/agents-list-tool.js";
 import { createAskUserTool } from "./tools/ask-user-tool.js";
+import { createCatchUpTool } from "./tools/catch-up-tool.js";
 import type { AnyAgentTool } from "./tools/common.js";
 import { createComputerTool } from "./tools/computer-tool.js";
 import { createCronTool } from "./tools/cron-tool.js";
@@ -449,6 +450,13 @@ function* createOpenClawToolsSteps(
         onPlanSaved: options?.onProgressCardPlanSaved,
       })
     : null;
+  const sessionsListTool = createSessionsListTool({
+    ...sessionLookupToolOptions,
+    requesterAgentIdOverride: sessionAgentId,
+    requesterProfileId: options?.gatewayUiCommandTarget?.profileId,
+    supportsActiveOnly: !embedded,
+    requireSessionReadOwner: embedded,
+  });
   const transcriptsTool = resolveTranscriptsTool(resolvedConfig, sessionAgentId, options);
   const githubTools = createGitHubTools(options);
   const tools: AnyAgentTool[] = [
@@ -588,13 +596,15 @@ function* createOpenClawToolsSteps(
           })
         : null,
     ),
-    createSessionsListTool({
-      ...sessionLookupToolOptions,
-      requesterAgentIdOverride: sessionAgentId,
-      requesterProfileId: options?.gatewayUiCommandTarget?.profileId,
-      supportsActiveOnly: !embedded,
-      requireSessionReadOwner: embedded,
-    }),
+    sessionsListTool,
+    embedded
+      ? null
+      : createCatchUpTool({
+          sessionsListTool,
+          config: resolvedConfig,
+          agentId: sessionAgentId,
+          agentSessionKey: options?.runSessionKey ?? options?.agentSessionKey,
+        }),
     createSessionsHistoryTool({
       ...sessionLookupToolOptions,
       requesterAgentIdOverride: sessionAgentId,

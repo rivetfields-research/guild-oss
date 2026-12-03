@@ -23,6 +23,7 @@ const CORE_TOOL_FACTORY_DESCRIPTORS = [
   // Static factory identity only; runtime and tools.catalog apply the Swarm config gate.
   { name: "agents_wait", family: "openclaw" },
   { name: "ask_user", family: "openclaw" },
+  { name: "catch_up", family: "openclaw" },
   { name: "openclaw", family: "openclaw" },
   { name: "computer", family: "openclaw" },
   { name: "conversations_list", family: "openclaw" },
