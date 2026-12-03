@@ -107,7 +107,7 @@ jobs:
           submodules: false
 
       - name: Prepare Git owner
-        uses: openclaw/openclaw/.github/actions/git-owner@dd4528b6393e7d00063067a080ca7241b48ce475
+        uses: openclaw/openclaw/.github/actions/git-owner@3df6ef98ac24bd1bce171d039253394c2cc11f1e
 
       - name: Gate trusted main activity and hourly cadence
         id: gate
