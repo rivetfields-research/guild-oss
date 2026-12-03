@@ -39,7 +39,7 @@ GPT-5.4 and GPT-5.4 Mini are retired from the ChatGPT-account Codex route. Run `
 
 With an OpenAI API key, `openclaw models list --provider openai` shows every chat
 model your account's `/v1/models` lists that runs on the Responses API, including
-models newer than your Guild release. Models without a catalog row use
+models newer than your OpenClaw release. Models without a catalog row use
 conservative defaults: text input, a 128k context window, and unknown cost.
 Embedding, image, video, audio, realtime, speech, transcription, moderation, and
 legacy completions models stay hidden, as do models past their OpenAI shutdown

@@ -237,7 +237,7 @@ targeted CLI or gateway regressions.
 Dependency samples use one stable release per month, plus the
 `2026.5.22` shrinkwrap-introduction event and the latest `2026.5.28` release.
 
-| Point              | Installed deps | Fresh install | Guild package | Nested `openclaw/node_modules` | Root shrinkwrap | Canvas install behavior                   |
+| Point              | Installed deps | Fresh install | OpenClaw package | Nested `openclaw/node_modules` | Root shrinkwrap | Canvas install behavior                   |
 | ------------------ | -------------: | ------------: | ---------------: | -----------------------------: | --------------- | ----------------------------------------- |
 | Jan `2026.1.30`    |            605 |       438.4MB |           45.8MB |                          2.4MB | no              | top-level wrapper + `darwin-arm64`        |
 | Feb `2026.2.26`    |            645 |       575.7MB |          110.1MB |                          3.5MB | no              | top-level wrapper + `darwin-arm64`        |

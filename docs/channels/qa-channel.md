@@ -116,7 +116,7 @@ Builds the QA site, starts the Docker-backed gateway + QA Lab stack, and prints 
 
 ## Installed-candidate fixtures
 
-Private QA plugins remain excluded from the public Guild package. To exercise
+Private QA plugins remain excluded from the public OpenClaw package. To exercise
 an installed candidate, build their Gateway-only artifacts in a separate fixture
 workspace. The fixture profile keeps QA Lab's Gateway hooks, tools and providers,
 but leaves its scenario runner and CLI in the tooling checkout. QA Channel carries

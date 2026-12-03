@@ -7,6 +7,8 @@ read_when:
 title: "WebChat (macOS)"
 ---
 
+> Not part of the Guild desktop app. This page documents the OpenClaw engine feature.
+
 The macOS app uses the **Web** experience by default, embedding the Gateway's
 [Control UI](/web/control-ui) in an app window. To use the native window and sessions sidebar,
 open **Dashboard → Settings → This Mac → App** and enable **Native experience
@@ -17,7 +19,7 @@ menus, full chat opens, and dashboard launch links. Switching experiences hides
 the previous experience's windows, keeps their loaded drafts, and cancels
 pending window opens. If a window was visible, the same Gateway opens in the
 selected experience. **Settings…** always opens web Dashboard settings;
-**Connection…** and **About Guild** open the native Connection window; About selects its **About** tab.
+**Connection…** and **About OpenClaw** open the native Connection window; About selects its **About** tab.
 
 Gateway and account changes still refresh hidden Dashboard windows. Saved web
 drafts recover within the same Gateway address and authenticated account; they
@@ -264,8 +266,8 @@ and choose **Load more**, or search through **All sessions**.
 
 ## Session catalogs
 
-Plugins can add session catalogs to the native sidebar. **Open in Guild** opens
-the conversation; sending its first message adopts it into Guild. Adopted
+Plugins can add session catalogs to the native sidebar. **Open in OpenClaw** opens
+the conversation; sending its first message adopts it into OpenClaw. Adopted
 sessions stay in their catalog section without a duplicate in the ordinary thread
 list. Catalogs appear for a selected agent and are hidden in the all-agents and
 archived views. Adopted sessions remain reachable in **Search results**,
@@ -307,7 +309,7 @@ from **Online**. When healthy, it shows the current Gateway's name and **Primary
 when applicable; otherwise it shows **Connecting…**. Click it for the Gateway
 list, current and primary indicators, the option to make an eligible profile
 primary, **Manage Gateways…**, **Open Dashboard**, **Settings…**, **Usage**, and
-**About Guild**. **Retry now** appears while disconnected. The adjacent
+**About OpenClaw**. **Retry now** appears while disconnected. The adjacent
 attention button counts requests of the same kind as the oldest pending request
 (questions or approvals); click it for details without changing conversations.
 A separate retry button appears if thread groups fail to load. Batch actions
@@ -415,7 +417,7 @@ window. **Manage Gateways…** opens **Connection → Gateways**, even when the 
 empty. For SSH-tunneled primaries, the primary row uses the SSH host name rather
 than the loopback tunnel endpoint, unless a matching saved Gateway supplies its name.
 
-Right-click the Guild Dock icon for **Open Dashboard** and **Settings…**.
+Right-click the OpenClaw Dock icon for **Open Dashboard** and **Settings…**.
 When more than one Gateway is configured, this menu also lists every Gateway;
 the checkmark follows the selected experience's frontmost Gateway window.
 

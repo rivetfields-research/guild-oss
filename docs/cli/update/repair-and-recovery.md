@@ -344,7 +344,7 @@ copy remains available for rollback until activation is confirmed.
 The first update from **2026.9.7 or 2026.9.8** still needs a manual installation
 hop: those installed updaters run their own publication code, so the candidate
 cannot supply this fallback. Prefer rebuilding the Docker image with the desired
-Guild version. For an in-container replacement, follow the
+OpenClaw version. For an in-container replacement, follow the
 [manual update precautions](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun),
 including a verified backup and stopping the managed Gateway, then run
 `npm install -g openclaw@<version>`. Run Doctor and, if needed, `openclaw update repair`

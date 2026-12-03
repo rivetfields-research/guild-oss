@@ -21,7 +21,7 @@ The root `openclaw` package no longer bundles Matrix runtime code or Matrix SDK
 dependencies. If `openclaw channels status` shows Matrix is configured but the
 plugin is not installed, run `openclaw doctor --fix` or
 `openclaw plugins install @openclaw/matrix`; do not install Matrix SDK packages
-into the root Guild package.
+into the root OpenClaw package.
 
 ## What the migration does automatically
 
@@ -43,10 +43,10 @@ by then. Imports of `thread-bindings.json`, `startup-verification.json`,
 `recovery-key.json`, `legacy-crypto-migration.json`, `crypto-idb-snapshot.json`,
 `storage-meta.json`, and `inbound-dedupe.json` are retired. Doctor and the affected
 runtime refuse these files and leave them unchanged. If they remain in an active Matrix storage root, first
-install Guild `2026.9.5`, run `openclaw doctor --fix`, and start the Matrix
+install OpenClaw `2026.9.5`, run `openclaw doctor --fix`, and start the Matrix
 channel once to complete the import. Then upgrade to the latest release.
 
-## Upgrading from Guild releases older than 2026.4
+## Upgrading from OpenClaw releases older than 2026.4
 
 Releases through the 2026.6 train also migrated the original flat single-store
 Matrix layout (`~/.openclaw/matrix/bot-storage.json` plus

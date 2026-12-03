@@ -1,10 +1,12 @@
 ---
-summary: "Advanced setup and development workflows for Guild"
+summary: "Advanced setup and development workflows for OpenClaw"
 read_when:
   - Setting up a new machine
   - You want "latest + greatest" without breaking your personal setup
 title: "Setup"
 ---
+
+> Not part of the Guild desktop app. This page documents the OpenClaw engine feature.
 
 <Note>
 If you are setting up for the first time, start with [Getting Started](/start/getting-started).
@@ -22,7 +24,7 @@ Pick a setup workflow based on how often you want updates and whether you want t
 ## Prereqs (from source)
 
 - Node 24.16+ LTS or Node 26.1+ (recommended)
-- `pnpm` required for source checkouts. Guild loads bundled plugins from the
+- `pnpm` required for source checkouts. OpenClaw loads bundled plugins from the
   `extensions/*` pnpm workspace packages in dev mode, so root `npm install` does
   not prepare the full source tree.
 - Docker (optional; only for containerized setup/e2e - see [Docker](/install/docker))
@@ -60,7 +62,7 @@ No global install yet? Run it from this repo instead:
 pnpm openclaw setup --baseline
 ```
 
-(Bare `openclaw setup`, without `--baseline`, opens an interactive Guild chat on a configured system and falls through to guided onboarding on a fresh one. See [Setup CLI](/cli/setup) for the full routing order.)
+(Bare `openclaw setup`, without `--baseline`, opens an interactive OpenClaw chat on a configured system and falls through to guided onboarding on a fresh one. See [Setup CLI](/cli/setup) for the full routing order.)
 
 ## Run the Gateway from this repo
 
@@ -72,7 +74,7 @@ node openclaw.mjs gateway --port 18789 --verbose
 
 ## Stable workflow (macOS app first)
 
-1. Install + launch **Guild.app** (menu bar).
+1. Install + launch **OpenClaw.app** (menu bar).
 2. Complete the onboarding/permissions checklist (TCC prompts).
 3. Check that Gateway is **Local** and running (the app manages it).
 4. Link surfaces (example: WhatsApp):
@@ -135,7 +137,7 @@ TypeScript rebuilds triggered by `pnpm openclaw ...` or `pnpm gateway:watch` pre
 
 ### 2) Point the macOS app at your running Gateway
 
-In **Guild.app**:
+In **OpenClaw.app**:
 
 - Connection Mode: **Local**
   The app will attach to the running gateway on the configured port.
@@ -157,7 +159,7 @@ openclaw health
   For developer workers, use the intended executable's absolute path for both
   `--version` and `exec`, and confirm the worker's startup version. A package
   manifest or a version check in another shell does not identify a running worker.
-  Guild's [managed Codex app-server](/plugins/codex-harness-reference#app-server-transport)
+  OpenClaw's [managed Codex app-server](/plugins/codex-harness-reference#app-server-transport)
   has a separate pinned-version contract; do not change that pin or your model/auth
   settings to fix developer CLI selection. If the installed workspace package and
   native executable disagree with the lockfile, repair the install with `pnpm install`
@@ -208,5 +210,5 @@ user service (no lingering needed). See [Gateway runbook](/gateway) for the syst
 - [Gateway runbook](/gateway) (flags, supervision, ports)
 - [Gateway configuration](/gateway/configuration) (config schema + examples)
 - [Discord](/channels/discord) and [Telegram](/channels/telegram) (reply tags + replyToMode settings)
-- [Guild assistant setup](/start/openclaw)
+- [OpenClaw assistant setup](/start/openclaw)
 - [macOS app](/platforms/macos) (gateway lifecycle)

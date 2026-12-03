@@ -53,7 +53,7 @@ set, it refuses the ambiguous selection. Unset the unused selector or repair the
 client's `podman --version` command.
 
 Each sandbox records its engine URI and, for Podman Machine, its SSH identity.
-Earlier Guild versions could pin `CONTAINER_HOST` even when the client selected
+Earlier OpenClaw versions could pin `CONTAINER_HOST` even when the client selected
 `CONTAINER_CONNECTION`. After upgrading, those existing sandboxes can report
 "The active Podman connection changed." Guild preserves the old sandbox and
 registry entry rather than removing a container on the newly selected engine.

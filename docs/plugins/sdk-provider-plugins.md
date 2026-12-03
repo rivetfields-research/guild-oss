@@ -234,7 +234,7 @@ a saved policy is not proof that the running Gateway applied it.
     `openclaw.install.minHostVersion` when omitted).
 
     The version strings in the sample manifests are placeholders. Pin them to
-    the Guild release your plugin builds and tests against.
+    the OpenClaw release your plugin builds and tests against.
 
   </Step>
 

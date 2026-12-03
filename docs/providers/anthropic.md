@@ -76,7 +76,7 @@ uses separate pay-as-you-go billing and is preferable for shared automation or
 predictable production spend.
 
 Anthropic's current support articles can change this behavior without an
-Guild release:
+OpenClaw release:
 
 - [Claude Code CLI reference](https://code.claude.com/docs/en/cli-usage)
 - [Use the Claude Agent SDK with your Claude plan](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan)
@@ -307,7 +307,7 @@ Guild release:
       the subscription Agent SDK credit.
 
     Anthropic can change Claude Code billing and rate-limit behavior without an
-    Guild release. Check `claude auth status`, `/status`, and
+    OpenClaw release. Check `claude auth status`, `/status`, and
     Anthropic's linked docs when billing predictability matters.
 
     <Tip>
@@ -675,7 +675,7 @@ for the node command and security boundary.
 
 With an Anthropic API key configured, Guild refreshes the Claude catalog from
 Anthropic's models endpoint, so newly published models appear without an
-Guild release. Models the shipped catalog already describes keep their
+OpenClaw release. Models the shipped catalog already describes keep their
 published metadata and pricing.
 
 Each listed row carries the thinking and effort capabilities Anthropic

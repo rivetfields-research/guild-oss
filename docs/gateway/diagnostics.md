@@ -368,7 +368,7 @@ The result contains `profile` in V8 CPU-profile format, `requestedDurationMs`,
 `sampleLossCount: null` because the native profilers do not expose an explicit lost-sample count.
 Node samples V8; Bun samples JavaScriptCore and returns the same profile format.
 The complete result is limited to 1 MiB; larger profiles fail without truncating
-nodes or samples. Code locations inside the Guild package use `openclaw:` paths;
+nodes or samples. Code locations inside the OpenClaw package use `openclaw:` paths;
 Node builtin locations use `node:` paths. External paths, eval labels, and other
 unrecognized names are redacted. Bounded code-symbol names at recognized locations
 are retained; their syntax does not prove that a computed name is public. Review

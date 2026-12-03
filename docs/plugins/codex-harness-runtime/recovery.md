@@ -60,6 +60,6 @@ stop a verified orphan, inspect and stop that process before retrying. If the
 cleanup budget expires, retry to finish the remaining registrations.
 
 This recovery requires a spawn-time registration. It does not discover
-unregistered children left by an older Guild version or scan command names
+unregistered children left by an older OpenClaw version or scan command names
 to infer ownership. Windows has no equivalent orphan registration or
 recovery.

@@ -511,7 +511,7 @@ Callback-based `update` and `deleteIf` retain the native synchronous transaction
 do not replace either with a separate lookup and write. Worker errors retain `PluginStateStoreError` codes, operation, and path. Guild
 state errors use their existing codec; other native causes retain bounded causal
 messages, error codes, and numeric `errno` values. Structured file logs include
-the process ID, thread ID, and Guild version that constructed the plugin-state
+the process ID, thread ID, and OpenClaw version that constructed the plugin-state
 error in `owner`, plus nested cause details. Failures before command dispatch
 are wrapped on the caller thread. Native cause codes appear as `errorCode` in these
 records; the in-memory error keeps its original `code`. Existing log redaction

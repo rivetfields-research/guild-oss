@@ -8,12 +8,14 @@ title: "Widget panel"
 doc-schema-version: 1
 ---
 
+> Not part of the Guild desktop app. This page documents the OpenClaw engine feature.
+
 The macOS app includes a native panel for presenting hosted widget documents.
 The Canvas plugin owns this presentation path. It is not a standalone visual
 workspace or an A2UI push target.
 
 The recommended agent path is [`show_widget`](/tools/show-widget) with
-`presentation.target: "node_panel"`. Guild stores the widget as a hosted
+`presentation.target: "node_panel"`. OpenClaw stores the widget as a hosted
 document, selects a connected macOS node, opens the panel, and navigates it to
 that document. If no eligible Mac is connected or presentation fails, the
 widget still appears inline in chat and the tool result explains how to retry.
@@ -46,7 +48,7 @@ Ask the agent to use `show_widget` and target the node panel. The tool exposes
 }
 ```
 
-The result identifies the selected Mac when presentation succeeds. Guild
+The result identifies the selected Mac when presentation succeeds. OpenClaw
 currently selects only a connected macOS node that declares `canvas.present`.
 
 ## Node commands

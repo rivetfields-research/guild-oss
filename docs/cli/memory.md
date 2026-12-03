@@ -157,7 +157,7 @@ interrupts its retry wait.
 After an Guild index-format upgrade, the first search rebuilds the index before
 returning results. Rebuilding can take longer, and the search result discloses
 possible costs from the configured embedding provider. An index written by a
-newer Guild version remains paused; upgrade Guild or reindex explicitly.
+newer OpenClaw version remains paused; upgrade OpenClaw or reindex explicitly.
 Later searches reuse the repaired index;
 status inspection alone does not rebuild it.
 Concurrent searches wait for the active repair. A slow repair can exceed the

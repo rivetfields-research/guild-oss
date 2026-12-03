@@ -12,7 +12,7 @@ Install the plugin, register the bot and Teams app, point Teams at a reachable e
 
 ## Bundled plugin
 
-Microsoft Teams ships as a bundled plugin in current Guild releases; no separate install is required in the normal packaged build.
+Microsoft Teams ships as a bundled plugin in current OpenClaw releases; no separate install is required in the normal packaged build.
 
 On an older build or a custom install that excludes bundled Teams, install the npm package directly:
 
