@@ -4,13 +4,16 @@ import { asNullableRecord } from "openclaw/plugin-sdk/string-coerce-runtime";
 import {
   DEFAULT_OPENCLAW_BROWSER_COLOR,
   DEFAULT_OPENCLAW_BROWSER_PROFILE_NAME,
+  LEGACY_OPENCLAW_BROWSER_PROFILE_NAME,
 } from "./constants.js";
 
 const CHROME_NETWORK_PREDICTION_DISABLED = 2;
 
 /** Chrome's visible profile name is independent of the profile key used for storage and routing. */
 export function chromeProfileDisplayName(profileName: string): string {
-  return process.env.GUILD_DESKTOP === "1" && profileName === DEFAULT_OPENCLAW_BROWSER_PROFILE_NAME
+  return process.env.GUILD_DESKTOP === "1" &&
+    (profileName === DEFAULT_OPENCLAW_BROWSER_PROFILE_NAME ||
+      profileName === LEGACY_OPENCLAW_BROWSER_PROFILE_NAME)
     ? "Guild"
     : profileName;
 }

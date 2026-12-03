@@ -17,10 +17,10 @@ export const DEFAULT_OPENCLAW_BROWSER_ENABLED = true;
 export const DEFAULT_BROWSER_EVALUATE_ENABLED = true;
 /** Default browser profile accent color shown in UI surfaces. */
 export const DEFAULT_OPENCLAW_BROWSER_COLOR = "#FF4500";
-/** Default OpenClaw-managed browser profile name. */
-export const DEFAULT_OPENCLAW_BROWSER_PROFILE_NAME = "openclaw";
+/** Default Guild-managed browser profile name. */
+export const DEFAULT_OPENCLAW_BROWSER_PROFILE_NAME = "guild";
 /** Default browser profile selected when config omits a profile name. */
-export const DEFAULT_BROWSER_DEFAULT_PROFILE_NAME = "openclaw";
+export const DEFAULT_BROWSER_DEFAULT_PROFILE_NAME = "guild";
 /** Default timeout for browser actions issued through the browser plugin. */
 export const DEFAULT_BROWSER_ACTION_TIMEOUT_MS = 60_000;
 /** Default maximum AI snapshot text captured from browser pages. */

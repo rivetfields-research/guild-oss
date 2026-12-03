@@ -210,6 +210,9 @@ export function initialConfig({ port, token, workspace }) {
 }
 
 export const COMPUTER_PLUGIN = "cua-computer";
+/** The browser profile Guild drives, and the name it had before. */
+export const BROWSER_PROFILE = "guild";
+const LEGACY_BROWSER_PROFILE = "openclaw";
 
 /**
  * Use batch transcription for Dictation and Talk so both API keys and ChatGPT sign-ins
@@ -335,6 +338,18 @@ export function withRuntimeDefaults(config, { local = localTranscription() } = {
     }
   } else if (media === undefined || oldMediaDefault || localOnly) {
     next = { ...next, tools: { ...next.tools, media: { ...media, models: VOICE_DEFAULTS.tools.media.models } } };
+  }
+  // The browser profile Guild drives was called "openclaw" (Guild 0.7.3 and earlier); it is "guild"
+  // now. A saved profile or default under the old name moves to the new one. The engine keeps
+  // its sign-ins in the old profile's folder and still answers to the old name.
+  const browser = next.browser;
+  const oldProfile = browser?.profiles?.[LEGACY_BROWSER_PROFILE];
+  if (oldProfile !== undefined && browser.profiles[BROWSER_PROFILE] === undefined) {
+    const { [LEGACY_BROWSER_PROFILE]: _old, ...profiles } = browser.profiles;
+    next = { ...next, browser: { ...browser, profiles: { ...profiles, [BROWSER_PROFILE]: oldProfile } } };
+  }
+  if (next.browser?.defaultProfile === LEGACY_BROWSER_PROFILE && next.browser.profiles?.[LEGACY_BROWSER_PROFILE] === undefined) {
+    next = { ...next, browser: { ...next.browser, defaultProfile: BROWSER_PROFILE } };
   }
   const plugins = next.plugins ?? {};
   if (plugins.enabled !== false && plugins.entries?.[COMPUTER_PLUGIN] === undefined) {

@@ -37,6 +37,7 @@ import {
   DEFAULT_OPENCLAW_BROWSER_COLOR,
   DEFAULT_OPENCLAW_BROWSER_ENABLED,
   DEFAULT_OPENCLAW_BROWSER_PROFILE_NAME,
+  LEGACY_OPENCLAW_BROWSER_PROFILE_NAME,
 } from "./constants.js";
 import { resolveBrowserEngine } from "./engines/registry.js";
 import type { BrowserEngineId } from "./engines/types.js";
@@ -273,12 +274,23 @@ export function resolveBrowserConfig(
   );
 
   const executablePath = normalizeExecutablePath(cfg?.executablePath);
-  const defaultProfile =
-    normalizeOptionalString(cfg?.defaultProfile) ?? DEFAULT_BROWSER_DEFAULT_PROFILE_NAME;
-
   const isWsUrl = cdpInfo.parsed.protocol === "ws:" || cdpInfo.parsed.protocol === "wss:";
   const profiles = { ...cfg?.profiles };
-  profiles[DEFAULT_OPENCLAW_BROWSER_PROFILE_NAME] ||= {
+  // The managed profile was called "openclaw" before it became "guild". A config that still
+  // sets up the managed profile under the old name keeps that name; everything else uses "guild".
+  const managedProfileName =
+    getOwnBrowserProfile(profiles, LEGACY_OPENCLAW_BROWSER_PROFILE_NAME) &&
+    !getOwnBrowserProfile(profiles, DEFAULT_OPENCLAW_BROWSER_PROFILE_NAME)
+      ? LEGACY_OPENCLAW_BROWSER_PROFILE_NAME
+      : DEFAULT_OPENCLAW_BROWSER_PROFILE_NAME;
+  const configuredDefaultProfile = normalizeOptionalString(cfg?.defaultProfile);
+  const defaultProfile =
+    configuredDefaultProfile === LEGACY_OPENCLAW_BROWSER_PROFILE_NAME ||
+    configuredDefaultProfile === DEFAULT_OPENCLAW_BROWSER_PROFILE_NAME
+      ? resolveBrowserProfileAlias(profiles, configuredDefaultProfile, managedProfileName)
+      : (configuredDefaultProfile ?? managedProfileName);
+
+  profiles[managedProfileName] ||= {
     cdpPort: rawCdpUrl ? cdpInfo.port : derivedCdpRange.start,
     ...(rawCdpUrl && isWsUrl ? { cdpUrl: cdpInfo.normalized } : {}),
   };
@@ -347,10 +359,36 @@ export function resolveFirstExtensionProfileName(
   )?.[0];
 }
 
+/**
+ * Maps one name of the managed profile ("guild", or "openclaw" from before the rename) to the
+ * other when only the other exists, so either name reaches the managed profile.
+ */
+export function resolveBrowserProfileAlias(
+  profiles: Record<string, unknown> | undefined,
+  profileName: string,
+  managedProfileName?: string,
+): string {
+  if (
+    profileName !== LEGACY_OPENCLAW_BROWSER_PROFILE_NAME &&
+    profileName !== DEFAULT_OPENCLAW_BROWSER_PROFILE_NAME
+  ) {
+    return profileName;
+  }
+  if (getOwnBrowserProfile(profiles, profileName)) {
+    return profileName;
+  }
+  const other =
+    profileName === LEGACY_OPENCLAW_BROWSER_PROFILE_NAME
+      ? DEFAULT_OPENCLAW_BROWSER_PROFILE_NAME
+      : LEGACY_OPENCLAW_BROWSER_PROFILE_NAME;
+  return getOwnBrowserProfile(profiles, other) ? other : (managedProfileName ?? profileName);
+}
+
 export function resolveProfile(
   resolved: ResolvedBrowserConfig,
-  profileName: string,
+  requestedProfileName: string,
 ): ResolvedBrowserProfile | null {
+  const profileName = resolveBrowserProfileAlias(resolved.profiles, requestedProfileName);
   const profile = getOwnBrowserProfile(resolved.profiles, profileName);
   if (!profile) {
     return null;

@@ -3,6 +3,7 @@ import type { ConfigSnapshotReadMeasure } from "../config/io.js";
 import type { OpenClawConfig } from "../config/types.openclaw.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import type { DeferredPluginMigration } from "../infra/deferred-plugin-migrations.js";
+import { toGuildUserText } from "../infra/guild-user-wording.js";
 import { resolveUpdateRehearsalRoot } from "../infra/update-rehearsal-paths.js";
 import { normalizePluginsConfig, resolveEffectiveEnableState } from "../plugins/config-state.js";
 import type { PluginPayloadSmokeFailure } from "../plugins/payload-verification.js";
@@ -240,7 +241,9 @@ export async function refreshStartupPluginQuarantine(params: {
       throw effectFailure.error;
     }
     warnings.push(
-      `Could not repair OpenClaw host links: ${String(error)}. Run openclaw doctor --fix.`,
+      toGuildUserText(
+        `Could not repair OpenClaw host links: ${String(error)}. Run openclaw doctor --fix.`,
+      ),
     );
   }
   const verification = await verifyStartupPluginPayloads(params, plan.installRecords);

@@ -115,7 +115,7 @@ it("lazily starts Browser control on the first request without writing Gateway a
 
   const [ok, result] = expectDefined(respond.mock.calls[0], "browser response");
   expect(ok).toBe(true);
-  expect(result).toMatchObject({ enabled: true, profile: "openclaw" });
+  expect(result).toMatchObject({ enabled: true, profile: "guild" });
   expect(fs.readFileSync(configPath, "utf8")).toBe(before);
   expect(configFiles()).toEqual(filesBefore);
 });
@@ -135,7 +135,7 @@ it("authenticates the HTTP listener with a process-local password instead of gat
     headers: { "x-openclaw-password": expectDefined(auth.password, "password") },
   });
   expect(authorized.status).toBe(200);
-  expect(await authorized.json()).toMatchObject({ enabled: true, profile: "openclaw" });
+  expect(await authorized.json()).toMatchObject({ enabled: true, profile: "guild" });
   expect(fs.readFileSync(configPath, "utf8")).toBe(before);
   expect(before).not.toContain("password");
 });

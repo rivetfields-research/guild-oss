@@ -627,8 +627,8 @@ describe("browser.request profile selection", () => {
 describe("session tab scope", () => {
   const sessionKey = "agent:main:scope-a";
   const otherSessionKey = "agent:main:scope-b";
-  const resolved = resolveBrowserConfig({ defaultProfile: "openclaw" });
-  const profile = expectDefined(resolveProfile(resolved, "openclaw"), "host profile");
+  const resolved = resolveBrowserConfig({ defaultProfile: "guild" });
+  const profile = expectDefined(resolveProfile(resolved, "guild"), "host profile");
   type DispatchRequest = Parameters<ReturnType<typeof createBrowserRouteDispatcher>["dispatch"]>[0];
 
   function hostResponse(body: unknown, status = 200, afterDispatch?: () => void) {
@@ -654,11 +654,11 @@ describe("session tab scope", () => {
   });
 
   it("lists this session's owned and referenced host tabs while the dock lists all tabs", async () => {
-    await trackSessionBrowserTab({ sessionKey, targetId: "owned", profile: "openclaw" });
+    await trackSessionBrowserTab({ sessionKey, targetId: "owned", profile: "guild" });
     await trackSessionBrowserTab({
       sessionKey: otherSessionKey,
       targetId: "other-session",
-      profile: "openclaw",
+      profile: "guild",
     });
     const owned = { targetId: "owned", tabId: "t0", url: "", blocked: true };
     const referenced = { targetId: "referenced", tabId: "t9" };
@@ -678,9 +678,10 @@ describe("session tab scope", () => {
       tabScope: {
         sessionKey: ` ${sessionKey} `,
         referencedTabs: [
+          // Chats from before the rename name the managed profile "openclaw".
           { target: "host", profile: "openclaw", targetId: "referenced" },
           { target: "host", profile: "other-profile", targetId: "t1" },
-          { target: "node", node: "node-1", profile: "openclaw", targetId: "t3" },
+          { target: "node", node: "node-1", profile: "guild", targetId: "t3" },
         ],
       },
     });
@@ -693,7 +694,7 @@ describe("session tab scope", () => {
     expect(getOptionalBrowserStateRuntime()).toBeNull();
     hostResponse({
       targetId: "opened/target",
-      resolvedProfile: "openclaw",
+      resolvedProfile: "guild",
       ownership: {
         status: "durable",
         nativeTargetId: "opened/target",
@@ -721,20 +722,20 @@ describe("session tab scope", () => {
       expect.objectContaining({
         method: "DELETE",
         path: "/tabs/opened%2Ftarget",
-        query: { profile: "openclaw", targetIdMode: "raw" },
+        query: { profile: "guild", targetIdMode: "raw" },
         assertCurrent: expect.any(Function),
       }),
     );
   });
 
   it("tracks panel-opened node tabs on their resolved profile", async () => {
-    const opened = { targetId: "panel-opened", tabId: "t1", resolvedProfile: "openclaw" };
+    const opened = { targetId: "panel-opened", tabId: "t1", resolvedProfile: "guild" };
     const params = {
       target: "node",
       query: { profile: "requested-profile" },
       tabScope: { sessionKey },
     };
-    const route = { status: "resolved", profile: "openclaw", driver: "openclaw" };
+    const route = { status: "resolved", profile: "guild", driver: "openclaw" };
     async function dispatch(method: string, path: string, result: unknown, body?: unknown) {
       hostResponse(result);
       return runRequest(
@@ -766,12 +767,12 @@ describe("session tab scope", () => {
       await trackSessionBrowserTab({
         sessionKey,
         targetId: "owned",
-        profile: "openclaw",
+        profile: "guild",
         now: 1_000,
       });
       let current = true;
       hostResponse(
-        { targetId: "opened", resolvedProfile: "openclaw" },
+        { targetId: "opened", resolvedProfile: "guild" },
         outcome === "failure" ? 500 : 200,
         () => {
           current = outcome !== "stale";
@@ -787,7 +788,7 @@ describe("session tab scope", () => {
       const succeeds = outcome === "success";
       const tracked = await filterTrackedSessionBrowserTabs({
         sessionKey,
-        profile: "openclaw",
+        profile: "guild",
         tabs: [{ targetId: "owned" }, { targetId: "opened" }],
       });
       expect(tracked).toEqual([
