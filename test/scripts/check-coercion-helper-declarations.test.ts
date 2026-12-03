@@ -99,7 +99,7 @@ describe("coercion helper declaration AST guard", () => {
       },
       {
         file: "src/removed.ts",
-        name: "toError",
+        name: "toErrorObject",
         kind: "function",
         reason: "Hostile object trap semantics.",
       },
@@ -114,7 +114,7 @@ describe("coercion helper declaration AST guard", () => {
       staleCarveOuts: [
         {
           file: "src/removed.ts",
-          name: "toError",
+          name: "toErrorObject",
           kind: "function",
           reason: "Hostile object trap semantics.",
         },

@@ -51,8 +51,6 @@ export async function resolveCiExtensionLintSelection(
         "scripts/generate-kysely-types.mts",
         "scripts/prepare-extension-package-boundary-artifacts.mts",
         "scripts/test-projects.test-support.mts",
-        ".github/workflows/ci.yml",
-        "scripts/ci-build-manifest.mjs",
         "scripts/ci-static-step.sh",
         "scripts/lib/plugin-sdk-entrypoints.json",
         "scripts/lib/plugin-sdk-private-local-only-subpaths.json",

@@ -13,12 +13,9 @@ import { join, resolve } from "node:path";
 import { expectDefined } from "@openclaw/normalization-core";
 import { buildSync } from "esbuild";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { parse } from "yaml";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const SCRIPT = resolve("scripts/openclaw-performance-crabbox.sh");
-const CONFIG = ".github/crabbox/openclaw-performance-untrusted.yaml";
-const SCHEMA = ".github/crabbox/openclaw-performance-evidence.schema.json";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function sha256(value: Buffer): string {
@@ -770,44 +767,6 @@ validate_kova mock-provider "$ROOT" diagnostic 1 scenario:probe - "$GATED" "$HEL
         }
       },
     );
-  });
-
-  it("uses dedicated AWS on-demand leases with no caches or forwarded environment", () => {
-    const config = parse(readFileSync(CONFIG, "utf8")) as {
-      provider?: string;
-      serverType?: string;
-      capacity?: { market?: string };
-      cache?: Record<string, boolean>;
-      env?: { allow?: string[] };
-      sync?: { gitSeed?: boolean; fingerprint?: boolean; include?: string[] };
-    };
-
-    expect(config.provider).toBe("aws");
-    expect(config.serverType).toBe("c7a.24xlarge");
-    expect(config.capacity?.market).toBe("on-demand");
-    expect(config.cache).toMatchObject({
-      pnpm: false,
-      npm: false,
-      docker: false,
-      git: false,
-      purgeOnRelease: true,
-    });
-    expect(config.env?.allow).toEqual(["OPENCLAW_PERFORMANCE_NO_ENV"]);
-    expect(config.sync).toMatchObject({ gitSeed: false, fingerprint: false });
-    expect(config.sync?.include).toEqual([
-      SCHEMA,
-      "scripts/openclaw-performance-crabbox.sh",
-      ".github/crabbox/performance-control/ocm",
-      ".github/crabbox/performance-control/ocm.sha256",
-      ...[
-        "bench-cli-startup.mjs",
-        "kova-ci-summary.mjs",
-        "lib/kova-report-gate.mjs",
-        "lib/kova-report-selector.mjs",
-        "lib/kova-workflow-evidence.mjs",
-        "openclaw-performance-source-summary.mjs",
-      ].map((name) => `.github/crabbox/performance-control/helpers/${name}`),
-    ]);
   });
 
   it("pins UID handoff and post-quiescence Git commands to trusted executables", () => {

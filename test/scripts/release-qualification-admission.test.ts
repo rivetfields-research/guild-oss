@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { expectDefined } from "@openclaw/normalization-core";
 import { describe, expect, it } from "vitest";
 import {
@@ -310,16 +309,5 @@ describe("trusted P qualification admission", () => {
     expect(() =>
       revalidateQualificationAdmissionAuthority({ descriptor: f.descriptor, admission, runGh }),
     ).toThrow(/qualification authority/);
-  });
-
-  it("keeps admission read-only and excludes package preparation", () => {
-    const source = readFileSync(".github/workflows/openclaw-release-prepare.yml", "utf8");
-    expect(source).toContain("inputs.operation == 'prepare'");
-    const admissionJob = source.slice(source.indexOf("  admit_qualification:"));
-    expect(admissionJob).toContain("actions: read");
-    expect(admissionJob).not.toContain("actions: write");
-    expect(admissionJob).not.toContain("secrets:");
-    expect(admissionJob).not.toContain("dispatch-prepare");
-    expect(admissionJob).toContain("retention-days: 90");
   });
 });

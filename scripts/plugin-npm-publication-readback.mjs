@@ -12,6 +12,7 @@ import {
   validateActionsArtifactBinding,
   validateActionsArtifactProducerJob,
 } from "./lib/actions-artifact-archive.mjs";
+import { parseGithubResponse } from "./lib/gh-api-preflight.mjs";
 import { collectPublishablePluginPackages } from "./lib/plugin-npm-release.ts";
 import { isRecord } from "./lib/record-shared.mjs";
 import {
@@ -19,7 +20,6 @@ import {
   verifyPublishedNpmRegistry,
 } from "./plugin-npm-prepared-release.mjs";
 import { verifyPluginPublicationArtifact } from "./plugin-publication-artifact.mjs";
-import { parseGithubResponse } from "./pr-lib/gh-api-preflight.mjs";
 import { runReleaseToolingGh } from "./release-tooling-identity.mjs";
 
 const WORKFLOW = ".github/workflows/plugin-npm-release.yml";

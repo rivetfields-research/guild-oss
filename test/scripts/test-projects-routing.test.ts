@@ -832,13 +832,6 @@ describe("test-projects args", () => {
       changedPath: "scripts/setup-auth-system.sh",
       targets: ["test/scripts/auth-monitor.test.ts"],
     },
-    {
-      changedPath: ".github/actions/setup-node-env/dependency-fingerprint.mjs",
-      targets: [
-        "test/scripts/ci-workflow-guards.test.ts",
-        "test/scripts/setup-node-env-dependency-fingerprint.test.ts",
-      ],
-    },
   ])("routes $changedPath changes to focused tooling tests", ({ changedPath, targets }) => {
     const changedPaths = [changedPath];
 

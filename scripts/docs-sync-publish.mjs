@@ -26,25 +26,19 @@ const DEFAULT_CLAWHUB_REPO_CANDIDATES = [
 // File URLs declare the copied runtime closure without executing modules:
 // source sync runs before parser dependencies are installed.
 const SYNC_SUPPORT_FILES = [
-  ...[
-    "lib/docs-markdown.mjs",
-    "lib/docs-redirects.mjs",
-    "check-docs-mdx.mjs",
-    "check-docs-mdx.mts",
-    "lib/arg-utils.runtime.mjs",
-    "lib/tsx-cli-shim.mjs",
-    "lib/local-check-runtime.mts",
-    "lib/managed-cleanup-handoff.mts",
-    "tsx.mjs",
-  ].map((file) => ({
-    source: new URL(`./${file}`, import.meta.url),
-    target: path.join(".openclaw-sync", file),
-  })),
-  {
-    source: path.join(ROOT, ".github", "codex", "prompts", "docs-mdx-repair.md"),
-    target: path.join(".openclaw-sync", "docs-mdx-repair.md"),
-  },
-];
+  "lib/docs-markdown.mjs",
+  "lib/docs-redirects.mjs",
+  "check-docs-mdx.mjs",
+  "check-docs-mdx.mts",
+  "lib/arg-utils.runtime.mjs",
+  "lib/tsx-cli-shim.mjs",
+  "lib/local-check-runtime.mts",
+  "lib/managed-cleanup-handoff.mts",
+  "tsx.mjs",
+].map((file) => ({
+  source: new URL(`./${file}`, import.meta.url),
+  target: path.join(".openclaw-sync", file),
+}));
 const GENERATED_LOCALES = [
   ["zh-Hans", "zh-CN"],
   ["zh-Hant", "zh-TW"],

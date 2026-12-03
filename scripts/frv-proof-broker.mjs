@@ -2,9 +2,9 @@
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { classifyReleaseGhTransportError } from "./full-release-validation-policy.mjs";
+import { validateForwardAncestry } from "./lib/crabbox-gate-contract.mjs";
 import { isRecord } from "./lib/record-shared.mjs";
 import { sleep as defaultSleep } from "./lib/sleep.mjs";
-import { validateForwardAncestry } from "./pr-lib/crabbox-gate-contract.mjs";
 
 const REPOSITORY = "openclaw/openclaw";
 const BROKER_WORKFLOW = ".github/workflows/frv-proof-broker.yml";

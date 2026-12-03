@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isGraphqlQuotaExhausted } from "../pr-lib/gh-api-preflight.mjs";
+import { isGraphqlQuotaExhausted } from "./gh-api-preflight.mjs";
 import { execGhJson } from "./plain-gh.mjs";
 
 type ReadOptions = (deadline: number) => NonNullable<Parameters<typeof execGhJson>[1]>;

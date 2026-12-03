@@ -10,9 +10,8 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { parse, stringify } from "yaml";
+import { stringify } from "yaml";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
-import { evaluateWorkflowExpression } from "./ci-workflow.test-support.js";
 
 const temps = useAutoCleanupTempDirTracker(afterEach);
 
@@ -198,58 +197,5 @@ echo built >> "$FIXTURE_BUILDS"
     }
     expect(run()).toBe(3);
     expect(run("28")).toBe(4);
-  });
-
-  it("never saves Apple inputs from PRs, dispatches, non-main refs, or frozen targets", () => {
-    const workflow = parse(readFileSync(".github/workflows/ci.yml", "utf8"));
-    const job = workflow.jobs["ios-build"];
-    const saves = job.steps.filter((step: { uses?: string }) =>
-      step.uses?.startsWith("actions/cache/save@"),
-    );
-    expect(saves).toHaveLength(3);
-    for (const event of ["push", "schedule", "pull_request", "workflow_dispatch"] as const) {
-      for (const ref of ["refs/heads/main", "refs/heads/topic"]) {
-        for (const allowed of ["true", "false"]) {
-          const context = {
-            eventName: event,
-            ref,
-            repository: "openclaw/openclaw",
-            runAttempt: 1,
-            preflightOutputs: { cache_write_allowed: allowed },
-            steps: {
-              "apple-mermaid-inputs": { outputs: { key: "inputs" } },
-              "apple-mermaid-cache": { outputs: { "cache-hit": "false" } },
-              "ios-cache-inputs": { outputs: { xcode: "xcode" } },
-              "ios-packages-cache": { outputs: { "cache-hit": "false" } },
-              "watch-rtc-cache": { outputs: { "cache-hit": "false" } },
-            },
-          };
-          for (const step of saves) {
-            expect(evaluateWorkflowExpression("${{ " + step.if + " }}", context), step.name).toBe(
-              ["push", "schedule"].includes(event) &&
-                ref === "refs/heads/main" &&
-                allowed === "true",
-            );
-            expect(step.uses).toBe("actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9");
-          }
-        }
-      }
-    }
-    for (const name of ["Identify Apple Mermaid inputs", "Identify iOS native cache inputs"]) {
-      const step = job.steps.find((candidate: { name?: string }) => candidate.name === name);
-      expect(
-        evaluateWorkflowExpression("${{ " + step.if + " }}", {
-          eventName: "schedule",
-          repository: "openclaw/openclaw",
-          runAttempt: 1,
-          env: { HISTORICAL_TARGET: "false" },
-          preflightOutputs: { frozen_target: "true" },
-          fileHashes: {
-            "scripts/prepare-apple-mermaid.mjs": "present",
-            "apps/shared/OpenClawWatchRTC/build.sh": "present",
-          },
-        }),
-      ).toBe(false);
-    }
   });
 });

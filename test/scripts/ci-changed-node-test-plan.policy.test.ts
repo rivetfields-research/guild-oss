@@ -52,10 +52,8 @@ describe("CI changed Node test plan", () => {
 
   it("keeps split planner proof within native row budgets without losing cases", () => {
     const files = [
-      "test/scripts/ci-changed-node-test-plan.test.ts",
       "test/scripts/ci-changed-node-test-plan.source-owners.test.ts",
       "test/scripts/ci-changed-node-test-plan.policy.test.ts",
-      "test/scripts/ci-changed-node-test-plan.process-owners.test.ts",
       "test/scripts/ci-changed-node-test-plan.dependency-hubs.test.ts",
       "test/scripts/ci-changed-node-test-plan.dependency-inputs.test.ts",
       "test/scripts/ci-changed-node-test-plan.config-fallback.test.ts",
@@ -151,9 +149,7 @@ describe("CI changed Node test plan", () => {
     it.each([
       {
         paths: [
-          ".github/workflows/openclaw-release-publish.yml",
           "scripts/lib/release-publish-children.sh",
-          "test/scripts/release-publish-children.test.ts",
           "docs/reference/RELEASING.md",
           ".agents/skills/release-openclaw-ci/SKILL.md",
           "docs/ci.md",

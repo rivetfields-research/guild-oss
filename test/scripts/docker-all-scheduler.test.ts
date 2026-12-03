@@ -15,7 +15,6 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { parse } from "yaml";
 import {
   DEFAULT_PARALLELISM,
   DEFAULT_RESOURCE_LIMITS,
@@ -28,7 +27,6 @@ import {
   canStartSchedulerLane,
   dockerPreflightContainerNames,
   dockerPreflightSmokeCommand,
-  githubWorkflowRerunCommand,
   LOG_TAIL_MAX_BYTES,
   parseDockerAllCliArgs,
   preparePrepublishPluginRegistry,
@@ -78,7 +76,6 @@ beforeAll(async () => {
 afterAll(async () => {
   await receipts.close();
 });
-const LIVE_E2E_WORKFLOW = ".github/workflows/openclaw-live-and-e2e-checks-reusable.yml";
 type DockerCandidatePlan = Parameters<typeof validateDockerCandidateEnvironment>[1];
 
 function candidatePlan({
@@ -121,20 +118,6 @@ function writeFrozenScenarioContract(root: string, scenarios: string[]): string 
     `process.stdout.write(${JSON.stringify(`${JSON.stringify(scenarios)}\n`)});\n`,
   );
   return assertionsFile;
-}
-
-function expectDeclaredDispatchInputs(command: string): void {
-  const workflow = parse(readFileSync(LIVE_E2E_WORKFLOW, "utf8")) as {
-    on?: { workflow_dispatch?: { inputs?: Record<string, unknown> } };
-  };
-  const declared = new Set(Object.keys(workflow.on?.workflow_dispatch?.inputs ?? {}));
-  const emitted = [...command.matchAll(/(?:^|\s)-f\s+([a-z0-9_]+)=/gu)].flatMap((match) =>
-    match[1] === undefined ? [] : [match[1]],
-  );
-  expect(emitted.length).toBeGreaterThan(0);
-  for (const input of emitted) {
-    expect(declared.has(input), `undeclared workflow_dispatch input: ${input}`).toBe(true);
-  }
 }
 
 function activePool({
@@ -632,53 +615,6 @@ describe("scripts/test-docker-all scheduler", () => {
     expect(result.stdout).toBe("");
     expect(result.stderr).toContain("OPENCLAW_DOCKER_ALL_PARALLELISM must be a positive integer");
     expect(result.stderr).not.toContain("at ");
-  });
-
-  it("reuses only registry-backed images in generated workflow reruns", () => {
-    const localCommand = githubWorkflowRerunCommand(["install-e2e"], "a".repeat(40), {
-      GITHUB_REF_NAME: "full-release-validation-temp-deleted",
-      GITHUB_RUN_ID: "12345",
-      OPENCLAW_DOCKER_E2E_BARE_IMAGE: "openclaw-docker-e2e-bare:local",
-      OPENCLAW_DOCKER_E2E_FUNCTIONAL_IMAGE: "openclaw-docker-e2e-functional:local",
-      OPENCLAW_DOCKER_E2E_PACKAGE_ARTIFACT_NAME: "docker-e2e-package",
-    });
-    expect(localCommand).not.toContain("--ref 'full-release-validation-temp-deleted'");
-    expect(localCommand).not.toContain("package_artifact_run_id=");
-    expect(localCommand).not.toContain("package_artifact_name=");
-    expect(localCommand).not.toContain("docker_e2e_bare_image=");
-    expect(localCommand).not.toContain("docker_e2e_functional_image=");
-    expect(localCommand).not.toContain("shared_image_policy=existing-only");
-    expectDeclaredDispatchInputs(localCommand);
-
-    const registryCommand = githubWorkflowRerunCommand(["install-e2e"], "b".repeat(40), {
-      OPENCLAW_DOCKER_E2E_BARE_IMAGE: "ghcr.io/openclaw/openclaw-docker-e2e-bare:test",
-      OPENCLAW_DOCKER_E2E_FUNCTIONAL_IMAGE: "ghcr.io/openclaw/openclaw-docker-e2e-functional:test",
-      OPENCLAW_DOCKER_E2E_ALLOW_UNRELEASED_CHANGELOG: "true",
-      OPENCLAW_DOCKER_E2E_WORKFLOW_REF: "main",
-      OPENCLAW_UPGRADE_SURVIVOR_BASELINE_SPEC: "openclaw@2026.5.3",
-      OPENCLAW_UPGRADE_SURVIVOR_BASELINE_SPECS: "openclaw@2026.5.3 openclaw@2026.5.2",
-      OPENCLAW_UPGRADE_SURVIVOR_SCENARIOS: "plugin-dependency-cleanup",
-    });
-    expect(registryCommand).toBe(
-      [
-        "gh workflow run 'openclaw-live-and-e2e-checks-reusable.yml' --ref 'main'",
-        `-f ref='${"b".repeat(40)}'`,
-        "-f include_repo_e2e=false",
-        "-f include_release_path_suites=false",
-        "-f include_openwebui=false",
-        "-f docker_lanes='install-e2e'",
-        "-f include_live_suites=false",
-        "-f live_models_only=false",
-        "-f allow_unreleased_changelog=true",
-        "-f published_upgrade_survivor_baseline='openclaw@2026.5.3'",
-        "-f published_upgrade_survivor_baselines='openclaw@2026.5.3 openclaw@2026.5.2'",
-        "-f published_upgrade_survivor_scenarios='plugin-dependency-cleanup'",
-        "-f docker_e2e_bare_image='ghcr.io/openclaw/openclaw-docker-e2e-bare:test'",
-        "-f docker_e2e_functional_image='ghcr.io/openclaw/openclaw-docker-e2e-functional:test'",
-        "-f shared_image_policy=existing-only",
-      ].join(" "),
-    );
-    expectDeclaredDispatchInputs(registryCommand);
   });
 
   it("preserves ephemeral package intent in generated summary and failure reruns", async () => {
