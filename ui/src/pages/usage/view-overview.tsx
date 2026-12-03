@@ -1,9 +1,9 @@
 import { normalizeLowercaseStringOrEmpty } from "@openclaw/normalization-core/string-coerce";
 import { truncateUtf16Safe } from "@openclaw/normalization-core/utf16-slice";
 import { For, Show, createMemo } from "solid-js";
+import { isGuildDesktopWorkspace } from "../../app/guild-presentation.ts";
 import { Icon } from "../../components/solid/icon.tsx";
 import { SettingsSection } from "../../components/solid/settings-ui.tsx";
-import { isGuildDesktopWorkspace } from "../../app/guild-presentation.ts";
 import "../../components/agent-row-chip.tsx";
 import { formatDurationCompact } from "../../lib/format-duration.ts";
 import { t } from "../../lib/reactive/i18n.ts";

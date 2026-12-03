@@ -406,7 +406,14 @@ it.each([
     toolName: "sessions_send",
     details: {
       sessionKey: "agent:scout:main",
-      usage: { worker: "Scout", model: "gpt-6.1", durationMs: 130_000, inputTokens: 9, outputTokens: 3, costUsd: 0.04 },
+      usage: {
+        worker: "Scout",
+        model: "gpt-6.1",
+        durationMs: 130_000,
+        inputTokens: 9,
+        outputTokens: 3,
+        costUsd: 0.04,
+      },
     },
   },
 ])("retains $toolName status in standalone and nested history", ({ toolName, details }) => {

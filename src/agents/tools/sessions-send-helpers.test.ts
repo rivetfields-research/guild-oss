@@ -156,7 +156,10 @@ describe("sendReplyResult usage", () => {
   });
 
   it("leaves usage out when nothing is known", () => {
-    const result = sendReplyResult({ runId: "run-1", sessionKey: "agent:scout:main" }, { replyText: "Done" });
+    const result = sendReplyResult(
+      { runId: "run-1", sessionKey: "agent:scout:main" },
+      { replyText: "Done" },
+    );
     expect(result.details).not.toHaveProperty("usage");
   });
 });

@@ -108,9 +108,10 @@ function workerLabel(agentId: string) {
  * the calls' own arguments: a read of skills/<name>/SKILL.md (or code mode's
  * skills.read("<name>")) and a launch with an agentId. Calls stay listed underneath.
  */
-export function describeTeamWork(
-  cards: readonly { name: string; args?: unknown }[],
-): { skills: string[]; workers: string[] } {
+export function describeTeamWork(cards: readonly { name: string; args?: unknown }[]): {
+  skills: string[];
+  workers: string[];
+} {
   const skills = new Set<string>();
   const workers = new Set<string>();
   for (const card of cards) {
@@ -118,7 +119,12 @@ export function describeTeamWork(
     if (!args) {
       continue;
     }
-    const path = typeof args.path === "string" ? args.path : typeof args.file_path === "string" ? args.file_path : "";
+    const path =
+      typeof args.path === "string"
+        ? args.path
+        : typeof args.file_path === "string"
+          ? args.file_path
+          : "";
     const skill = path ? SKILL_FILE_RE.exec(path.trim())?.[1] : undefined;
     if (skill) {
       skills.add(skill);
@@ -136,12 +142,12 @@ export function describeTeamWork(
       for (const match of args.code.matchAll(CODE_SKILL_READ_RE)) {
         skills.add(match[1]!);
       }
-      if (/sessions_spawn/.test(args.code)) {
+      if (args.code.includes("sessions_spawn")) {
         for (const match of args.code.matchAll(CODE_AGENT_ID_RE)) {
           workers.add(match[1]!);
         }
       }
-      if (/sessions_send/.test(args.code)) {
+      if (args.code.includes("sessions_send")) {
         for (const match of args.code.matchAll(CODE_SESSION_KEY_RE)) {
           if (match[1] !== "main") {
             workers.add(match[1]!);
@@ -183,7 +189,7 @@ function formatTaskCost(costUsd: number): string {
  * results (`details.usage`). Cost appears only when a provider priced it; null when
  * no hand-off reported either.
  */
-export function summarizeTeamWorkUsage(
+function summarizeTeamWorkUsage(
   cards: readonly { name: string; details?: unknown }[],
 ): string | null {
   let durationMs: number | undefined;

@@ -20,10 +20,7 @@ export type DelegatedTaskUsage = {
   costUsd?: number;
 };
 
-type UsageEntry = Pick<
-  SessionEntry,
-  "model" | "inputTokens" | "outputTokens" | "estimatedCostUsd"
->;
+type UsageEntry = Pick<SessionEntry, "model" | "inputTokens" | "outputTokens" | "estimatedCostUsd">;
 
 /** The worker's configured name ("Trend Scout"), falling back to its agent id. */
 export function resolveWorkerDisplayName(
@@ -55,20 +52,21 @@ export function resolveDelegatedTaskUsage(params: {
   const startedAt = asFiniteNumber(params.startedAt);
   const endedAt = asFiniteNumber(params.endedAt);
   const cost = nonNegative(params.entry?.estimatedCostUsd);
-  const usage: DelegatedTaskUsage = {
-    worker: normalizeOptionalString(params.worker),
-    model: normalizeOptionalString(params.entry?.model),
-    durationMs:
-      startedAt !== undefined && endedAt !== undefined
-        ? Math.max(0, endedAt - startedAt)
-        : undefined,
-    inputTokens: nonNegative(params.entry?.inputTokens),
-    outputTokens: nonNegative(params.entry?.outputTokens),
-    // A zero estimate means no prices (subscriptions, local models), not a free run.
-    costUsd: cost !== undefined && cost > 0 ? cost : undefined,
+  const worker = normalizeOptionalString(params.worker);
+  const model = normalizeOptionalString(params.entry?.model);
+  const durationMs =
+    startedAt !== undefined && endedAt !== undefined ? Math.max(0, endedAt - startedAt) : undefined;
+  const inputTokens = nonNegative(params.entry?.inputTokens);
+  const outputTokens = nonNegative(params.entry?.outputTokens);
+  // A zero estimate means no prices (subscriptions, local models), not a free run.
+  const costUsd = cost !== undefined && cost > 0 ? cost : undefined;
+  const known: DelegatedTaskUsage = {
+    ...(worker !== undefined ? { worker } : {}),
+    ...(model !== undefined ? { model } : {}),
+    ...(durationMs !== undefined ? { durationMs } : {}),
+    ...(inputTokens !== undefined ? { inputTokens } : {}),
+    ...(outputTokens !== undefined ? { outputTokens } : {}),
+    ...(costUsd !== undefined ? { costUsd } : {}),
   };
-  const known = Object.fromEntries(
-    Object.entries(usage).filter(([, value]) => value !== undefined),
-  ) as DelegatedTaskUsage;
   return Object.keys(known).length > 0 ? known : undefined;
 }
