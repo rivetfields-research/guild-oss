@@ -1195,6 +1195,8 @@ export const databaseWorkerCoreTestFiles = [
   "src/meeting-bot/participation.capacity-race.test.ts",
   "src/meeting-bot/participation.test.ts",
   "src/memory/memory-artifact-provenance.test.ts",
+  "src/open-loops/open-loops-store.test.ts",
+  "src/agents/tools/open-loops-tool.test.ts",
   "src/plugin-sdk/memory-core-host-engine-sessions.test.ts",
   "src/plugin-sdk/memory-host-core.test.ts",
   "src/plugin-sdk/memory-host-event-export.test.ts",
