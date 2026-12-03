@@ -655,7 +655,7 @@ describe("Control UI Vite config", () => {
     expect(flat.get("configPage.themeImported")).toBe("Imported {name}.");
     expect(flat.get("configView.sections.cron")).toBe("Automations");
     expect(flat.get("updates.page.intro")).toBe(
-      "Manage the connected Gateway's release channel and update policy.",
+      "Keep Guild up to date.",
     );
   });
 
