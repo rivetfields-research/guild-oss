@@ -117,7 +117,7 @@ describe("settings sidebar search", () => {
     expect(active?.textContent?.trim()).toBe("Models");
   });
 
-  it("links Ask OpenClaw to the shared custodian route", () => {
+  it("leaves the Chief of Staff out of Settings (it lives in the main sidebar)", () => {
     const onNavigate = vi.fn();
     render(
       renderSettingsSidebar({
@@ -138,12 +138,8 @@ describe("settings sidebar search", () => {
       container,
     );
 
-    const link = container.querySelector<HTMLAnchorElement>(
-      '.settings-sidebar__item[href="/custodian"]',
-    );
-    expect(link?.textContent?.trim()).toBe("Ask OpenClaw");
-    link?.click();
-    expect(onNavigate).toHaveBeenCalledWith("custodian");
+    expect(container.querySelector('.settings-sidebar__item[href$="/custodian"]')).toBeNull();
+    expect(container.querySelector('.settings-sidebar__item[href="/settings/appearance"]')).not.toBeNull();
   });
 
   it("does not match the middle of a word for a short query", () => {
