@@ -622,7 +622,7 @@ test("a fresh Mac starts offline, connects several keys, gets a default model an
     gog.failSignIn = true;
     fixtures.send(accounts, "google-sign-in", "member@example.test");
     await until(() => !googleView()?.working && googleView()?.error, "a refused sign-in is explained");
-    assert.match(googleView().error, /test user/);
+    assert.match(googleView().error, /published/);
     gog.failSignIn = false;
 
     fixtures.send(accounts, "google-sign-in", "member@example.test");

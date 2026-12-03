@@ -1727,7 +1727,7 @@ ipcMain.on("guild-welcome:google-sign-in", (event, raw) => {
   const email = checkEmail(raw);
   if (!email) {
     accounts.google.notice = undefined;
-    accounts.google.error = "Type the Gmail address you added as a test user.";
+    accounts.google.error = "Type the Gmail address you want to connect.";
     return showGoogle(accounts);
   }
   void signInGoogle(accounts, email);

@@ -58,8 +58,9 @@ export const GOOGLE_STEPS = [
   },
   {
     id: "audience",
-    title: "Add yourself as a test user",
-    text: "Leave the app in Testing and add the Gmail address you’ll connect.",
+    title: "Publish the app for your own use",
+    text:
+      "Click Publish app so your sign-in doesn’t expire every 7 days. Google will later warn that it hasn’t verified the app; that’s expected, because the app is your own project. Only if Google won’t let you publish, add your Gmail address under Test users instead.",
     link: "Open Audience",
     url: "https://console.cloud.google.com/auth/audience",
   },
@@ -222,7 +223,7 @@ export function redact(text) {
 export function gogError(output, { kind = "sign-in" } = {}) {
   const text = String(output ?? "");
   if (/access_denied/iu.test(text)) {
-    return "Google didn’t allow access. Check you added yourself as a test user, then try again.";
+    return "Google didn’t allow access. Check the app is published (or you’re a test user), then try again.";
   }
   if (/authorized as .+, expected/iu.test(text)) {
     return "You approved a different Google account than the one you typed. Try again with the same account.";

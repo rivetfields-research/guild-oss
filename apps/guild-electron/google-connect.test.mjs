@@ -144,6 +144,14 @@ test("each guide step opens one fixed Google Cloud page", () => {
   for (const api of ["gmail.googleapis.com", "calendar-json.googleapis.com", "drive.googleapis.com"]) {
     assert.ok(apis.searchParams.get("apiid").split(",").includes(api), api);
   }
+  // Step 4 publishes the app (no 7-day sign-in expiry); a test user is only the fallback.
+  const publish = GOOGLE_STEPS.find(({ id }) => id === "audience");
+  assert.match(publish.title, /Publish/);
+  assert.match(publish.text, /Publish app/);
+  assert.match(publish.text, /7 days/);
+  assert.match(publish.text, /hasn’t verified/);
+  assert.match(publish.text, /Only if .*Test users/);
+  assert.equal(GOOGLE_STEPS.some(({ text }) => /Leave the app in Testing/.test(text)), false);
   assert.equal(stepURL("google-open-https://evil.test"), undefined);
   assert.equal(stepURL("google-open-"), undefined);
   assert.equal(stepURL("connect-chatgpt"), undefined);
@@ -179,7 +187,7 @@ test("gog failures are shown as one plain line with secrets and tokens removed",
   }
   assert.ok(message.startsWith("Sign-in didn’t finish: "));
   assert.ok(!redact(`"client_secret": "${SECRET.slice(7)}"`).includes(SECRET.slice(7)));
-  assert.match(gogError("Error: oauth2: access_denied"), /test user/);
+  assert.match(gogError("Error: oauth2: access_denied"), /published/);
   assert.match(gogError("authorized as other@example.test, expected member@example.test"), /different Google account/);
   assert.match(gogError("context deadline exceeded"), /timed out/);
   assert.match(gogError("keychain access: denied"), /Keychain/);
