@@ -14,7 +14,7 @@ owner approval system are supported. Reactions and polls are not.
 
 ## Bundled plugin
 
-Tlon ships bundled in current Guild releases; packaged builds do not need a separate install.
+Tlon ships bundled in current OpenClaw releases; packaged builds do not need a separate install.
 
 On an older build or custom install that excludes it, install from npm:
 

@@ -101,7 +101,7 @@ falls back to the package selection. A desktop-first start that finds the
 desktop app does not check `PATH`: the shipped binary is its fallback, and
 ChatGPT model discovery for that agent keeps reporting the shipped version.
 
-Before cutting over a staged Guild package, run the opt-in managed-binary
+Before cutting over a staged OpenClaw package, run the opt-in managed-binary
 check against the candidate installation:
 
 ```bash

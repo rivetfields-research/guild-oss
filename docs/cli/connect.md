@@ -154,7 +154,7 @@ Use [`openclaw node status`](/cli/node#service-background) to inspect the
 installed service.
 
 When run through `npx`, service installation first installs the selected
-Guild release into `npm` under the node's state directory. The service uses
+OpenClaw release into `npm` under the node's state directory. The service uses
 that durable installation, not npm's temporary `_npx` cache. The installation
 output shows the package version, chosen runtime, service command, and a node
 update command:

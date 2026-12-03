@@ -170,7 +170,7 @@ confirms that target exists. Independently versioned community plugins and
 disabled plugins are excluded; version drift alone does not change the exit code.
 
 Container image startup is the exception to the usual "run doctor after
-updating" flow. When `openclaw gateway run` starts on a new Guild version, it
+updating" flow. When `openclaw gateway run` starts on a new OpenClaw version, it
 runs safe state and plugin repairs before reporting ready. If repair cannot
 finish safely, startup exits and tells you to run the same image once with
 `openclaw doctor --fix` against the same mounted state/config before restarting

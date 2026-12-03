@@ -38,7 +38,7 @@ Marketplace `list` accepts a local marketplace path, a `marketplace.json` path, 
 Human output adds `v` only to numeric version labels, preserving existing prefixes
 and build names. JSON output keeps the parsed version values.
 
-Marketplace refresh loads a hosted Guild marketplace feed and persists the
+Marketplace refresh loads a hosted OpenClaw marketplace feed and persists the
 validated response as the local hosted-feed snapshot. Without options, it uses
 the configured default feed profile. Use `--feed-profile <name>` to refresh a
 specific configured profile, `--feed-url <url>` to refresh an explicit hosted

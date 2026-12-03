@@ -404,7 +404,7 @@ The two request IDs are distinct. An applicable trusted-CIDR policy can
 auto-approve the first-time device-pairing step; command-surface approval remains
 a separate check.
 
-Older Guild releases stored node-host state in `node.json`, the signed
+Older OpenClaw releases stored node-host state in `node.json`, the signed
 identity in `identity/device.json`, and paired auth in
 `identity/device-auth.json`. Stop the node host and run
 `openclaw doctor --fix` once; Doctor validates the retired inputs, imports and

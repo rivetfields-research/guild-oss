@@ -929,7 +929,7 @@ duplicate run IDs, malformed records, and unfinished work whose ownership no
 longer matches. It emits a
 recoverable warning identifying the Task and native run, without disabling the
 Gateway or unrelated sessions. Inspect the child in its original native Codex
-account, or restore the pre-update backup with its matching Guild version to
+account, or restore the pre-update backup with its matching OpenClaw version to
 finish delivery. After resolving a repairable binding conflict, run
 `openclaw doctor --fix` again. The migration does not guess ownership from the
 current parent alone.

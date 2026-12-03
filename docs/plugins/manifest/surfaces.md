@@ -422,7 +422,7 @@ plugin code.
 The field is optional. Omission means unspecified; `[]` explicitly declares no
 UI contributions. Guild ignores an invalid declaration (unknown values or a
 non-array value) and reports a plugin warning; the plugin still loads. Older
-Guild versions ignored this field, so malformed display metadata does not
+OpenClaw versions ignored this field, so malformed display metadata does not
 break existing installs after an update. Duplicates are removed, and values use
 the order above. Declare kinds only,
 not instance counts or live availability. Conditional registrations may be absent

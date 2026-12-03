@@ -9,7 +9,7 @@ Status: experimental. Direct messages and group chats are both implemented. The 
 
 ## Bundled plugin
 
-Zalo ships as a bundled plugin in current Guild releases, so packaged builds do not need a separate install.
+Zalo ships as a bundled plugin in current OpenClaw releases, so packaged builds do not need a separate install.
 
 On an older build or a custom install that excludes Zalo, install the npm package directly:
 

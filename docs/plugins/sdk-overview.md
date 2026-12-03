@@ -27,9 +27,9 @@ Looking for a how-to guide instead? Start with [Building plugins](/plugins/build
 All Guild plugin APIs are **experimental**. This includes every
 `openclaw/plugin-sdk/*` subpath, registration and runtime APIs, channel and
 provider contracts, hooks, and native Control UI APIs. These contracts can
-change between Guild releases.
+change between OpenClaw releases.
 
-Pin the Guild version used to develop and deploy your plugin, and test each
+Pin the OpenClaw version used to develop and deploy your plugin, and test each
 host version you declare compatible. Set package compatibility ranges from
 those tested versions; do not assume a working build supports future releases.
 Existing [compatibility windows and upgrade migrations](/plugins/compatibility)

@@ -553,7 +553,7 @@ and actions, location preferences, and active computer presence.
 **Talk** adds a **This Mac** section for Voice Wake, push-to-talk, sounds,
 microphone, and languages. **Updates** adds the app version, automatic update
 preference, and **Check for Updates**. These device settings appear only inside
-the Guild app; ordinary browsers keep the Gateway settings. Talk trigger words
+the OpenClaw app; ordinary browsers keep the Gateway settings. Talk trigger words
 are Gateway settings and remain available in every browser.
 
 On iOS, the group is **This iPhone** or **This iPad**. The device page shows
