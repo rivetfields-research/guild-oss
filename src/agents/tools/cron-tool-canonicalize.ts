@@ -356,6 +356,49 @@ export function canonicalizeCronToolObject(
   return next;
 }
 
+// Fields the Gateway reports on a job (cron.get, cron.list) but owns itself. A model that copies
+// a listed job into add or update would otherwise send them back, and the strict cron.add and
+// cron.update contracts reject the whole request ("unexpected property 'scheduledToolPolicy'").
+// The Gateway derives scheduledToolPolicy from the caller, so a copied value carries no authority.
+const CRON_READ_VIEW_ONLY_KEYS: readonly string[] = [
+  "scheduledToolPolicy",
+  "id",
+  "jobId",
+  "createdAtMs",
+  "updatedAtMs",
+  "configRevision",
+  "effectiveAgentId",
+  "deliveryPreview",
+  "nextRunAtMs",
+  "lastRunAtMs",
+  "lastRunStatus",
+  "lastRunError",
+  "lastDelivered",
+  "lastDeliveryStatus",
+  "lastDeliveryError",
+  "deliverySuppressionReason",
+  "lastFailureNotificationDelivered",
+  "lastFailureNotificationDeliveryStatus",
+  "lastFailureNotificationDeliveryError",
+];
+
+/**
+ * Drops Gateway-owned read-view fields from a model-supplied job in place. Scheduler `state` is
+ * dropped only on create; update accepts a narrow state patch.
+ */
+export function stripCronReadViewFields(
+  value: Record<string, unknown>,
+  action: "add" | "update",
+): Record<string, unknown> {
+  for (const key of CRON_READ_VIEW_ONLY_KEYS) {
+    delete value[key];
+  }
+  if (action === "add") {
+    delete value.state;
+  }
+  return value;
+}
+
 // cron.add accepts these nulls, and a null sessionKey intentionally suppresses
 // default creator-session binding on create.
 const CRON_CREATE_NULLABLE_TOP_LEVEL_KEYS: ReadonlySet<string> = new Set(["agentId", "sessionKey"]);

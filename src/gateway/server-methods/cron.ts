@@ -52,6 +52,7 @@ import { cronHistoryHandler } from "./cron-history.js";
 import {
   assertValidCronUpdatePatch,
   captureCronCreatorSession,
+  formatCronCreatorSessionError,
   captureCronUpdatedInferenceBinding,
   cronRunQueuesBehindCaller,
   requiresExplicitAgentRuntimeToolsAllow,
@@ -188,7 +189,11 @@ export const cronHandlers: GatewayRequestHandlers = {
       await assertValidCronCreateDelivery(cfg, jobCreate);
     } catch (err) {
       creatorOptions?.disposeInferenceAuthorization?.();
-      respondInvalidCronParams(respond, "cron.add", formatErrorMessage(err));
+      respondInvalidCronParams(
+        respond,
+        "cron.add",
+        formatCronCreatorSessionError(err, formatErrorMessage(err)),
+      );
       return;
     }
     // Resolve the preview before durable add so a preview failure cannot duplicate a retry.
