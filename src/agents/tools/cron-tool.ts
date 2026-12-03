@@ -33,6 +33,7 @@ import {
   isEmptyRecoveredCronPatch,
   recoverCronObjectFromFlatParams,
   stripCronCreateNullClears,
+  stripCronReadViewFields,
 } from "./cron-tool-canonicalize.js";
 import {
   buildReminderContextLines,
@@ -89,7 +90,10 @@ function readCronToolJob(params: Record<string, unknown>, action: "add" | "updat
     throw new Error("job required");
   }
   return {
-    job: canonicalizeCronToolObject(params.job as Record<string, unknown>),
+    job: stripCronReadViewFields(
+      canonicalizeCronToolObject(params.job as Record<string, unknown>),
+      action,
+    ),
     recovered,
   };
 }
