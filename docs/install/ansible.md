@@ -1,5 +1,5 @@
 ---
-summary: "Automated, hardened Guild installation with Ansible, Tailscale VPN, and firewall isolation"
+summary: "Automated, hardened OpenClaw installation with Ansible, Tailscale VPN, and firewall isolation"
 read_when:
   - You want automated server deployment with security hardening
   - You need firewall-isolated setup with VPN access
@@ -7,7 +7,9 @@ read_when:
 title: "Ansible"
 ---
 
-Deploy Guild to production servers with **[openclaw-ansible](https://github.com/openclaw/openclaw-ansible)**, an automated installer with a security-first architecture.
+> Not part of the Guild desktop app. This page documents the OpenClaw engine feature.
+
+Deploy OpenClaw to production servers with **[openclaw-ansible](https://github.com/openclaw/openclaw-ansible)**, an automated installer with a security-first architecture.
 
 <Info>
 The [openclaw-ansible](https://github.com/openclaw/openclaw-ansible) repo is the source of truth for Ansible deployment. This page is a quick overview.
@@ -41,8 +43,8 @@ curl -fsSL https://raw.githubusercontent.com/openclaw/openclaw-ansible/main/inst
 1. Tailscale (mesh VPN for secure remote access)
 2. UFW firewall (SSH + Tailscale ports only)
 3. Docker CE + Compose V2 (default agent sandbox backend)
-4. Node.js and pnpm (Guild accepts Node 24.16.0+ on 24.x or 26.1.0+; 24.22.1+/26.12.1+ is strongly recommended for security)
-5. Guild, installed host-based, not containerized
+4. Node.js and pnpm (OpenClaw accepts Node 24.16.0+ on 24.x or 26.1.0+; 24.22.1+/26.12.1+ is strongly recommended for security)
+5. OpenClaw, installed host-based, not containerized
 6. A systemd service with security hardening
 
 <Note>
@@ -60,7 +62,7 @@ backend. See [Sandboxing](/gateway/sandboxing) for other backends.
     ```
   </Step>
   <Step title="Run the onboarding wizard">
-    The post-install script guides you through configuring Guild.
+    The post-install script guides you through configuring OpenClaw.
   </Step>
   <Step title="Connect messaging channels">
     Log in to WhatsApp, Telegram, Discord, or Signal:
@@ -152,7 +154,7 @@ Docker is installed for agent sandboxes (isolated tool execution), not for runni
 
 ## Updating
 
-The Ansible installer sets up Guild for manual updates; see [Updating](/install/updating) for the standard flow.
+The Ansible installer sets up OpenClaw for manual updates; see [Updating](/install/updating) for the standard flow.
 
 To re-run the playbook (for example, after configuration changes):
 

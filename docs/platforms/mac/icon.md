@@ -1,9 +1,11 @@
 ---
-summary: "Menu bar icon states and animations for Guild on macOS"
+summary: "Menu bar icon states and animations for OpenClaw on macOS"
 read_when:
   - Changing menu bar icon behavior
 title: "Menu bar icon"
 ---
+
+> Not part of the Guild desktop app. This page documents the OpenClaw engine feature.
 
 # Menu Bar Icon States
 
@@ -26,9 +28,9 @@ Original uses native icon styling, including the setting in
 choose **Dark → Auto** there; the default icon style can otherwise stay light
 even when app windows are dark.
 
-The other designs follow macOS light/dark appearance while Guild is running.
+The other designs follow macOS light/dark appearance while OpenClaw is running.
 
-The selection is saved separately for each Guild profile and applies immediately.
+The selection is saved separately for each OpenClaw profile and applies immediately.
 Custom designs change the running app's Dock icon; Finder and the Dock tile after
 quitting use the bundled Original icon. The menu bar critter and its animations are independent.
 
