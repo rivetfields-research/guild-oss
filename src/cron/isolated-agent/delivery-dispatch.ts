@@ -15,7 +15,6 @@ import {
   normalizeSilentReplyText,
   resolveDescendantSubagentFollowup,
   resolveDirectCronDeliveryGeneration,
-  resolveStaleCronDeliveryError,
 } from "./delivery-dispatch-policy.js";
 import type {
   CronDeliveryDisposition,
@@ -278,11 +277,8 @@ export async function dispatchCronDelivery(
   }
   if (params.resolvedDelivery.ok && !sentByTool) {
     deliveryAttempted = true;
-    const stale = resolveStaleCronDeliveryError(params);
-    if (stale) {
-      record("not-delivered", stale);
-      return finish({ kind: "suppressed" });
-    }
+    // Late runs still deliver: a briefing that arrives late beats one that
+    // silently never arrives. The run prompt tells the agent when it started late.
     let mayHaveReachedRecipient = false;
     try {
       const { sendCronAnnouncePayloadStrict } = await notification.load();

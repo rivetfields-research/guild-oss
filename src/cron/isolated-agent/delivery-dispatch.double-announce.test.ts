@@ -739,32 +739,16 @@ describe("dispatchCronDelivery", () => {
     expect(enqueueSystemEvent).not.toHaveBeenCalled();
   });
 
-  it("suppresses a late cron start without deleting its session", async () => {
+  it("still delivers a cron run that started more than three hours late", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-03-18T17:00:00.000Z"));
-    const params = makeBaseParams({ synthesizedText: "Yesterday's morning briefing." });
-    params.job.deleteAfterRun = true;
-    params.beforeSessionDelete = vi.fn();
-    params.job.state = { nextRunAtMs: Date.now() - (3 * 60 * 60_000 + 1) };
+    const params = makeBaseParams({ synthesizedText: "Morning briefing (ran late)." });
+    params.job.state = { nextRunAtMs: Date.now() - (18 * 60 * 60_000 + 1) };
     const state = await dispatchCronDelivery(params);
-    const deliveryError = expect.stringContaining(
-      "scheduled at 2026-03-18T13:59:59.999Z, started 180m late",
-    );
-    expect(state).toMatchObject({
-      disposition: { kind: "suppressed" },
-      delivered: false,
-      deliveryAttempted: true,
-      deliveryError,
-    });
-    expect(deliverOutboundPayloads).not.toHaveBeenCalled();
-    expect(state.deliveryState).toMatchObject({
-      status: "not-delivered",
-      delivered: false,
-      error: deliveryError,
-    });
-    expect(state.deliveryState.deliverySuppressionReason).toBeUndefined();
-    expect(params.beforeSessionDelete).not.toHaveBeenCalled();
-    expect(callGateway).not.toHaveBeenCalled();
+    expectDelivered(state);
+    expect(state.deliveryError).toBeUndefined();
+    expect(deliverOutboundPayloads).toHaveBeenCalledTimes(1);
+    expectDeliveryCall(0, { payloads: [{ text: "Morning briefing (ran late)." }] });
   });
 
   it.each(["retired", "survived", "archived"] as const)(

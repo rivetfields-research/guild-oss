@@ -16,6 +16,7 @@
 - The browser Guild drives is now called "guild" instead of "openclaw". Existing installs keep their sign-ins, and a saved "openclaw" profile or default moves to the new name. Inside Guild, error messages no longer tell you to run `openclaw doctor`.
 - Intel Mac and Windows builds: `GUILD_TARGET_PLATFORM` and `GUILD_TARGET_ARCH` pick the target for the engine and packaging scripts (Apple Silicon stays the default), `package-win.mjs` makes a zipped Windows app, and a new "Build platforms" workflow builds and smoke-tests unsigned Intel Mac and Windows x64 zips on GitHub's runners. Neither has been tried on real hardware yet (#4, #5).
 - Off macOS, the desktop app starts with the Mac-only parts turned off: computer control, the engine Guild sets up itself, the Mac voice, whisper.cpp from Homebrew and installing updates. Closing the last window quits.
+- Schedules: a run that starts more than 3 hours late still delivers its result instead of silently dropping it (#49).
 
 ## 0.7.3 (first open-source release)
 

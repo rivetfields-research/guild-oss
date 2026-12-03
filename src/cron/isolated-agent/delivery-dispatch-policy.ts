@@ -26,8 +26,6 @@ import { shouldAttemptTtsPayload } from "../../tts/tts-config.js";
 import { prepareTtsPreferences } from "../../tts/tts-preferences.js";
 import { hasExplicitCronDeliveryTarget } from "../delivery-target-validation.js";
 import { createCronExecutionId } from "../run-id.js";
-import { hasScheduledNextRunAtMs } from "../service/jobs-scheduling.js";
-import type { CronJob } from "../types.js";
 import type {
   DispatchCronDeliveryParams,
   SuccessfulCronDeliveryTarget,
@@ -117,8 +115,6 @@ const PERMANENT_DIRECT_CRON_DELIVERY_ERROR_PATTERNS: readonly RegExp[] = [
   /recipient is not a valid/i,
   /outbound not configured for channel/i,
 ];
-
-const STALE_CRON_DELIVERY_MAX_START_DELAY_MS = 3 * 60 * 60_000;
 
 const deliveryLoggerRuntimeLoader = createLazyImportLoader(() => import("../../logger.js"));
 const ttsRuntimeLoader = createLazyImportLoader(() => import("../../tts/tts.runtime.js"));
@@ -211,20 +207,6 @@ export async function resolveDescendantSubagentFollowup(params: {
 export async function logCronDeliveryWarn(message: string): Promise<void> {
   const { logWarn } = await deliveryLoggerRuntimeLoader.load();
   logWarn(message);
-}
-
-export function resolveStaleCronDeliveryError(params: {
-  job: CronJob;
-  runStartedAt: number;
-}): string | undefined {
-  const scheduledAt = params.job.state?.nextRunAtMs;
-  const scheduledAtMs = hasScheduledNextRunAtMs(scheduledAt) ? scheduledAt : params.runStartedAt;
-  const startDelayMs = params.runStartedAt - scheduledAtMs;
-  if (startDelayMs > STALE_CRON_DELIVERY_MAX_START_DELAY_MS) {
-    const nowMs = Date.now();
-    return `skipping stale delivery scheduled at ${new Date(scheduledAtMs).toISOString()}, started ${Math.round(startDelayMs / 60_000)}m late, current age ${Math.round((nowMs - scheduledAtMs) / 60_000)}m`;
-  }
-  return undefined;
 }
 
 export async function maybeApplyTtsToCronPayloads(params: {
