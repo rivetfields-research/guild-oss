@@ -122,6 +122,58 @@ describe("buildCompactAnnounceStatsLine", () => {
   });
 });
 
+describe("buildCompactAnnounceStatsLine for a delegated task", () => {
+  afterEach(() => {
+    testing.setDepsForTest();
+  });
+
+  function useEntry(entry: Record<string, unknown>) {
+    testing.setDepsForTest({
+      getRuntimeConfig: (() => ({
+        session: { store: "memory" },
+        agents: { list: [{ id: "main" }, { id: "scout", name: "Trend Scout" }] },
+      })) as GetRuntimeConfig,
+      readSubagentSessionEntry: (() => ({
+        sessionId: "child-session",
+        updatedAt: 0,
+        ...entry,
+      })) as ReadSessionEntry,
+      resolveSessionStorePathCore: (() => "/tmp/openclaw-session-store") as ResolveStorePath,
+    });
+  }
+
+  it("names the worker and model, and adds the cost when the provider has prices", async () => {
+    useEntry({
+      model: "gpt-6.1",
+      inputTokens: 10_000,
+      outputTokens: 2_000,
+      estimatedCostUsd: 0.0412,
+    });
+    await expect(
+      buildCompactAnnounceStatsLine({
+        sessionKey: "agent:scout:subagent:child",
+        requesterSessionKey: "agent:main:main",
+        startedAt: 1_000,
+        endedAt: 131_000,
+      }),
+    ).resolves.toBe(
+      "Stats: worker Trend Scout • model gpt-6.1 • runtime 2m10s • tokens 12.0k (in 10.0k / out 2.0k) • cost $0.04",
+    );
+  });
+
+  it("leaves out the cost without prices and the worker when the Chief ran it itself", async () => {
+    useEntry({ model: "claude-max", inputTokens: 900, outputTokens: 100, estimatedCostUsd: 0 });
+    await expect(
+      buildCompactAnnounceStatsLine({
+        sessionKey: "agent:main:subagent:child",
+        requesterSessionKey: "agent:main:main",
+        startedAt: 0,
+        endedAt: 5_000,
+      }),
+    ).resolves.toBe("Stats: model claude-max • runtime 5s • tokens 1.0k (in 900 / out 100)");
+  });
+});
+
 describe("readSubagentOutput", () => {
   afterEach(() => {
     testing.setDepsForTest();
