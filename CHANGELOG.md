@@ -6,6 +6,9 @@
 - Briefings and research answers link every item to its source, mark unverified items on the item itself, and keep their links when sent by email or another channel. Scheduled runs get the same rule (#34).
 - New built-in `guild-help` skill: the Chief knows where Guild's settings, accounts, workers, schedules, approvals, logs and computer-control permissions are, and reads the actual error or log before suggesting a fix instead of guessing (#36).
 - Faster start: the Chief is checked and admitted before the other workers, so its chat is ready first; workspace panels wait quietly instead of failing while workers finish starting (#33).
+- Schedules run on time more often: a new "Open Guild at Login" item in the Guild menu, turned on automatically the first time you have a schedule (unless you already chose). (#28)
+- While a scheduled task is due or running, Guild keeps the Mac from idle-sleeping so the run isn't cut off. A Mac that is already asleep or has its lid closed still can't be woken by Guild. (#28)
+- A scheduled run that starts more than 10 minutes late now says so in its reply, for example "scheduled for 8:00 AM but started at 11:02 AM, 3 hours late". (#28)
 
 ## 0.7.3 (first open-source release)
 

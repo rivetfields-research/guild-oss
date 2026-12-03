@@ -22,6 +22,7 @@ import {
 import type { InputProvenance } from "../../sessions/input-provenance.js";
 import { resolveCronSkillsSnapshot } from "../../skills/runtime/cron-snapshot.js";
 import { resolveCronJobEffectiveAgentId } from "../agent-id.js";
+import { withCronLateStartLine } from "../late-start.js";
 import { createCronRunDiagnosticsFromError } from "../run-diagnostics.js";
 import { resolveCronScheduledToolPolicy } from "../scheduled-tool-policy.js";
 import { isDetachedCronSessionTarget } from "../session-target.js";
@@ -494,7 +495,13 @@ export async function prepareCronRunContext(params: {
           : undefined,
       };
 
-      const { formattedTime, timeLine } = resolveCronStyleNow(runtimeCfg, now);
+      const { formattedTime, timeLine: nowLine } = resolveCronStyleNow(runtimeCfg, now);
+      // A run that fires well after its slot says so (the Mac or Guild was off at that time).
+      const timeLine = withCronLateStartLine(nowLine, {
+        scheduledAtMs: input.job.state?.nextRunAtMs,
+        startedAtMs: now,
+        cfg: runtimeCfg,
+      });
       // Current jobs stay detached; a bounded tail preserves context without transcript continuation.
       const currentConversationContext =
         input.job.sessionTarget === "current" && agentPayload && sourceSessionKey && sourceEntry
