@@ -93,7 +93,7 @@ The bundled Crabbox plugin supports direct AWS and Azure profiles. Coordinator-b
 
 Each node connects to its desktop's authenticated RFB server through `127.0.0.1:5900`. The desktop also has a browser with loopback CDP on port `9222` and provider-owned Browser and Terminal launchers. Guild installs a worker wallpaper so the disposable desktop is easy to identify. Setup is safe to repeat and completes before the cloud desktop becomes available, including on provisioning replay. Project image preparation keeps desktop setup before project setup and capture.
 
-Linux uses Crabbox's XFCE session on display `:99`. Native Windows uses Crabbox's interactive-session launcher so the enrolled node and CUA run as the desktop user, with the same account and session checked on replay. macOS uses the dedicated signed **Guild Cloud Worker** app to host CUA and the enrolled node in the worker account's GUI session; see the image prerequisites below.
+Linux uses Crabbox's XFCE session on display `:99`. Native Windows uses Crabbox's interactive-session launcher so the enrolled node and CUA run as the desktop user, with the same account and session checked on replay. macOS uses the dedicated signed **OpenClaw Cloud Worker** app to host CUA and the enrolled node in the worker account's GUI session; see the image prerequisites below.
 
 A vision-capable agent whose tool policy permits `computer` controls this desktop through the session's exact placement; it cannot select another node. This works for both Guild workers and Codex remote execution. See [Desktop and computer control](/gateway/cloud-sessions#desktop-and-computer-control) for tool enablement and manual-control guidance.
 
@@ -134,7 +134,7 @@ Prepare a macOS 15 or later worker image with `/Applications/OpenClawCloudWorker
 OPENCLAW_MAC_CLOUD_WORKER_HOST=1 scripts/package-mac-app.sh
 ```
 
-Install the resulting `dist/OpenClawCloudWorker.app` in the image. Grant **Guild Cloud Worker** Accessibility and Screen Recording access for the intended worker account, install Google Chrome, and sign in to an unlocked desktop. The cloud app has its own bundle identity and permission grants, separate from the ordinary Guild app. Provisioning verifies the signed cloud-host capability before starting it; an older or ordinary app does not satisfy this requirement.
+Install the resulting `dist/OpenClawCloudWorker.app` in the image. Grant **OpenClaw Cloud Worker** Accessibility and Screen Recording access for the intended worker account, install Google Chrome, and sign in to an unlocked desktop. The cloud app has its own bundle identity and permission grants, separate from the ordinary OpenClaw app. Provisioning verifies the signed cloud-host capability before starting it; an older or ordinary app does not satisfy this requirement.
 
 The app uses the existing [local CUA trust boundary](/nodes/computer-use#trust-model): processes running as the worker account can discover and use its desktop resources. Desktop profile and tool-policy settings govern managed Guild entry points; they do not sandbox authorized shell code. Use a separate account or image without these desktop grants when isolation from that code is required.
 

@@ -14,7 +14,7 @@ transcript, and tool results.
 
 All plugin APIs are [experimental](/plugins/sdk-overview#api-stability),
 including the backend and browser contracts on this page. Pin and test your
-Guild host version.
+OpenClaw host version.
 
 Native UI runs trusted JavaScript in the Control UI origin. Install it only from
 authors you trust. Native modules share the signed-in operator's Gateway

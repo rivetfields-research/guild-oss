@@ -169,7 +169,7 @@ enrichment. A retained `toolAuthority` object rejects use after dispatch.
 
 This option requires a host that implements the post-policy phase. Published
 plugins must set `package.json` `openclaw.compat.pluginApi` to a range beginning
-with the first Guild version they build against for this contract. Older
+with the first OpenClaw version they build against for this contract. Older
 hosts skip incompatible packages during discovery and reject incompatible
 installs or updates. Do not publish a package that uses this option while
 claiming compatibility with an older plugin API; an older host may otherwise

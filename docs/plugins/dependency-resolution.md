@@ -10,7 +10,7 @@ sidebarTitle: "Dependencies"
 
 Guild handles plugin dependencies at install/update time only. Runtime
 loading never runs a package manager, repairs a dependency tree, or mutates
-the Guild package directory.
+the OpenClaw package directory.
 
 ## Responsibility split
 
@@ -229,7 +229,7 @@ installed through the same npm/git/ClawHub path as third-party plugins.
 
 Internal bundled plugins retain their dependency declarations in their own
 manifests. Runtime dependencies that are not compiled into `dist` must also
-be declared in the root Guild package's `dependencies` or
+be declared in the root OpenClaw package's `dependencies` or
 `optionalDependencies`, because the root package ships their runtime.
 External plugins keep their runtime dependencies plugin-local.
 
@@ -269,7 +269,7 @@ standalone build below also supports packages that are not yet tracked.
 
 | Install shape                                   | Bundled plugin location                              | Dependency owner                                       |
 | ----------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------ |
-| Global npm install                              | Built runtime tree inside the package                | Root Guild package for internal bundled runtime     |
+| Global npm install                              | Built runtime tree inside the package                | Root OpenClaw package for internal bundled runtime     |
 | Git checkout plus `pnpm install` + `pnpm build` | `dist/extensions`, then `dist-runtime/extensions`    | Root runtime declarations plus plugin manifests        |
 | Unbuilt source checkout                         | `extensions/<id>` fallback when no built tree exists | pnpm workspace with explicit root runtime dependencies |
 | `openclaw plugins install ...`                  | Managed npm project/git/ClawHub root                 | The plugin install/update flow                         |
@@ -323,7 +323,7 @@ this setup or runs a package manager.
 
 ## Legacy cleanup
 
-Older Guild versions generated bundled-plugin dependency roots at startup
+Older OpenClaw versions generated bundled-plugin dependency roots at startup
 or during doctor repair. Packaged postinstall now cleans only its own
 installation: obsolete bundled-plugin `node_modules` and
 `.openclaw-install-stage*` directories under `dist/extensions`, `dist` files

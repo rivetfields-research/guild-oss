@@ -75,7 +75,7 @@ An already paired administrator can create the iOS/Android connection QR without
     Select **Devices**, then click **Pair device** in the **Devices** card.
   </Step>
   <Step title="Connect the phone">
-    In the Guild mobile app, open **Settings** → **Gateway** and scan the QR code. You can copy and paste the setup code instead.
+    In the OpenClaw mobile app, open **Settings** → **Gateway** and scan the QR code. You can copy and paste the setup code instead.
   </Step>
   <Step title="Confirm the connection">
     The official iOS/Android app connects automatically. If **Pending approval** shows a request, review its role and scopes before approving it.

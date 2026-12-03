@@ -496,7 +496,7 @@ still reject the affected catalog, even on a model with malformed pricing.
 ### Hosted catalog updates
 
 Guild can refresh the model metadata shipped by installed provider plugins
-without waiting for a new Guild release. The Gateway makes one background
+without waiting for a new OpenClaw release. The Gateway makes one background
 JSON `GET` at startup and then checks at most every six hours. The request sends
 no prompts, credentials, model usage, or configuration payload beyond the
 normal HTTP user agent and conditional cache headers.
@@ -558,7 +558,7 @@ policies select complete price schedules, including context tiers, without
 mixing rates from different sources.
 Declared native sources read the public Cerebras, Chutes, DeepInfra, OpenCode, and Venice
 catalogs, so connected installations can receive advertised price changes without
-a new Guild release. When a valid native feed no longer supplies a model's
+a new OpenClaw release. When a valid native feed no longer supplies a model's
 price, publication preserves the model metadata without an estimate. A missing
 price alone does not retire the model or substitute another source's rate.
 Explicit user costs still win. DeepInfra uses its agent projection for model

@@ -113,10 +113,10 @@ ClawHub also provides plugin discovery. Guild-owned
 `@openclaw/*` plugin packages are published on npm again; see the current list
 on [npmjs.com/org/openclaw](https://www.npmjs.com/org/openclaw) or the
 [plugin inventory](/plugins/plugin-inventory). Stable official ClawHub installs
-first try the running Guild version. If that build is unpublished, installation
+first try the running OpenClaw version. If that build is unpublished, installation
 falls back to the original catalog candidate with a visible warning and retains
 that candidate’s integrity pin. An incompatible fallback names the required
-plugin API or Guild version and asks you to upgrade or choose an explicit
+plugin API or OpenClaw version and asks you to upgrade or choose an explicit
 compatible plugin version.
 Fresh beta-channel installs with bare/default or `@latest` intent target the
 installed core's exact beta version for eligible official npm and trusted
@@ -130,7 +130,7 @@ for version-bound plugins).
 The install record retains the requested selector. Exact pins and explicit
 non-`latest` tags keep their targets. Unrelated third-party packages are not pinned
 to the core version. Doctor separately refreshes stale official runtime plugins
-that are bound to the current Guild release cohort; an existing exact npm
+that are bound to the current OpenClaw release cohort; an existing exact npm
 pin becomes the exact replacement version on the same registry.
 </Note>
 

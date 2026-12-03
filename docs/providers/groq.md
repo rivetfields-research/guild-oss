@@ -84,7 +84,7 @@ Guild ships a manifest-backed Groq catalog of reasoning models. Run `openclaw mo
 | `groq/qwen/qwen3.6-27b`             | Qwen 3.6 27B       | yes       | text  | 131,072 |
 
 <Tip>
-  The catalog evolves with each Guild release. `openclaw models list --provider groq` shows the rows known to your installed version; cross-check with [console.groq.com/docs/models](https://console.groq.com/docs/models) for newly-added or deprecated models.
+  The catalog evolves with each OpenClaw release. `openclaw models list --provider groq` shows the rows known to your installed version; cross-check with [console.groq.com/docs/models](https://console.groq.com/docs/models) for newly-added or deprecated models.
 </Tip>
 
 ## Reasoning models

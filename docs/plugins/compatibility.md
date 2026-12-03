@@ -13,7 +13,7 @@ plugins while the SDK, manifest, setup, config, and agent runtime contracts
 evolve.
 
 All plugin APIs are [experimental](/plugins/sdk-overview#api-stability).
-Plugin authors should pin and test supported Guild host versions. This
+Plugin authors should pin and test supported OpenClaw host versions. This
 stability designation does not cancel existing deprecation windows,
 compatibility adapters, or supported-upgrade migrations described below.
 

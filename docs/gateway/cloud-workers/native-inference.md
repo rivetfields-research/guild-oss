@@ -297,7 +297,7 @@ model catalog in full.
 
 A current node also reports `not configured on this node` when its local model
 configuration or credentials are missing. Configure the node before restarting
-it; update first only if that node runs an older Guild version.
+it; update first only if that node runs an older OpenClaw version.
 
 ## Upgrade and downgrade
 

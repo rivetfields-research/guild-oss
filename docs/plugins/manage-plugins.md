@@ -384,7 +384,7 @@ installed index. Run `openclaw plugins registry --refresh`, inspect
 index state. If the ambiguity remains, reinstall the package before retrying.
 
 `openclaw plugins update --all` is the bulk maintenance path. It preserves
-exact version pins and explicit tags, including trusted official Guild
+exact version pins and explicit tags, including trusted official OpenClaw
 plugin records, because older automatic pins cannot be distinguished from an
 operator's intentional pin. When a newer default-line release exists,
 Guild reports it and prints the explicit command that replaces the pin.

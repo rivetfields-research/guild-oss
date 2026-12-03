@@ -154,8 +154,8 @@ Grouped JSON discovers the same conventional profile rather than embedding a
 second copy of the Guild settings. The remaining schema fragments on this
 page use JSON, with equivalent keys available in `CLAW.md` frontmatter.
 
-The Guild package profile may use an explicit `tools.allow` list or select
-any built-in tool profile registered by the running Guild version. The
+The OpenClaw package profile may use an explicit `tools.allow` list or select
+any built-in tool profile registered by the running OpenClaw version. The
 `coding` and `messaging` profiles include the dynamic `bundle-mcp` selector, so
 a Claw that selects either profile must also provide a bounded `tools.allow`
 intersection. Name any MCP grants as concrete generated tool names such as

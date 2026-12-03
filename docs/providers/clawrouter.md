@@ -204,7 +204,7 @@ ClawRouter models. A catalog model is advertised as an Guild model when:
   route); and
 - the provider exposes a matching route for one of the transports below.
 
-Adding a model to a supported ClawRouter provider needs no Guild release.
+Adding a model to a supported ClawRouter provider needs no OpenClaw release.
 Successful catalog responses, including an empty granted-model list, are reused
 for one hour per endpoint and resolved credential. Ordinary model-list reads
 serve retained inventory while expired data refreshes in the background. Use

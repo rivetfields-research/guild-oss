@@ -1,5 +1,5 @@
 ---
-summary: "Run Guild on a Linux server or cloud VPS — provider picker, architecture, and tuning"
+summary: "Run OpenClaw on a Linux server or cloud VPS — provider picker, architecture, and tuning"
 read_when:
   - You want to run the Gateway on a Linux server or cloud VPS
   - You need a quick map of hosting guides
@@ -8,7 +8,9 @@ title: "Linux server"
 sidebarTitle: "Linux Server"
 ---
 
-Run the Guild Gateway on any Linux server or cloud VPS. This page helps you
+> Not part of the Guild desktop app. This page documents the OpenClaw engine feature.
+
+Run the OpenClaw Gateway on any Linux server or cloud VPS. This page helps you
 pick a provider, explains how cloud deployments work, and covers generic Linux
 tuning that applies everywhere.
 
@@ -50,7 +52,7 @@ Related pages: [Gateway remote access](/gateway/remote), [Platforms hub](/platfo
 
 ## Harden admin access first
 
-Before you install Guild on a public VPS, decide how you want to administer
+Before you install OpenClaw on a public VPS, decide how you want to administer
 the box itself.
 
 - For Tailnet-only admin access: install Tailscale first, join the VPS to your
@@ -58,7 +60,7 @@ the box itself.
   then restrict public SSH.
 - Without Tailscale: apply the equivalent hardening for your SSH path before
   exposing more services.
-- This is separate from Gateway access. You can still keep Guild bound to
+- This is separate from Gateway access. You can still keep OpenClaw bound to
   loopback and use an SSH tunnel or Tailscale Serve for the dashboard.
 
 Tailscale-specific Gateway options live in [Tailscale](/gateway/tailscale).

@@ -150,7 +150,7 @@ turn. No separate table, cache, sidecar, or configuration option is added.
 
 Messages without the field retain legacy replay behavior. The version-1 reader
 rejects malformed or unsupported projection formats before provider dispatch
-and asks for a compatible Guild version or a new session. This stored-shape
+and asks for a compatible OpenClaw version or a new session. This stored-shape
 addition leaves the numeric database schema version unchanged. Older builds
 that do not understand the optional field can still read the original user
 content, but cannot reproduce the recorded model prompt and may lose prompt

@@ -46,7 +46,7 @@ for results, cancel work, or inspect Gateway resources.
 1. Run or discover a Gateway.
 2. Connect over the [Gateway protocol](/gateway/protocol).
 3. Call documented RPC methods from [Gateway protocol RPC methods](/gateway/protocol/rpc-methods).
-4. Pin the Guild version you test against.
+4. Pin the OpenClaw version you test against.
 5. Recheck the RPC reference when upgrading Guild.
 
 For agent runs, start with the `agent` RPC and pair it with `agent.wait` for a

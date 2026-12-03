@@ -9,7 +9,7 @@ title: "Active computer presence"
 
 Active computer presence tells the Gateway which connected macOS node received
 the most recent activity. Basic presence works when you interact with the
-Guild app, without extra permissions. Optional **System-wide presence
+OpenClaw app, without extra permissions. Optional **System-wide presence
 detection** also includes physical mouse and keyboard activity in other apps.
 Guild uses that signal to mark one Mac as `active`, give the agent a stable
 active-node hint, and route node connection alerts to the computer where you
@@ -32,11 +32,11 @@ treating it as connected or establishing user activity.
 ## Requirements
 
 - The Guild macOS app is paired and connected in node mode.
-- Interact with the Guild app to provide basic presence. Merely running or
+- Interact with the OpenClaw app to provide basic presence. Merely running or
   foregrounding the app does not count as activity.
 - To include activity in other apps, enable **Settings -> Permissions ->
   System-wide presence detection** and grant **Accessibility** to the signed
-  Guild app. System-wide detection is off by default.
+  OpenClaw app. System-wide detection is off by default.
 - For connection alerts, **Notifications** permission is also granted and the
   Mac node exposes `system.notify`.
 
