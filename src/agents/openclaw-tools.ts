@@ -450,13 +450,6 @@ function* createOpenClawToolsSteps(
         onPlanSaved: options?.onProgressCardPlanSaved,
       })
     : null;
-  const sessionsListTool = createSessionsListTool({
-    ...sessionLookupToolOptions,
-    requesterAgentIdOverride: sessionAgentId,
-    requesterProfileId: options?.gatewayUiCommandTarget?.profileId,
-    supportsActiveOnly: !embedded,
-    requireSessionReadOwner: embedded,
-  });
   const transcriptsTool = resolveTranscriptsTool(resolvedConfig, sessionAgentId, options);
   const githubTools = createGitHubTools(options);
   const tools: AnyAgentTool[] = [
@@ -596,15 +589,13 @@ function* createOpenClawToolsSteps(
           })
         : null,
     ),
-    sessionsListTool,
-    embedded
-      ? null
-      : createCatchUpTool({
-          sessionsListTool,
-          config: resolvedConfig,
-          agentId: sessionAgentId,
-          agentSessionKey: options?.runSessionKey ?? options?.agentSessionKey,
-        }),
+    createSessionsListTool({
+      ...sessionLookupToolOptions,
+      requesterAgentIdOverride: sessionAgentId,
+      requesterProfileId: options?.gatewayUiCommandTarget?.profileId,
+      supportsActiveOnly: !embedded,
+      requireSessionReadOwner: embedded,
+    }),
     createSessionsHistoryTool({
       ...sessionLookupToolOptions,
       requesterAgentIdOverride: sessionAgentId,
@@ -619,6 +610,7 @@ function* createOpenClawToolsSteps(
       ? []
       : [
           ...createHostedConversationTools(options, sessionAgentId),
+          createCatchUpTool({ ...sessionLookupToolOptions, agentId: sessionAgentId }),
           // Keep the in-process caller so materialized agent roots retain their creation stamp.
           createSessionsSendTool({
             ...options,

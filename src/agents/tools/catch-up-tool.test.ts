@@ -171,7 +171,9 @@ describe("buildCatchUpDigest", () => {
             status: "pending",
             agentId: "writer",
             sessionKey: "agent:writer:main",
-            questions: [{ questionId: "a", header: "Tone", question: "Formal or casual?", options: [] }],
+            questions: [
+              { questionId: "a", header: "Tone", question: "Formal or casual?", options: [] },
+            ],
             createdAtMs: NOW - 2 * HOUR,
             expiresAtMs: NOW + HOUR,
           },
@@ -280,6 +282,7 @@ describe("catch_up tool", () => {
       callGateway: callGateway as never,
       agentId: "main",
       agentSessionKey: "agent:main:main",
+      config: {},
       now: () => NOW,
     });
 
@@ -314,7 +317,9 @@ describe("catch_up tool", () => {
 
   it("says worker sessions are unavailable without sessions_list", async () => {
     const tool = createCatchUpTool({
+      sessionsListTool: null,
       callGateway: (async () => ({})) as never,
+      config: {},
       now: () => NOW,
     });
     const result = await tool.execute("call-2", {});

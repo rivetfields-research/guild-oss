@@ -8,16 +8,21 @@
  * refuses is reported as unavailable, never guessed. Nothing here changes any state.
  */
 import { Type } from "typebox";
-import type { OpenClawConfig } from "../../config/types.openclaw.js";
+import { getRuntimeConfig } from "../../config/config.js";
 import {
   resolveControlUiAutomationRunUrl,
   resolveControlUiSessionUrl,
 } from "../../config/control-ui-link-base.js";
+import type { OpenClawConfig } from "../../config/types.openclaw.js";
 import { CRON_LATE_START_THRESHOLD_MS, formatLateness } from "../../cron/late-start.js";
 import { resolveUserTimezone } from "../date-time.js";
 import type { AnyAgentTool } from "./common.js";
 import { jsonResult, ToolInputError } from "./common.js";
-import { callAgentToolGatewayRequest, type AgentToolGatewayRequestCaller } from "./in-process-gateway.js";
+import {
+  callAgentToolGatewayRequest,
+  type AgentToolGatewayRequestCaller,
+} from "./in-process-gateway.js";
+import { createSessionsListTool } from "./sessions-list-tool.js";
 
 export const CATCH_UP_TOOL_NAME = "catch_up";
 
@@ -155,7 +160,9 @@ function scheduleRuns(params: {
 }) {
   const runs = params.entries
     .map(asRec)
-    .filter((entry): entry is Rec => Boolean(entry && str(entry.jobId) && num(entry.ts) !== undefined))
+    .filter((entry): entry is Rec =>
+      Boolean(entry && str(entry.jobId) && num(entry.ts) !== undefined),
+    )
     .toSorted((a, b) => num(a.ts)! - num(b.ts)!);
   const previousNextRun = new Map<string, number>();
   const ok: Rec[] = [];
@@ -360,7 +367,9 @@ export function resolveCatchUpSince(params: Rec, nowMs: number): number {
     return Math.max(parsed, nowMs - MAX_WINDOW_HOURS * 3_600_000);
   }
   const windowHours =
-    hours !== undefined ? Math.min(Math.max(Math.floor(hours), 1), MAX_WINDOW_HOURS) : DEFAULT_WINDOW_HOURS;
+    hours !== undefined
+      ? Math.min(Math.max(Math.floor(hours), 1), MAX_WINDOW_HOURS)
+      : DEFAULT_WINDOW_HOURS;
   return nowMs - windowHours * 3_600_000;
 }
 
@@ -384,16 +393,32 @@ const asList = (value: unknown, key: string): unknown[] | undefined => {
   return Array.isArray(nested) ? nested : undefined;
 };
 
-export function createCatchUpTool(opts: {
-  /** The caller's sessions_list tool; listing through it keeps its visibility rules. */
-  sessionsListTool?: Pick<AnyAgentTool, "execute">;
+type CatchUpToolOptions = {
   callGateway?: AgentToolGatewayRequestCaller;
   config?: OpenClawConfig;
   agentId?: string;
   agentSessionKey?: string;
+  sandboxed?: boolean;
+  sessionLinkBase?: string;
+  /** Tests inject this; by default worker sessions are read through the caller's own sessions_list. */
+  sessionsListTool?: Pick<AnyAgentTool, "execute"> | null;
   now?: () => number;
-}): AnyAgentTool {
+};
+
+export function createCatchUpTool(opts: CatchUpToolOptions): AnyAgentTool {
   const gatewayCall = opts.callGateway ?? callAgentToolGatewayRequest;
+  // Listing through sessions_list keeps its session-visibility rules for this caller.
+  const sessionsListTool =
+    opts.sessionsListTool === undefined
+      ? createSessionsListTool({
+          agentSessionKey: opts.agentSessionKey,
+          requesterAgentIdOverride: opts.agentId,
+          sandboxed: opts.sandboxed,
+          config: opts.config,
+          callGateway: gatewayCall,
+          sessionLinkBase: opts.sessionLinkBase,
+        })
+      : opts.sessionsListTool;
   return {
     name: CATCH_UP_TOOL_NAME,
     label: "Catch up",
@@ -405,7 +430,7 @@ export function createCatchUpTool(opts: {
       const params = asRec(rawArgs) ?? {};
       const nowMs = opts.now?.() ?? Date.now();
       const sinceMs = resolveCatchUpSince(params, nowMs);
-      const cfg = opts.config;
+      const cfg = opts.config ?? getRuntimeConfig();
       const timeZone = resolveUserTimezone(cfg?.agents?.defaults?.userTimezone);
       const sources: CatchUpSources = { unavailable: [] };
       const read = async (source: string, run: () => Promise<void>) => {
@@ -420,10 +445,10 @@ export function createCatchUpTool(opts: {
         gatewayCall<T>({ method, params: callParams, ...(signal ? { signal } : {}) });
 
       await read("worker sessions", async () => {
-        if (!opts.sessionsListTool) {
+        if (!sessionsListTool) {
           throw new Error("sessions_list is not available to this agent");
         }
-        const result = await opts.sessionsListTool.execute(
+        const result = await sessionsListTool.execute(
           "catch_up:sessions",
           {
             activeMinutes: Math.max(1, Math.ceil((nowMs - sinceMs) / 60_000)),
@@ -439,7 +464,8 @@ export function createCatchUpTool(opts: {
         const entries = asList(page, "entries") ?? [];
         sources.cronRuns = entries;
         const oldest = entries.map((entry) => num(asRec(entry)?.ts)).at(-1);
-        sources.cronRunsTruncated = page?.hasMore === true && oldest !== undefined && oldest >= sinceMs;
+        sources.cronRunsTruncated =
+          page?.hasMore === true && oldest !== undefined && oldest >= sinceMs;
       });
       await read("upcoming schedules", async () => {
         const page = await call<Rec>("cron.list", {
@@ -454,7 +480,9 @@ export function createCatchUpTool(opts: {
       for (const [method, kind] of APPROVAL_LIST_METHODS) {
         await read(`pending approvals (${method})`, async () => {
           const listed = asList(await call<unknown>(method, {}), "approvals") ?? [];
-          approvals.push(...listed.map((record) => ({ ...asRec(record), approvalKind: kind })));
+          for (const record of listed) {
+            approvals.push(Object.assign({}, asRec(record), { approvalKind: kind }));
+          }
         });
       }
       sources.approvals = approvals;
