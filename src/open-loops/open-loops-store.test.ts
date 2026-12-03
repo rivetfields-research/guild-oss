@@ -91,7 +91,13 @@ describe("open loops store", () => {
         source: "chat",
         env,
       });
-      await addOpenLoop({ agentId: "main", what: "Far", dueAt: now + 9 * DAY, source: "chat", env });
+      await addOpenLoop({
+        agentId: "main",
+        what: "Far",
+        dueAt: now + 9 * DAY,
+        source: "chat",
+        env,
+      });
       await addOpenLoop({ agentId: "main", what: "Undated", source: "chat", env });
       const due = await listOpenLoops({ agentId: "main", dueWithinMs: DAY, now, env });
       expect(due.map((loop) => loop.id)).toEqual([overdue.id, soon.id]);
@@ -165,18 +171,18 @@ describe("open loops store", () => {
       expect(again.status).toBe("done");
 
       expect(await listOpenLoops({ agentId: "main", env })).toEqual([]);
-      expect((await listOpenLoops({ agentId: "main", status: "done", env })).map((l) => l.id)).toEqual(
-        [done.id],
-      );
+      expect(
+        (await listOpenLoops({ agentId: "main", status: "done", env })).map((l) => l.id),
+      ).toEqual([done.id]);
       expect(await listOpenLoops({ agentId: "main", status: "all", env })).toHaveLength(2);
     });
   });
 
   it("rejects empty or oversized text", async () => {
     await withOpenClawTestState({ label: "open-loops-validate" }, async ({ env }) => {
-      await expect(addOpenLoop({ agentId: "main", what: " ", source: "chat", env })).rejects.toThrow(
-        "what is required",
-      );
+      await expect(
+        addOpenLoop({ agentId: "main", what: " ", source: "chat", env }),
+      ).rejects.toThrow("what is required");
       await expect(addOpenLoop({ agentId: "main", what: "x", source: "", env })).rejects.toThrow(
         "source is required",
       );

@@ -3,8 +3,8 @@
 // Stored in the generic core keyed store (plugin_state rows), not a new table:
 // one row per loop, keyed by agent so each agent keeps its own short list.
 import { randomUUID } from "node:crypto";
-import { normalizeAgentId } from "../routing/session-key.js";
 import { createCorePluginStateKeyedStore } from "../plugin-state/plugin-state-store.js";
+import { normalizeAgentId } from "../routing/session-key.js";
 
 export const OPEN_LOOPS_OWNER_ID = "core:open-loops";
 export const OPEN_LOOPS_NAMESPACE = "loops";
@@ -108,7 +108,9 @@ export function parseOpenLoopDue(value: string): number {
   const dateOnly = /^\d{4}-\d{2}-\d{2}$/u.test(trimmed);
   const parsed = Date.parse(dateOnly ? `${trimmed}T12:00:00Z` : trimmed);
   if (!Number.isFinite(parsed)) {
-    throw new OpenLoopError("due must be an ISO 8601 date or date-time, for example 2026-12-04T17:00:00-05:00");
+    throw new OpenLoopError(
+      "due must be an ISO 8601 date or date-time, for example 2026-12-04T17:00:00-05:00",
+    );
   }
   return parsed;
 }
@@ -154,10 +156,18 @@ export async function addOpenLoop(input: AddOpenLoopInput): Promise<OpenLoop> {
   const dueAt = validDueAt(input.dueAt);
   const sourceSessionKey = optionalText(input.sourceSessionKey, "sourceSessionKey", 512);
   const reminderJobId = optionalText(input.reminderJobId, "reminderJobId", 200);
-  if (who) loop.who = who;
-  if (dueAt !== undefined) loop.dueAt = dueAt;
-  if (sourceSessionKey) loop.sourceSessionKey = sourceSessionKey;
-  if (reminderJobId) loop.reminderJobId = reminderJobId;
+  if (who) {
+    loop.who = who;
+  }
+  if (dueAt !== undefined) {
+    loop.dueAt = dueAt;
+  }
+  if (sourceSessionKey) {
+    loop.sourceSessionKey = sourceSessionKey;
+  }
+  if (reminderJobId) {
+    loop.reminderJobId = reminderJobId;
+  }
   await openStore(input.env).register(storeKey(agentId, loop.id), loop);
   return loop;
 }
@@ -237,7 +247,9 @@ export async function updateOpenLoop(input: UpdateOpenLoopInput): Promise<OpenLo
   const agentId = normalizeAgentId(input.agentId);
   const current = await requireOpenLoop({ ...input, agentId });
   if (current.status !== "open") {
-    throw new OpenLoopError(`Loop ${current.id} is already ${current.status}; add a new one instead.`);
+    throw new OpenLoopError(
+      `Loop ${current.id} is already ${current.status}; add a new one instead.`,
+    );
   }
   const next: OpenLoop = { ...current, updatedAt: input.now ?? Date.now() };
   if (input.what !== undefined) {
@@ -248,18 +260,27 @@ export async function updateOpenLoop(input: UpdateOpenLoopInput): Promise<OpenLo
   }
   if (input.who !== undefined) {
     const who = optionalText(input.who, "who", OPEN_LOOP_SHORT_TEXT_MAX_CHARS);
-    if (who) next.who = who;
-    else delete next.who;
+    if (who) {
+      next.who = who;
+    } else {
+      delete next.who;
+    }
   }
   if (input.dueAt !== undefined) {
     const dueAt = input.dueAt === null ? undefined : validDueAt(input.dueAt);
-    if (dueAt !== undefined) next.dueAt = dueAt;
-    else delete next.dueAt;
+    if (dueAt !== undefined) {
+      next.dueAt = dueAt;
+    } else {
+      delete next.dueAt;
+    }
   }
   if (input.reminderJobId !== undefined) {
     const reminderJobId = optionalText(input.reminderJobId, "reminderJobId", 200);
-    if (reminderJobId) next.reminderJobId = reminderJobId;
-    else delete next.reminderJobId;
+    if (reminderJobId) {
+      next.reminderJobId = reminderJobId;
+    } else {
+      delete next.reminderJobId;
+    }
   }
   await openStore(input.env).register(storeKey(agentId, next.id), next);
   return next;
@@ -282,7 +303,9 @@ export async function closeOpenLoop(
   const now = input.now ?? Date.now();
   const next: OpenLoop = { ...current, status: input.status, updatedAt: now, closedAt: now };
   const note = optionalText(input.note, "note", OPEN_LOOP_TEXT_MAX_CHARS);
-  if (note) next.closeNote = note;
+  if (note) {
+    next.closeNote = note;
+  }
   await openStore(input.env).register(storeKey(agentId, next.id), next, {
     ttlMs: CLOSED_OPEN_LOOP_RETENTION_MS,
   });

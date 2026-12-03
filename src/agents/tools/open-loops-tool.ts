@@ -1,5 +1,4 @@
 import { Type } from "typebox";
-import { AUTOMATIONS_TOOL_NAME } from "./automations-tool-name.js";
 import {
   addOpenLoop,
   closeOpenLoop,
@@ -12,6 +11,7 @@ import {
   type OpenLoopStatus,
 } from "../../open-loops/open-loops-store.js";
 import { stringEnum } from "../schema/typebox.js";
+import { AUTOMATIONS_TOOL_NAME } from "./automations-tool-name.js";
 import {
   type AnyAgentTool,
   asToolParamsRecord,
@@ -34,7 +34,9 @@ const OpenLoopsToolSchema = Type.Object(
     }),
     id: Type.Optional(Type.String({ description: "Loop id (update, complete, cancel)." })),
     what: Type.Optional(
-      Type.String({ description: "What has to happen, short, in the owner's words (add, update)." }),
+      Type.String({
+        description: "What has to happen, short, in the owner's words (add, update).",
+      }),
     ),
     who: Type.Optional(
       Type.Union([Type.String(), Type.Null()], {
@@ -67,7 +69,9 @@ const OpenLoopsToolSchema = Type.Object(
         description: "list: only loops due within this many hours, overdue included.",
       }),
     ),
-    note: Type.Optional(Type.String({ description: "Short note on how it closed (complete, cancel)." })),
+    note: Type.Optional(
+      Type.String({ description: "Short note on how it closed (complete, cancel)." }),
+    ),
   },
   { additionalProperties: false },
 );
