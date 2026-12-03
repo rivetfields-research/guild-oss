@@ -25,7 +25,7 @@ This is **not** a proof that Guild is secure in all respects, and it does not ve
 Models were maintained in a separate repo: `vignesh07/openclaw-formal-models`.
 
 <Note>
-That repository is currently unreachable (GitHub returns "Repository not found" as of this writing). If it is still broken for you, ask in the Guild maintainer channels for the current location before assuming the models were removed.
+That repository is currently unreachable (GitHub returns "Repository not found" as of this writing). If it is still broken for you, ask in the OpenClaw maintainer channels for the current location before assuming the models were removed.
 </Note>
 
 ## Caveats
@@ -36,7 +36,7 @@ That repository is currently unreachable (GitHub returns "Repository not found" 
 
 ## Reproducing results
 
-Reproduction instructions are unavailable while the previously documented models repository is not publicly reachable. Ask in the Guild maintainer channels for a verified current location before attempting the targets below.
+Reproduction instructions are unavailable while the previously documented models repository is not publicly reachable. Ask in the OpenClaw maintainer channels for a verified current location before attempting the targets below.
 
 There is no CI integration back into this repo yet. A future iteration could add CI-run models with public artifacts such as counterexample traces and run logs. It could also add a hosted "run this model" workflow for small bounded checks.
 

@@ -1326,7 +1326,7 @@ registry and source choices. Verified official packages use the existing
 
 Eligible managed release pins for npm and trusted official ClawHub installs of
 `@openclaw/*` packages resume the catalog's default selector after a successful
-update. The recorded selector must be an exact Guild release no newer than the
+update. The recorded selector must be an exact OpenClaw release no newer than the
 installed core, and the same package must have a verified default catalog target.
 This includes previously recorded automatic and manual pins. An explicit selector
 supplied to the current plugin update command takes precedence. Pins outside that
@@ -1351,7 +1351,7 @@ do not trigger fallback. Availability fallback warnings do not fail the core
 update. Pins outside the managed release-pin recovery described above, ranges,
 and explicit tags other than `beta` retain their selector.
 Doctor can refresh a stale official runtime plugin that is bound to the current
-Guild release cohort. That repair stays on the recorded registry and verifies
+OpenClaw release cohort. That repair stays on the recorded registry and verifies
 the replacement artifact.
 Already-current runtime plugins are kept in place; a no-op startup repair does
 not reinstall the package or invalidate the migration checkpoint.
@@ -1444,7 +1444,7 @@ lets the staged package validate the host Node version during `preinstall`,
 and verifies the packaged `dist` inventory there. A packed completion guard
 stays outside that inventory until `preinstall` succeeds, so package managers
 that skip lifecycle scripts also stop before activation. On npm 12 and newer,
-the updater approves only the staged Guild package’s lifecycle; transitive
+the updater approves only the staged OpenClaw package’s lifecycle; transitive
 dependency scripts remain blocked. Guild then swaps the clean package tree
 into the real global prefix. If verification fails, post-update doctor, plugin
 sync, and restart work do not run from the suspect tree.

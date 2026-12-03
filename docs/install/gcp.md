@@ -1,5 +1,5 @@
 ---
-summary: "Run Guild Gateway 24/7 on a GCP Compute Engine VM with Docker"
+summary: "Run OpenClaw Gateway 24/7 on a GCP Compute Engine VM with Docker"
 doc-schema-version: 1
 read_when:
   - You want OpenClaw running 24/7 on GCP
@@ -8,7 +8,9 @@ read_when:
 title: "GCP"
 ---
 
-Run a persistent Guild Gateway on a Debian Compute Engine VM. This page
+> Not part of the Guild desktop app. This page documents the OpenClaw engine feature.
+
+Run a persistent OpenClaw Gateway on a Debian Compute Engine VM. This page
 covers GCP provisioning, network access, and machine operations; the shared
 [Docker VM runtime](/install/docker-vm-runtime) page owns container setup,
 persistence, custom binaries, verification, and updates.

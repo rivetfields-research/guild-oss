@@ -393,7 +393,7 @@ openclaw agent --agent <owning-agent-or-main> --local --message \
 
 ## Upgrading the legacy file store
 
-Guild releases that predate the SQLite store wrote runtime state
+OpenClaw releases that predate the SQLite store wrote runtime state
 directly beneath `$OPENCLAW_STATE_DIR/transcripts/`. Run:
 
 ```bash

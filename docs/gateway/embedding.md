@@ -154,7 +154,7 @@ files under `dist/extensions` retain bare self-imports such as
 `openclaw/plugin-sdk/*`, while the npm package intentionally excludes
 per-extension `node_modules` trees.
 
-Install Guild through npm, pnpm, or another normal Node package installation so
+Install OpenClaw through npm, pnpm, or another normal Node package installation so
 Node can resolve the package exports and root dependency tree. Spawn the installed
 `openclaw` executable. Do not copy only `dist`, flatten the package into an app
 bundle, or vendor selected extension files.

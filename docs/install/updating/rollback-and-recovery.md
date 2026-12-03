@@ -8,6 +8,8 @@ read_when:
 title: "Rollback and recovery"
 ---
 
+> Not part of the Guild desktop app. This page documents the OpenClaw engine feature.
+
 Downgrades, automatic rollback, verified pre-update backups, and triage when an update leaves you stuck. Part of the [Updating](/install/updating) guide.
 
 ## Before you upgrade
@@ -29,10 +31,10 @@ Verify the upgrade and your session history before retiring recovery originals
 with `openclaw update cleanup`. Downgrading the package does not reverse config
 or database migrations. Once state has migrated beyond the older release's
 supported format, the supported recovery is to restore a verified pre-update
-backup with its matching Guild release.
+backup with its matching OpenClaw release.
 
 When an older Gateway service refuses newer-written config, run the newer
-Guild binary or reinstall the service from that newer installation. Service
+OpenClaw binary or reinstall the service from that newer installation. Service
 startup ignores `OPENCLAW_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS=1`, including
 values set in systemd's environment or unit drop-ins. For an intentional
 downgrade, restore the verified pre-update backup with its matching release as
@@ -111,7 +113,7 @@ installation's package manager; a backup archive does not contain the package.
 
 A complete recovery point must cover these together:
 
-- The matching Guild package version or source revision and built runtime.
+- The matching OpenClaw package version or source revision and built runtime.
 - `openclaw.json`, including `meta.lastTouchedVersion`.
 - `state/openclaw.sqlite` and every `agents/<id>/agent/openclaw-agent.sqlite`,
   including databases at configured paths outside the default layout.
@@ -293,7 +295,7 @@ clear that refusal. A restored Gateway must pass its own verification checks
 before the run can finish as `rolled-back`.
 
 In the Control UI, open **Settings → Updates** and choose **Diagnose update** to
-ask Guild to investigate the recorded failure. Loading the dashboard,
+ask OpenClaw to investigate the recorded failure. Loading the dashboard,
 reconnecting, or receiving an update failure does not start diagnosis. Each
 diagnostic request requires a button press; it does not retry the update.
 
@@ -372,7 +374,7 @@ mkdir -p ~/Backups/openclaw
 openclaw backup create --output ~/Backups/openclaw --verify
 ```
 
-The archive manifest records the Guild version and the source paths included
+The archive manifest records the OpenClaw version and the source paths included
 in the backup. The archive can contain credentials, auth profiles, and channel
 state, so store it with owner-only permissions and the same protection as the
 live state directory. See [Backup](/cli/backup) for included and intentionally
@@ -403,7 +405,7 @@ Use `openclaw triage --agent codex` to select a particular agent.
 
 Failed interactive updates offer triage after updater cleanup and
 pass the captured failure to the agent before fresh diagnostics can delay the
-handoff. Before launch, Guild shows the agent, saved prompt path when available,
+handoff. Before launch, OpenClaw shows the agent, saved prompt path when available,
 and use of your own account/tokens. Only an affirmative Yes proceeds. Enter, `n`,
 cancellation, or 30 seconds without an answer skips the launch, prints a manual
 recovery command, and preserves diagnostics and the failed update's exit status.

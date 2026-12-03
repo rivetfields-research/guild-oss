@@ -25,7 +25,7 @@ corrections do not prematurely expire or extend their admission budgets.
 
 `gateway stop`, `gateway uninstall`, and `gateway restart` remain available when
 configuration is invalid or needs Doctor migration, including configuration written
-by a newer Guild version. They control the recorded service and report config
+by a newer OpenClaw version. They control the recorded service and report config
 problems as warnings with `openclaw doctor --fix` guidance. Stop and uninstall do
 not rewrite configuration. Restart preserves the installed service definition when
 config needs repair; its health check still reports whether the Gateway came back.

@@ -5,6 +5,8 @@ read_when:
 title: "Health checks (macOS)"
 ---
 
+> Not part of the Guild desktop app. This page documents the OpenClaw engine feature.
+
 # Health checks on macOS
 
 The macOS app reads channel health from the Gateway. Configured channels do

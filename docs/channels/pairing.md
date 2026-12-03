@@ -168,10 +168,10 @@ Use an already connected Control UI session with `operator.admin` access:
 3. Keep **Full access (recommended)**, or select **Limited access** to omit
    administrative Gateway controls.
 4. Click **Create setup code**.
-5. On your phone, open the Guild app → **Settings** → **Gateway**.
+5. On your phone, open the OpenClaw app → **Settings** → **Gateway**.
 6. Scan the QR code or paste the setup code, then connect.
 
-Official Guild iOS and Android apps are approved automatically when their
+Official OpenClaw iOS and Android apps are approved automatically when their
 setup-code metadata matches. If **Pending approval** shows a request (for
 example, for a non-official client or mismatched metadata), review its role and
 scopes before approving it.
@@ -188,7 +188,7 @@ If you use the `device-pair` plugin, you can do first-time device pairing entire
 
 1. In Telegram, message your bot: `/pair`
 2. The bot replies with two messages: an instruction message and a separate **setup code** message (easy to copy/paste in Telegram).
-3. On your phone, open the Guild iOS app → Settings → Gateway.
+3. On your phone, open the OpenClaw iOS app → Settings → Gateway.
 4. Scan the QR code (`/pair qr`) or paste the setup code and connect.
 5. The official mobile app connects automatically. If `/pair pending` shows a
    request, review its role and scopes before approving it.
@@ -235,7 +235,7 @@ Guild advertises Tailscale setup URLs only when it owns the route through
 `gateway.bind=lan` listener are not advertised because the ordinary listener
 rejects Tailscale-shaped proxy ingress. Run `openclaw doctor` to inspect the
 route; Doctor leaves the configuration unchanged because it cannot prove route
-ownership. If you confirm it is a stale route from an older Guild release,
+ownership. If you confirm it is a stale route from an older OpenClaw release,
 remove only its root handler with `tailscale serve --yes --https=443
 --set-path=/ off` or `tailscale funnel --yes --https=443 --set-path=/ off`, then
 configure `gateway.bind=loopback` and `gateway.tailscale.mode=serve` manually and

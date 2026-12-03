@@ -117,7 +117,7 @@ The package declares these Guild requirements:
 Version `2.4.8` declares `>=2026.5.12`, but its startup version guard still checks
 `>=2026.3.22`. Passing that guard alone does not satisfy the declared requirement.
 
-If the plugin reports that your Guild version is too old, either update
+If the plugin reports that your OpenClaw version is too old, either update
 Guild or install the legacy plugin line:
 
 ```bash

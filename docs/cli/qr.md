@@ -22,7 +22,7 @@ openclaw qr --voice-node
 openclaw qr --url wss://gateway.example/ws
 ```
 
-Official Guild iOS and Android apps connect automatically when their
+Official OpenClaw iOS and Android apps connect automatically when their
 setup-code metadata matches. If a request remains pending (for example, for a
 non-official client or mismatched metadata), review and approve it:
 

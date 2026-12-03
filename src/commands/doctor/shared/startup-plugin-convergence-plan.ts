@@ -16,6 +16,7 @@ import {
   hasOfficialExternalWebContractEnvTarget,
   hasOfficialExternalWebSearchTarget,
 } from "../../../plugins/official-external-plugin-targets.js";
+import { rebaseRelocatedPluginInstallRecords } from "../../../plugins/relocated-install-records.js";
 import { collectConfiguredProviderSelectionIds } from "./configured-provider-selection-ids.js";
 import { collectConfiguredRuntimeIds } from "./configured-runtime-plugin-installs.js";
 
@@ -122,7 +123,11 @@ export async function planStartupPluginConvergence(params: {
   config: OpenClawConfig;
   env: NodeJS.ProcessEnv;
 }): Promise<StartupPluginConvergencePlan> {
-  const installRecords = await loadInstalledPluginIndexInstallRecords({ env: params.env });
+  // A moved state directory leaves absolute install paths behind; follow the payload instead.
+  const { records: installRecords } = rebaseRelocatedPluginInstallRecords({
+    records: await loadInstalledPluginIndexInstallRecords({ env: params.env }),
+    env: params.env,
+  });
   return {
     required:
       Object.keys(installRecords).length > 0 || configMayRequireStartupPluginConvergence(params),

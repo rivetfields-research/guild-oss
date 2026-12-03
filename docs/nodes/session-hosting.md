@@ -125,7 +125,7 @@ Node hosts must support the current private worker-supervisor dialect before
 they can host sessions. An older connected host remains visible but disabled in
 the session picker. Update Guild on that device and reconnect it; for a
 headless node, run `openclaw update` followed by `openclaw node restart`. The
-Gateway does not fall back to the node's local Guild package or an older
+Gateway does not fall back to the node's local OpenClaw package or an older
 supervisor dialect.
 
 Guild worker turns also require a node that supports the Gateway's captured

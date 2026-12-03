@@ -125,7 +125,7 @@ These live under `~/.openclaw/` and should NOT be committed to the workspace rep
 
 If you need to migrate sessions or config, copy them separately and keep them out of version control.
 
-Older Guild releases wrote `openclaw-workspace-state.json` and `.attested`
+Older OpenClaw releases wrote `openclaw-workspace-state.json` and `.attested`
 workspace sidecars. Current
 runtime uses only the shared SQLite database for that state. If Doctor reports
 one of these files, run `openclaw doctor --fix`; Doctor imports valid legacy

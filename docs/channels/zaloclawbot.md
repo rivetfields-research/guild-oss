@@ -93,7 +93,7 @@ The plugin manages bot credentials under the Guild state directory. Treat that d
 ## Troubleshooting
 
 - **QR login timeout:** the login token (`zbsk`) expires after 5 minutes for security. If the QR code expires before you scan it, rerun the login command to generate a new one.
-- **Gateway fails to load:** confirm your Guild host version is `2026.4.10` or higher. Older versions do not support the external npm-plugin installation ledger this ID requires.
+- **Gateway fails to load:** confirm your OpenClaw host version is `2026.4.10` or higher. Older versions do not support the external npm-plugin installation ledger this ID requires.
 
 ## Related
 
