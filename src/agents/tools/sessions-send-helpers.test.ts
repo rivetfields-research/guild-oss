@@ -1,3 +1,4 @@
+import { Value } from "typebox/value";
 import { beforeEach, describe, expect, it } from "vitest";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import {
@@ -5,7 +6,8 @@ import {
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
 import { createSessionConversationTestRegistry } from "../../test-utils/session-conversation-registry.js";
-import { resolveSessionDeliveryTargetFromKey } from "./sessions-send-helpers.js";
+import { resolveSessionDeliveryTargetFromKey, sendReplyResult } from "./sessions-send-helpers.js";
+import { SessionsSendOutputSchema } from "./sessions-send-tool.schema.js";
 
 describe("resolveSessionDeliveryTargetFromKey", () => {
   beforeEach(() => {
@@ -132,5 +134,29 @@ describe("resolveSessionDeliveryTargetFromKey", () => {
       to: "user:u09g2dj0275",
       threadId: undefined,
     });
+  });
+});
+
+describe("sendReplyResult usage", () => {
+  it("returns the worker's usage beside the reply and keeps the output schema", () => {
+    const usage = {
+      worker: "Trend Scout",
+      model: "gpt-6.1",
+      durationMs: 130_000,
+      inputTokens: 10_000,
+      outputTokens: 2_000,
+      costUsd: 0.04,
+    };
+    const result = sendReplyResult(
+      { runId: "run-1", sessionKey: "agent:scout:main" },
+      { replyText: "Done", usage },
+    );
+    expect(result.details).toMatchObject({ status: "ok", reply: "Done", usage });
+    expect(Value.Check(SessionsSendOutputSchema, result.details)).toBe(true);
+  });
+
+  it("leaves usage out when nothing is known", () => {
+    const result = sendReplyResult({ runId: "run-1", sessionKey: "agent:scout:main" }, { replyText: "Done" });
+    expect(result.details).not.toHaveProperty("usage");
   });
 });
