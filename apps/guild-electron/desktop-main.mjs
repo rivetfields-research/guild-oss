@@ -10,6 +10,8 @@ import {
   dialog,
   ipcMain,
   Menu,
+  powerMonitor,
+  powerSaveBlocker,
   session,
   shell,
   systemPreferences,
@@ -75,6 +77,14 @@ import {
   readLocalWorkspace,
 } from "./local-workspace.mjs";
 import { defaultProviderWasRemoved, parseAccountRows } from "./model-accounts.mjs";
+import {
+  createScheduleKeeper,
+  loginItemSettings,
+  readLoginChoice,
+  scheduleListCommand,
+  shouldAutoEnableLogin,
+  writeLoginChoice,
+} from "./schedules.mjs";
 import { readLocalSetup, setLocalSetupComplete } from "./setup-choice.mjs";
 
 // Menus say "Guild", while the app keeps the data folder it has always used.
@@ -419,6 +429,7 @@ function openWorkspace(pointer, { started = false } = {}) {
     }
     claimLocalWorkspace(pointer, localSetup.ownerId);
     openLocalWorkspace({ origin: gateway.origin, configPath: pointer.configPath });
+    if (isManagedPointer(pointer, paths)) keepSchedulesOnTime();
   })()
     .catch(showFailure)
     .finally(() => {
@@ -1652,6 +1663,50 @@ function setupUpdates() {
   setInterval(checkForUpdates, 4 * 60 * 60_000).unref?.();
 }
 
+// Scheduled tasks only run while Guild is open (issue #28). Guild opens at login once the
+// owner has a schedule, and keeps the Mac from idle-sleeping around due and running jobs.
+// Only a packaged app registers itself; a development run would register Electron.
+const loginItemSupported = () => app.isPackaged && process.platform === "darwin";
+const openAtLogin = () =>
+  loginItemSupported() ? app.getLoginItemSettings().openAtLogin === true : undefined;
+
+function setOpenAtLogin(value, { byOwner = true } = {}) {
+  if (!loginItemSupported()) return;
+  try {
+    app.setLoginItemSettings(loginItemSettings(value));
+    const saved = readLoginChoice(app.getPath("userData"));
+    writeLoginChoice(app.getPath("userData"), {
+      choice: byOwner ? (value ? "on" : "off") : saved.choice,
+      autoEnabled: saved.autoEnabled || !byOwner,
+    });
+    stage(byOwner ? "open at login chosen" : "open at login turned on for schedules", {
+      on: Boolean(value),
+    });
+  } catch (error) {
+    stage("open at login not changed", { code: error?.code });
+  }
+  buildMenu();
+}
+
+let scheduleKeeper;
+function keepSchedulesOnTime() {
+  if (scheduleKeeper) return void scheduleKeeper.check();
+  scheduleKeeper = createScheduleKeeper({
+    readSchedules: async () => {
+      const result = await runEngineCommand(devicePaths(), scheduleListCommand(), JSON_OUTPUT);
+      return result.code === 0 ? result.stdout : undefined;
+    },
+    blocker: powerSaveBlocker,
+    onSummary: (summary) => {
+      if (!loginItemSupported() || openAtLogin()) return;
+      if (shouldAutoEnableLogin(readLoginChoice(app.getPath("userData")), summary))
+        setOpenAtLogin(true, { byOwner: false });
+    },
+  });
+  powerMonitor.on("resume", () => void scheduleKeeper?.check());
+  void scheduleKeeper.check();
+}
+
 function buildMenu() {
   // On this Mac: the macOS permissions for computer control.
   const deviceItems = computerOffered
@@ -1665,7 +1720,9 @@ function buildMenu() {
           updateReady,
           checkUpdates: Boolean(feedUrl || releasesUrl),
           deviceItems,
+          openAtLogin: openAtLogin(),
           on: {
+            setOpenAtLogin: (value) => setOpenAtLogin(value),
             restartToUpdate: () => autoUpdater.quitAndInstall(),
             checkForUpdates: () => checkForUpdatesFromMenu(),
             openAccounts,
@@ -1701,7 +1758,10 @@ if (!app.requestSingleInstanceLock()) {
   app.on("window-all-closed", () => {
     // Stay in the Dock. Clicking the icon reopens the workspace.
   });
-  app.on("before-quit", () => void cuaHost?.stop());
+  app.on("before-quit", () => {
+    scheduleKeeper?.stop();
+    void cuaHost?.stop();
+  });
   app.on("browser-window-focus", () => recheckComputerPermissions());
   app.on("activate", () => {
     if (workspace) workspace.show();
