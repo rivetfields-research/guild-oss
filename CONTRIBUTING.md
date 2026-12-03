@@ -41,6 +41,14 @@ Every change to Guild goes through this repository, including changes from the c
 4. Open a pull request. One of the maintainers reviews it before it merges.
 5. Releases are built from `main` and posted on the [Releases](../../releases) page.
 
+## Releasing (maintainers)
+
+1. Build, sign and notarize the app and the DMG from `main` (see the release notes of the last version for the exact commands).
+2. In `apps/guild-electron`, run `npm run package:update`. It checks the app's signature and notarization, then writes `Guild-<version>-arm64-mac.zip` and `guild-update-mac-arm64.json` to `out/`.
+3. Create the GitHub release `v<version>` and attach the DMG plus those two files. Installed copies of Guild pick up the update from `guild-update-mac-arm64.json` on the latest release.
+
+Builds made with `GUILD_UPDATE_FEED=off` never check for updates, which is useful for forks and test builds.
+
 ## Pull requests
 
 - Keep each pull request to one change, and explain what it changes for the person using Guild.
