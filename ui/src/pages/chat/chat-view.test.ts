@@ -1158,9 +1158,10 @@ describe("direct thread avatar mode", () => {
 
   it.each([
     [
-      "keeps avatars in direct sessions when the gateway attributes identities",
+      // Guild: a signed-in owner alone with an agent is still a 1:1 chat, so no avatar gutter.
+      "keeps a signed-in owner's 1:1 chat direct when the gateway attributes identities",
       [
-        avatarCase("kind-direct", false, {
+        avatarCase("kind-direct", true, {
           sessions: sessionsListWithKind("kind-direct", "direct"),
           messages: labeledHistory,
           userId: "profile-1",
@@ -2891,7 +2892,10 @@ describe("chat slash menu accessibility", () => {
     const { container, drafts, onDraftChange, renderSession } = createSessionDraftHarness("replay");
     renderSession("replay-a");
     inputDraft(container, "submitted message");
-    container.querySelector<HTMLButtonElement>(".chat-send-btn")!.click();
+    // The composer reads the draft its owner passes back, as the app's reactive owner does.
+    renderSession("replay-a");
+    container.querySelector<HTMLButtonElement>(".chat-send-btn--send")!.click();
+    renderSession("replay-a");
     expect(getComposerTextarea(container).value).toBe("");
     const sessionKey = "replay-b";
     renderSession(sessionKey);
