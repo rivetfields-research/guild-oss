@@ -1,4 +1,5 @@
 import { resolveRealpathOrAbsolute } from "../infra/boundary-path.js";
+import { toGuildUserText } from "../infra/guild-user-wording.js";
 
 /** Boot-stable quarantine state for configured plugins whose payload failed verification. */
 
@@ -13,7 +14,9 @@ export function describePluginAvailabilityFailure(pluginId: string, detail: stri
   return {
     source: pluginId,
     severity: PLUGIN_AVAILABILITY_POLICY.severity,
-    message: `Plugin "${pluginId}" is unavailable: ${detail} Run \`${PLUGIN_AVAILABILITY_POLICY.repairCommand}\`.`,
+    message: toGuildUserText(
+      `Plugin "${pluginId}" is unavailable: ${detail} Run \`${PLUGIN_AVAILABILITY_POLICY.repairCommand}\`.`,
+    ),
   };
 }
 

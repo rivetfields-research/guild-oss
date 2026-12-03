@@ -20,6 +20,7 @@ import {
   parseDiagnosticTraceparent,
   runWithDiagnosticTraceContext,
 } from "../../../infra/diagnostic-trace-context.js";
+import { toGuildUserText } from "../../../infra/guild-user-wording.js";
 import { runOutsideGatewayRootWorkAdmission } from "../../../process/gateway-work-admission.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
 import { createLazyPromise } from "../../../shared/lazy-runtime.js";
@@ -294,8 +295,19 @@ export function createGatewayAuthenticatedRequestDispatcher(params: {
         }
         try {
           let responseOk = ok;
-          let responseError = error;
-          let sendResult = sendResponse({ type: "res", id: req.id, ok, payload, error });
+          // Error text reaches people through the app and the Chief; in Guild it must not ask
+          // them to run engine commands.
+          let responseError =
+            error && typeof error.message === "string"
+              ? { ...error, message: toGuildUserText(error.message) }
+              : error;
+          let sendResult = sendResponse({
+            type: "res",
+            id: req.id,
+            ok,
+            payload,
+            error: responseError,
+          });
           if (sendResult.kind === "serialization") {
             const detail = formatForLog(sendResult.error);
             logGateway.error(`response serialization failed method=${req.method}: ${detail}`);

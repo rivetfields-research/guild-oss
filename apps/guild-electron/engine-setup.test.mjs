@@ -729,3 +729,21 @@ test("Guild listens on this Mac when whisper.cpp and a model are installed", () 
     VOICE_DEFAULTS.tools.media.models,
   );
 });
+
+test("a browser profile saved under the old 'openclaw' name moves to 'guild'", () => {
+  const old = initialConfig({ port: 19420, token: "t".repeat(43), workspace: "/w" });
+  const attach = { cdpUrl: "http://127.0.0.1:19222", attachOnly: true };
+  const brave = { cdpUrl: "http://127.0.0.1:19222", attachOnly: false };
+  const updated = withRuntimeDefaults({
+    ...old,
+    browser: { enabled: true, defaultProfile: "openclaw", profiles: { brave, openclaw: attach } },
+  });
+  assert.deepEqual(updated.browser, { enabled: true, defaultProfile: "guild", profiles: { brave, guild: attach } });
+  // Someone's own default stays.
+  const theirs = withRuntimeDefaults({ ...old, browser: { defaultProfile: "brave", profiles: { brave, openclaw: attach } } });
+  assert.deepEqual(theirs.browser, { defaultProfile: "brave", profiles: { brave, guild: attach } });
+  // Both names already set up: nothing to move.
+  assert.equal(withRuntimeDefaults({ ...old, browser: { profiles: { openclaw: attach, guild: brave } } }), undefined);
+  // No old profile: left alone.
+  assert.equal(withRuntimeDefaults({ ...old, browser: { defaultProfile: "brave", profiles: { brave } } }), undefined);
+});

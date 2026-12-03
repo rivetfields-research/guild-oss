@@ -14,11 +14,13 @@ import {
   type SystemAgentApprovalResolved,
   type SystemAgentApprovalRequestPayload,
 } from "../../infra/system-agent-approvals.js";
+import { getPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { runWithGatewayIndependentRootWorkContinuation } from "../../process/gateway-work-admission.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { describeSystemAgentPersistentOperation } from "../../system-agent/operations.js";
 import { SYSTEM_AGENT_APPROVAL_TERMINAL_MESSAGES } from "../../system-agent/operator-approval.js";
 import type { AgentRuntimeDelegatedAuthority } from "../agent-runtime-identity-token.js";
+import { retainGatewayDeviceRevocation } from "../device-revocation.js";
 import { ApprovalObserverClosedError } from "../exec-approval-lifecycle.js";
 import { sameWorkerSessionTurnClaim } from "../worker-environments/placement-record.js";
 import {
@@ -90,6 +92,17 @@ async function reconcileSystemAgentApproval(
   // skip a second store transition when the registry already closed the record above.
   await retireSystemAgentProposal(session, closed ? undefined : manager, pending.proposalHash);
   return undefined;
+}
+
+function retainApproverAuthority(): (() => void) | undefined {
+  try {
+    return retainGatewayDeviceRevocation(
+      getPluginRuntimeGatewayRequestScope()?.hasCurrentClientAuthority,
+    );
+  } catch {
+    // Not current: the apply rechecks the same authority and refuses the change.
+    return undefined;
+  }
 }
 
 type DelegatedProposalResolver = (
@@ -309,6 +322,11 @@ export async function prepareDelegatedSystemAgentApproval(params: {
         isAuthorityActive() &&
         params.sessions.get(params.sessionId) === params.session &&
         params.session.pendingApproval === pendingApproval;
+      // The owner's approve request answers as soon as the decision is recorded,
+      // which ends its hold on the owner's authority. The approved change applies
+      // after that, as the approving owner, so keep the hold until it settles.
+      // Revoking that owner still fences the change; a lapsed hold fails closed.
+      record.retainDecisionAuthority = retainApproverAuthority;
       if (callerIdentity?.approvalSignals?.length) {
         record.approvalSignals = callerIdentity.approvalSignals;
       }

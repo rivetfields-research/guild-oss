@@ -63,6 +63,11 @@ export type ExecApprovalRecord<TPayload = ExecApprovalRequestPayload> = {
   /** Closure-bound authority for approvals created by in-process delegated tools. */
   approvalAuthority?: () => boolean | void;
   approvalSignals?: readonly AbortSignal[];
+  /**
+   * Called inside the deciding caller's request as the decision lands. The returned
+   * release runs once the decision's effect settles, after that request has answered.
+   */
+  retainDecisionAuthority?: () => (() => void) | undefined;
   /** Process-local persistence proof; never serialized with approval presentation. */
   mcpToolApprovalActive?: () => boolean;
 };
@@ -128,3 +133,9 @@ export type ExecApprovalIdLookupResult =
   | { kind: "exact" | "prefix"; id: string }
   | { kind: "ambiguous"; ids: string[] }
   | { kind: "none" };
+
+/** One registered effect of a local approval decision. */
+export type DecisionHandoff = {
+  start: (decision: ExecApprovalDecision | null) => void;
+  cancel: () => void;
+};

@@ -69,7 +69,10 @@ import {
   type ResolvedBrowserConfig,
   type ResolvedBrowserProfile,
 } from "./config.js";
-import { DEFAULT_OPENCLAW_BROWSER_PROFILE_NAME } from "./constants.js";
+import {
+  DEFAULT_OPENCLAW_BROWSER_PROFILE_NAME,
+  LEGACY_OPENCLAW_BROWSER_PROFILE_NAME,
+} from "./constants.js";
 import { BROWSER_ERROR_REASONS, BrowserProfileUnavailableError } from "./errors.js";
 import { ensureOutputDirectory } from "./output-directories.js";
 import { DEFAULT_DOWNLOAD_DIR } from "./paths.js";
@@ -701,8 +704,24 @@ function resolveBrowserExecutable(
   );
 }
 
-export function resolveOpenClawUserDataDir(profileName = DEFAULT_OPENCLAW_BROWSER_PROFILE_NAME) {
-  return path.join(CONFIG_DIR, "browser", profileName, "user-data");
+export function resolveOpenClawUserDataDir(
+  profileName = DEFAULT_OPENCLAW_BROWSER_PROFILE_NAME,
+  configDir = CONFIG_DIR,
+) {
+  const userDataDir = path.join(configDir, "browser", profileName, "user-data");
+  if (profileName === DEFAULT_OPENCLAW_BROWSER_PROFILE_NAME && !fs.existsSync(userDataDir)) {
+    // Installs from before the rename keep their sign-ins in the old profile's folder.
+    const legacyUserDataDir = path.join(
+      configDir,
+      "browser",
+      LEGACY_OPENCLAW_BROWSER_PROFILE_NAME,
+      "user-data",
+    );
+    if (fs.existsSync(legacyUserDataDir)) {
+      return legacyUserDataDir;
+    }
+  }
+  return userDataDir;
 }
 
 function buildOpenClawChromeLaunchArgs(params: {
