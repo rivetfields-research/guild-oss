@@ -350,7 +350,7 @@ test("the port range must be free", async () => {
   assert.equal(await findFreePort({ isFree: async (port) => !busy.has(port) }), 19440);
 });
 
-test("only Guild's own engine process is stopped, whatever it calls itself", async () => {
+test("only Guild's own engine process is stopped, whatever it calls itself", { skip: process.platform !== "darwin" && "macOS behaviour (BSD script, process names)" }, async () => {
   const appData = scratch();
   const paths = managedPaths(appData);
   mkdirSync(path.join(paths.engines, "1.0", "node", "bin"), { recursive: true });
@@ -432,7 +432,7 @@ test("the engine config is changed in place, privately, only when something chan
   assert.equal(statSync(paths.configPath).mode & 0o777, 0o600);
 });
 
-test("a terminal command runs in a wide pseudo-terminal, with arguments passed as they are", async () => {
+test("a terminal command runs in a wide pseudo-terminal, with arguments passed as they are", { skip: process.platform !== "darwin" && "macOS behaviour (BSD script, process names)" }, async () => {
   const { terminalCommand } = await import("./engine-setup.mjs");
   const { file, args } = terminalCommand(["/bin/sh", "-c", "IFS= read -r value; test \"$value\" = fixture-code || exit 1; stty size; printf '\\033[1mOpen:\\033[22m https://x.test/a?b=1 \"q\"\\n'; exit 3"]);
   const child = spawn(file, args, { stdio: ["pipe", "pipe", "pipe"], detached: true });
