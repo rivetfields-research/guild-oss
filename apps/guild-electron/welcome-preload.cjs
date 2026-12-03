@@ -28,6 +28,12 @@ contextBridge.exposeInMainWorld("guildWelcome", {
   removeAccount(id) {
     if (typeof id === "string" && /^[a-f0-9-]{36}$/.test(id)) ipcRenderer.send("guild-welcome:account-remove", id);
   },
+  // "Sign in with Google" in Accounts and Models: only the typed email, never a file or secret.
+  googleSignIn(email) {
+    if (typeof email === "string" && email.length <= 320 && /^[^\s@]+@[^\s@]+$/.test(email.trim())) {
+      ipcRenderer.send("guild-welcome:google-sign-in", email.trim());
+    }
+  },
   ready() {
     ipcRenderer.send("guild-welcome:ready");
   },

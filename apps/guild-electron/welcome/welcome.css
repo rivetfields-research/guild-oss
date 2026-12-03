@@ -157,3 +157,19 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .permission button { min-height: 32px; padding: 0 12px; border-radius: 7px; font-size: 13px; border: 1px solid #dfe3dc; background: #fff; color: var(--g-strong); }
 .permission button:hover { background: #f7f8f5; }
 #computer .note { text-align: left; }
+
+/* Google (gog) in Accounts and Models. */
+#google .command-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+#google .command-row .device-code { margin: 0; }
+#google details summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--g-accent); }
+#google .guide { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 8px; }
+#google .guide li { font-size: 13px; color: var(--g-strong); }
+#google .guide .text, #google .guide-file .text { display: block; font-size: 12.5px; color: var(--g-muted); line-height: 1.45; }
+#google .guide-file { margin-top: 12px; display: grid; gap: 8px; justify-items: start; }
+#google .row-form { margin-top: 0; }
+#google .row-form input { -webkit-user-select: text; user-select: text; }
+#google .row-button:disabled, #google .go:disabled { opacity: 0.45; cursor: default; }
+#google-working .inline-link + .inline-link { margin-left: 14px; }
+#google-notice:empty { margin-top: 0; }
+#google-error { margin-top: 8px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

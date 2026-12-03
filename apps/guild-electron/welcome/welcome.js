@@ -194,7 +194,57 @@ function showAccounts(view, changed) {
     });
     item.append(button);
   }
+  showGoogle(view.google, Boolean(view.busy));
   if (changed || focusedRow) heading.focus();
+}
+
+// Google (Gmail, Calendar, Drive) through gog. Links and files stay in the app: the page only
+// names a step, and the app opens that step's fixed page or the file picker.
+const googleSteps = byId("google-steps");
+const googleGuide = byId("google-guide");
+let googleGuideTouched = false;
+let googleGuideAuto;
+
+function googleStatus(google) {
+  if (google.installed === false) return "gog isn’t installed";
+  if (google.installed === undefined || google.checking) return "Checking…";
+  if (google.accounts.length) return "Connected · " + google.accounts.join(", ");
+  return google.clientReady ? "Not connected yet · OAuth client saved" : "Not connected";
+}
+
+function showGoogle(google, busy) {
+  if (!google) return;
+  const installed = google.installed === true;
+  const working = Boolean(google.working);
+  byId("google-status").textContent = googleStatus(google);
+  byId("google-check").disabled = busy || working || Boolean(google.checking);
+  byId("google-install").hidden = google.installed !== false;
+  byId("google-install-command").textContent = google.installCommand ?? "";
+  googleGuide.hidden = !installed;
+  if (!googleGuideTouched) {
+    googleGuideAuto = installed && !google.clientReady && !google.accounts.length;
+    googleGuide.open = googleGuideAuto;
+  }
+  byId("google-choose-file").disabled = busy || working;
+  byId("google-form").hidden = !installed || !google.clientReady || google.working === "sign-in";
+  byId("google-sign-in").disabled = busy || working;
+  byId("google-working").hidden = google.working !== "sign-in";
+  byId("google-reopen").hidden = !google.reopen;
+  byId("google-notice").textContent = google.notice ?? "";
+  showError("google-error", google.error);
+  if (googleSteps.childElementCount !== google.steps.length) {
+    googleSteps.replaceChildren(
+      ...google.steps.map((step) => {
+        const item = element("li");
+        item.append(
+          element("span", { textContent: step.title }),
+          element("span", { className: "text", textContent: step.text }),
+          actionButton(step.link, "google-open-" + step.id, "inline-link"),
+        );
+        return item;
+      }),
+    );
+  }
 }
 
 const secretForm = byId("secret-form");
@@ -355,6 +405,19 @@ if (bridge) {
   press("accounts-connect", "accounts-connect");
   press("accounts-change-model", "accounts-change-model");
   press("accounts-sign-out-all", "accounts-sign-out-all");
+  press("google-check", "google-check");
+  press("google-copy-install", "google-copy-install");
+  press("google-choose-file", "google-choose-file");
+  press("google-reopen", "google-reopen");
+  press("google-cancel", "google-cancel");
+  // Once the person opens or closes the guide, it stays as they left it.
+  googleGuide.addEventListener("toggle", () => {
+    if (googleGuide.open !== googleGuideAuto) googleGuideTouched = true;
+  });
+  byId("google-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (event.isTrusted && !byId("google-sign-in").disabled) bridge.googleSignIn(byId("google-email").value);
+  });
   press("model-back", "model-back");
   press("computer-done", "computer-done");
   press("computer-skip", "computer-skip");
