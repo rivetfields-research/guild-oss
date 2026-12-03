@@ -35,6 +35,6 @@ Fastest path to unstuck, by symptom:
 
 ## Community and meta
 
-- [Guild lore](/start/lore) - the story
+- [OpenClaw lore](/start/lore) - the story
 - [Docs hubs](/start/hubs) - how this documentation is organized
 - [Docs directory](/start/docs-directory) - full file map

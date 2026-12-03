@@ -6,6 +6,8 @@ read_when:
 title: "Skills (macOS)"
 ---
 
+> Not part of the Guild desktop app. This page documents the OpenClaw engine feature.
+
 Open **Dashboard → Skills** to inspect and manage skills for the connected
 Gateway. The macOS app uses the same Control UI as a regular browser; there is
 no separate native Skills pane. Select the intended Gateway before installing

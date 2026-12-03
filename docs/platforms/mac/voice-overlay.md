@@ -5,6 +5,8 @@ read_when:
 title: "Voice overlay"
 ---
 
+> Not part of the Guild desktop app. This page documents the OpenClaw engine feature.
+
 # Voice Overlay Lifecycle (macOS)
 
 Audience: macOS app contributors. Goal: keep the voice overlay predictable when wake-word and push-to-talk overlap.

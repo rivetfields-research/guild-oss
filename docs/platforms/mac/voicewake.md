@@ -5,6 +5,8 @@ read_when:
 title: "Voice wake (macOS)"
 ---
 
+> Not part of the Guild desktop app. This page documents the OpenClaw engine feature.
+
 # Voice Wake & Push-to-Talk
 
 ## Requirements
