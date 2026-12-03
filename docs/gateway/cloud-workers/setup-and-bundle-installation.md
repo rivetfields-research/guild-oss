@@ -19,7 +19,7 @@ Verified toolchains survive snapshot forks. Repository commands use the prepared
 
 `settings.setup` runs on a cold machine after readiness and before repository preparation and enrollment. Provision replay can repeat it, so make it idempotent. Snapshot forks skip it because their compatible image already contains its filesystem results. Use repository `postStartCommand` for processes that must start on each new worker.
 
-Do not install Guild globally or maintain a versioned runtime/plugin URL in setup. Bootstrap supplies the Gateway's runtime and required plugins. For additional packages, account for image initialization: wait for cloud-init and use your package manager's lock-wait option to avoid failing the first dispatch on a held lock. Setup or enrollment failures report an error and stop the incomplete lease.
+Do not install OpenClaw globally or maintain a versioned runtime/plugin URL in setup. Bootstrap supplies the Gateway's runtime and required plugins. For additional packages, account for image initialization: wait for cloud-init and use your package manager's lock-wait option to avoid failing the first dispatch on a held lock. Setup or enrollment failures report an error and stop the incomplete lease.
 
 ### Protected setup secrets
 
@@ -55,7 +55,7 @@ Guild worker turns install the matching worker bundle, reusing a verified archiv
 
 ### Reuse a node runtime archive after Gateway restart
 
-Linux and macOS deployment images can retain an already prepared node runtime archive as `node-runtime.tgz` in the running Guild package root, beside `package.json`. During image preparation, copy the producer's archive there before closing the producer:
+Linux and macOS deployment images can retain an already prepared node runtime archive as `node-runtime.tgz` in the running OpenClaw package root, beside `package.json`. During image preparation, copy the producer's archive there before closing the producer:
 
 ```bash
 cp /path/to/prepared/node-runtime.tgz /path/to/openclaw/node-runtime.tgz

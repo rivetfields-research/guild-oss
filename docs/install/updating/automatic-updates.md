@@ -8,6 +8,8 @@ read_when:
 title: "Automatic updates"
 ---
 
+> Not part of the Guild desktop app. This page documents the OpenClaw engine feature.
+
 Automatic updates for headless nodes and managed Gateway services, including
 when a new version can restart each process. Part of the [Updating](/install/updating) guide.
 

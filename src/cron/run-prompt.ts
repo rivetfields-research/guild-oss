@@ -9,6 +9,7 @@ import {
 } from "../security/external-content-source.js";
 import { createLazyImportLoader } from "../shared/lazy-promise.js";
 import { STARTUP_INTERRUPTED_ERROR } from "./execution-error-constants.js";
+import { withCronLateStartLine } from "./late-start.js";
 import type { CronJob } from "./types.js";
 
 const cronExternalContentRuntimeLoader = createLazyImportLoader(
@@ -40,8 +41,18 @@ export async function buildCronCommandBody(params: {
   hookExternalContentSource?: HookExternalContentSource;
   formattedTime: string;
   timeLine: string;
+  /** When the run started; with the job's due slot it decides whether the run is late. */
+  startedAtMs?: number;
 }) {
-  const { job, message, baseSessionKey, hookExternalContentSource, timeLine } = params;
+  const { job, message, baseSessionKey, hookExternalContentSource } = params;
+  const timeLine =
+    params.startedAtMs === undefined
+      ? params.timeLine
+      : withCronLateStartLine(params.timeLine, {
+          scheduledAtMs: job.state?.nextRunAtMs,
+          startedAtMs: params.startedAtMs,
+          cfg: params.cfg,
+        });
   const sourcePromptPrefix = `[cron:${job.id} ${job.name}]`;
   const base = `${sourcePromptPrefix} ${message}`.trim();
   const isExternalHook =

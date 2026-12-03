@@ -57,7 +57,7 @@ Guild `2026.9.7` and run `openclaw doctor --fix` on the original host before
 retrying. Current SQLite sandbox registries remain supported.
 
 Session records that need the retired `room` → `groupChannel` conversion are refused
-without changing their original bytes. Preserve the state, install Guild
+without changing their original bytes. Preserve the state, install OpenClaw
 `2026.9.5`, run `openclaw doctor --fix`, then upgrade again. A current
 `groupChannel` with an ignored `room` field remains unchanged.
 

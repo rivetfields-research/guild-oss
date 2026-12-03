@@ -8,6 +8,8 @@ title: "FAQ: providers, hardware, and hosting"
 sidebarTitle: "Providers and hosting"
 ---
 
+> Not part of the Guild desktop app. This page documents the OpenClaw engine feature.
+
 Provider auth, model, hardware, and hosting Q&A. For install, onboarding, and
 first-run failures see
 [FAQ: quick start and first-run setup](/help/faq-first-run/quick-start).
@@ -25,28 +27,28 @@ first-run failures see
     model, or legacy `params.context1m: true` config), and your current credential is not
     eligible for long-context billing.
 
-    Set a **fallback model** so Guild keeps replying while a provider is rate-limited.
+    Set a **fallback model** so OpenClaw keeps replying while a provider is rate-limited.
     See [Models](/cli/models), [OAuth](/concepts/oauth), and
     [Anthropic 429 extra usage required for long context](/gateway/troubleshooting#anthropic-429-extra-usage-required-for-long-context).
 
   </Accordion>
 
   <Accordion title="Is AWS Bedrock supported?">
-    Yes. Guild has a bundled **Amazon Bedrock (Converse)** provider. With AWS env
+    Yes. OpenClaw has a bundled **Amazon Bedrock (Converse)** provider. With AWS env
     markers present (`AWS_ACCESS_KEY_ID`, `AWS_PROFILE`, `AWS_BEARER_TOKEN_BEDROCK`),
-    Guild auto-enables the implicit Bedrock provider for model discovery; otherwise
+    OpenClaw auto-enables the implicit Bedrock provider for model discovery; otherwise
     set `plugins.entries.amazon-bedrock.config.discovery.enabled: true` or add a manual
     provider entry. See [Amazon Bedrock](/providers/bedrock) and [Model providers](/providers/models).
     An OpenAI-compatible proxy in front of Bedrock is still a valid option if you prefer a managed key flow.
   </Accordion>
 
   <Accordion title="How does Codex auth work?">
-    Guild supports **OpenAI Codex** via OAuth (ChatGPT sign-in). A fresh
+    OpenClaw supports **OpenAI Codex** via OAuth (ChatGPT sign-in). A fresh
     setup with no primary model uses exact `openai/gpt-6-astra` for
     ChatGPT/Codex subscription auth plus native Codex app-server execution.
     Reauthentication preserves an existing explicit model, including
     `openai/gpt-5.5`. If the Codex workspace does not expose GPT-5.6, select
-    `openai/gpt-5.5` explicitly; Guild does not silently downgrade. Legacy
+    `openai/gpt-5.5` explicitly; OpenClaw does not silently downgrade. Legacy
     Codex-prefixed model refs are legacy config repaired by `openclaw doctor
     --fix`. Direct OpenAI API-key access remains available for non-agent OpenAI
     API surfaces and, through an ordered `openai` API-key profile, for agent
@@ -85,19 +87,19 @@ first-run failures see
 
   <Accordion title="Do you support OpenAI subscription auth (Codex OAuth)?">
     Yes, fully. OpenAI explicitly allows subscription OAuth usage in external
-    tools/workflows like Guild. Onboarding can run the OAuth flow for you.
+    tools/workflows like OpenClaw. Onboarding can run the OAuth flow for you.
 
     See [OAuth](/concepts/oauth), [Model providers](/concepts/model-providers), and [Onboarding (CLI)](/start/wizard).
 
   </Accordion>
 
   <Accordion title="Can I use Gemini CLI or Antigravity OAuth?">
-    Guild does not offer new Gemini CLI OAuth or Antigravity OAuth setup.
+    OpenClaw does not offer new Gemini CLI OAuth or Antigravity OAuth setup.
     Connect Google with an AI Studio API key or Vertex AI instead.
 
     The optional `google-gemini-cli` runtime remains available for advanced
     setups using a supported Google API-key profile. Existing valid legacy
-    Gemini CLI OAuth profiles remain executable for compatibility, but Guild
+    Gemini CLI OAuth profiles remain executable for compatibility, but OpenClaw
     cannot create or repair them.
 
     Details: [Google](/providers/google), [Model providers](/concepts/model-providers).
@@ -105,7 +107,7 @@ first-run failures see
   </Accordion>
 
   <Accordion title="Is a local model OK for casual chats?">
-    Usually no. Guild needs large context + strong safety; small cards truncate context
+    Usually no. OpenClaw needs large context + strong safety; small cards truncate context
     and skip provider-side safety filters. If you must, run the **largest** model build you
     can locally (LM Studio) - see [Local models](/gateway/local-models). Smaller/quantized
     models raise prompt-injection risk - see [Security](/gateway/security).
@@ -119,7 +121,7 @@ first-run failures see
   </Accordion>
 
   <Accordion title="Do I have to buy a Mac Mini to install this?">
-    No. Guild runs on macOS or Linux (Windows via WSL2). A Mac mini is a popular
+    No. OpenClaw runs on macOS or Linux (Windows via WSL2). A Mac mini is a popular
     always-on host choice, but a small VPS, home server, or Raspberry Pi-class box works too.
 
     You only need a Mac **for macOS-only tools**. For iMessage, use [iMessage](/channels/imessage)
@@ -201,7 +203,7 @@ first-run failures see
     brew install <formula>
     ```
 
-    Running Guild via systemd: make sure the service PATH includes
+    Running OpenClaw via systemd: make sure the service PATH includes
     `/home/linuxbrew/.linuxbrew/bin` (or your brew prefix) so `brew`-installed tools
     resolve in non-login shells. Recent builds also prepend common user bin dirs on Linux
     systemd services (for example `~/.local/bin`, `~/.npm-global/bin`,
@@ -220,7 +222,7 @@ first-run failures see
 
   <Accordion title="Can I switch between npm and git installs later?">
     Yes, with `openclaw update --channel ...` on an existing install. This does **not
-    delete your data** - only the Guild code install changes. State (`~/.openclaw`) and
+    delete your data** - only the OpenClaw code install changes. State (`~/.openclaw`) and
     workspace (`~/.openclaw/workspace`) stay untouched.
 
     npm to git:

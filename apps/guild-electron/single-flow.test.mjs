@@ -12,6 +12,7 @@ function electronFixture(dataRoot, requests) {
   const windows = [];
   const confirmations = [];
   const responses = [];
+  const loginItems = [];
   let menu;
   const directories = { appData: dataRoot, home: dataRoot, userData: dataRoot };
   const app = Object.assign(new EventEmitter(), {
@@ -22,6 +23,8 @@ function electronFixture(dataRoot, requests) {
     getAppPath: () => "/Applications/Guild.app",
     getVersion: () => "1.0.0",
     requestSingleInstanceLock: () => true,
+    getLoginItemSettings: () => ({ openAtLogin: loginItems.at(-1)?.openAtLogin === true }),
+    setLoginItemSettings: (settings) => loginItems.push(settings),
     whenReady: async () => {},
     focus() {},
   });
@@ -74,6 +77,8 @@ function electronFixture(dataRoot, requests) {
       },
     },
     systemPreferences: {},
+    powerMonitor: new EventEmitter(),
+    powerSaveBlocker: { start: () => 1, stop() {} },
     autoUpdater: {
       setFeedURL: ({ url }) => requests.push(url),
       checkForUpdates: () => requests.push("update check"),
@@ -90,6 +95,7 @@ function electronFixture(dataRoot, requests) {
     windows,
     confirmations,
     responses,
+    loginItems,
     menu: () => menu,
     send(window, channel, value) {
       ipcMain.emit(
@@ -182,6 +188,10 @@ test("a fresh Mac starts offline, connects several keys, gets a default model an
       if (argv[0] === "gateway" && argv[1] === "call") {
         const paramsIndex = argv.indexOf("--params");
         const params = paramsIndex === -1 ? {} : JSON.parse(argv[paramsIndex + 1]);
+        if (argv[2] === "cron.list") {
+          assert.equal(params.compact, true);
+          return json({ jobs: [{ id: "brief", enabled: true, nextRunAtMs: Date.now() + 3_600_000 }] });
+        }
         if (argv[2] === "models.authStatus") {
           if (failAuthStatus) return { code: 1, stdout: "" };
           assert.equal(params.agentId, "main");
@@ -461,6 +471,15 @@ test("a fresh Mac starts offline, connects several keys, gets a default model an
   );
   assert.equal(owner.complete, true);
   assert.equal(owner.ownerId, pointer.ownerUserId);
+  // The owner has a schedule, so Guild opens at login from now on (macOS only).
+  if (process.platform === "darwin") {
+    await until(() => fixtures.loginItems.length, "open at login is turned on for the schedule");
+    assert.deepEqual(fixtures.loginItems, [{ openAtLogin: true, openAsHidden: true }]);
+    const loginItem = fixtures
+      .menu()[0]
+      .submenu.find(({ label }) => label === "Open Guild at Login");
+    assert.equal(loginItem.checked, true);
+  }
 
   const configuredProvider = {
     baseUrl: "https://api.example.test/v1",

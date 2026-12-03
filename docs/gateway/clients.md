@@ -28,7 +28,7 @@ If an existing lockfile still pins either package to the reserved `0.0.0`
 artifact, rerun the command above to replace it. Those reserved artifacts have no
 runnable entrypoint or TypeScript declarations.
 
-Package versions follow the Guild release train and are separate from the wire
+Package versions follow the OpenClaw release train and are separate from the wire
 protocol version. The `2026.8.1` packages export wire version `4`; that does not
 guarantee compatibility with every Gateway release. The root `openclaw` CLI has
 its own package versions and dist-tags. Pin and test the client and Gateway

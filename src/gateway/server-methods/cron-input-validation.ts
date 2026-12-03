@@ -1,4 +1,5 @@
 import { parseBoolean } from "@openclaw/normalization-core/boolean-coercion";
+import { extractErrorCode } from "@openclaw/normalization-core/error-coercion";
 import {
   asOptionalObjectRecord,
   readStringField,
@@ -265,6 +266,26 @@ export async function assertCronDoesNotTargetAgentHarness(
   // Cron's detached runner does not carry the owning harness lock. Harness
   // execution targets must enter through ordinary session dispatch instead.
   throw new Error(AGENT_HARNESS_SESSION_KEY_RESERVED_MESSAGE);
+}
+
+/**
+ * Explains a creator-session read failure in words the person can act on. In the Guild app the
+ * engine's own repair command is not something people run, and a fresh chat has a fresh session
+ * row, so the way forward is to make the schedule from a new chat.
+ */
+export function formatCronCreatorSessionError(
+  error: unknown,
+  message: string,
+  env: NodeJS.ProcessEnv = process.env,
+): string {
+  // Worker reads may hand back a plain error, so the class's fixed suffix also identifies it.
+  const sessionNeedsRepair =
+    extractErrorCode(error) === "SESSION_CANONICAL_KEY_MIGRATION_REQUIRED" ||
+    message.endsWith("; stop the Gateway and run openclaw doctor --fix");
+  if (env.GUILD_DESKTOP !== "1" || !sessionNeedsRepair) {
+    return message;
+  }
+  return "this chat's saved session data is damaged, so it can't own a schedule. Start a new chat and create the schedule from there.";
 }
 
 export async function captureCronCreatorSession(

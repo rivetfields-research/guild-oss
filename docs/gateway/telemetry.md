@@ -9,7 +9,7 @@ read_when:
 ---
 
 **Automatic update checks send a daily request by default.** It asks whether a
-newer version exists and includes the Guild version, operating system, Node.js
+newer version exists and includes the OpenClaw version, operating system, Node.js
 version, CPU architecture, and request surface.
 Anonymous feature statistics are opt-in.
 This page describes update-check telemetry, not requests made by configured
@@ -59,7 +59,7 @@ GET https://telemetry.openclaw.ai/api/latest-version
 User-Agent: openclaw/2026.8.2 (darwin; node/26.0.1; arm64; gateway)
 ```
 
-The `User-Agent` contains the Guild version, operating system, Node.js
+The `User-Agent` contains the OpenClaw version, operating system, Node.js
 version, CPU architecture, and whether the request came from the Gateway or
 CLI. It has no request body, install identifier, machine identifier, or random
 tracking identifier.
@@ -132,7 +132,7 @@ When you explicitly enable anonymous feature statistics, the same daily request 
 | Field                       | Meaning                                                                                           |
 | --------------------------- | ------------------------------------------------------------------------------------------------- |
 | `schema`                    | Payload format version, currently `1`.                                                            |
-| `version`                   | Installed Guild version.                                                                       |
+| `version`                   | Installed OpenClaw version.                                                                       |
 | `platform`                  | Operating system and CPU architecture.                                                            |
 | `node`                      | Running Node.js version.                                                                          |
 | `surface`                   | Request surface: `gateway` or `cli`; the CLI preview uses `gateway`.                              |

@@ -1,5 +1,5 @@
 ---
-summary: "Run Guild Gateway 24/7 on a Hetzner VPS with Docker"
+summary: "Run OpenClaw Gateway 24/7 on a Hetzner VPS with Docker"
 doc-schema-version: 1
 read_when:
   - You want OpenClaw running 24/7 on a Hetzner VPS
@@ -8,7 +8,9 @@ read_when:
 title: "Hetzner"
 ---
 
-Run a persistent Guild Gateway on a Debian or Ubuntu Hetzner VPS. This page
+> Not part of the Guild desktop app. This page documents the OpenClaw engine feature.
+
+Run a persistent OpenClaw Gateway on a Debian or Ubuntu Hetzner VPS. This page
 covers Hetzner provisioning, host security, and access; the shared
 [Docker VM runtime](/install/docker-vm-runtime) page owns container setup,
 persistence, custom binaries, verification, and updates.

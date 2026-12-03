@@ -58,7 +58,7 @@ runs never guess; they list unresolved items and direct you back to the same
 interactive command.
 
 The migration writes the new format once after confirmation and reports whether
-the adjacent config backup was verified. Older Guild versions cannot read
+the adjacent config backup was verified. Older OpenClaw versions cannot read
 the migrated format. To downgrade, restore that reported `.bak` file before
 starting the older version; doing so also restores the older permission
 semantics.

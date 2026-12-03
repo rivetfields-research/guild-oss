@@ -7,6 +7,8 @@ title: "Docker agent sandbox and troubleshooting"
 sidebarTitle: "Sandbox and troubleshooting"
 ---
 
+> Not part of the Guild desktop app. This page documents the OpenClaw engine feature.
+
 Enabling the Docker agent sandbox, and fixes for sandbox images, permissions, and Control UI pairing. Part of the [Docker](/install/docker) guide.
 
 ## Agent sandbox
@@ -56,7 +58,7 @@ For npm installs without a source checkout, see [Sandboxing § Images and setup]
   </Accordion>
 
   <Accordion title="Custom tools not found in sandbox">
-    Guild runs commands with `sh -lc` (login shell), which sources `/etc/profile` and may reset PATH. Set `docker.env.PATH` to prepend your custom tool paths, or add a script under `/etc/profile.d/` in your Dockerfile.
+    OpenClaw runs commands with `sh -lc` (login shell), which sources `/etc/profile` and may reset PATH. Set `docker.env.PATH` to prepend your custom tool paths, or add a script under `/etc/profile.d/` in your Dockerfile.
   </Accordion>
 
   <Accordion title="OOM-killed during image build (exit 137)">

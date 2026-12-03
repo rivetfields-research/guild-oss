@@ -118,6 +118,7 @@ export async function runCronSessionTurn(
           baseSessionKey,
           hookExternalContentSource: externalSource,
           ...resolveCronStyleNow(cfg, promptTimeMs),
+          startedAtMs: promptTimeMs,
         });
         return commandBody;
       },

@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { pruneGuildEngine } from "./build-engine.mjs";
+import { initialConfig } from "./engine-setup.mjs";
 
 function packageFixture(t, files) {
   const root = mkdtempSync(path.join(os.tmpdir(), "guild-engine-"));
@@ -93,4 +94,16 @@ test("the Mac engine keeps personal model and voice plugins and removes the host
   for (const name of keep) assert.ok(existsSync(path.join(root, name)), name);
   for (const name of drop) assert.ok(!existsSync(path.join(root, name)), name);
   assert.deepEqual(JSON.parse(readFileSync(path.join(root, inventory), "utf8")), keep.map((name) => name.slice(9)));
+});
+
+test("the Mac engine keeps every plugin a new Guild workspace turns on", (t) => {
+  const config = initialConfig({ port: 18789, token: "guild-package-check", workspace: "/tmp/guild-workspace" });
+  const configured = Object.keys(config.plugins?.entries ?? {});
+  assert.ok(configured.length > 0);
+  const files = configured.flatMap((name) =>
+    ["openclaw.plugin.json", "index.js"].map((file) => `openclaw/dist/extensions/${name}/${file}`),
+  );
+  const root = packageFixture(t, Object.fromEntries(files.map((name) => [name, "content"])));
+  pruneGuildEngine(root);
+  for (const name of files) assert.ok(existsSync(path.join(root, name)), name);
 });

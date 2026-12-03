@@ -496,6 +496,60 @@ describe("cron tool", () => {
     });
   });
 
+  it("drops Gateway-owned fields a model copies from a listed job into add", async () => {
+    await executeCron({
+      action: "add",
+      job: {
+        id: "job-1",
+        name: "copy of digest",
+        createdAtMs: 1,
+        updatedAtMs: 2,
+        configRevision: "rev-1",
+        scheduledToolPolicy: { version: 1, mode: "trusted" },
+        state: { nextRunAtMs: 3 },
+        nextRunAtMs: 3,
+        lastRunStatus: "ok",
+        schedule: { kind: "at", at: new Date(123).toISOString() },
+        sessionTarget: "main",
+        wakeMode: "now",
+        payload: { kind: "systemEvent", text: "hello" },
+      },
+    });
+
+    const params = expectSingleGatewayCallMethod("cron.add");
+    expect(params).toEqual({
+      name: "copy of digest",
+      enabled: true,
+      deleteAfterRun: true,
+      schedule: { kind: "at", at: new Date(123).toISOString() },
+      sessionTarget: "main",
+      wakeMode: "now",
+      payload: { kind: "systemEvent", text: "hello" },
+    });
+  });
+
+  it("drops Gateway-owned fields from an update patch and keeps the state patch", async () => {
+    await executeCron({
+      action: "update",
+      jobId: "job-1",
+      job: {
+        id: "job-1",
+        scheduledToolPolicy: { version: 1, mode: "trusted" },
+        updatedAtMs: 2,
+        description: "new words",
+        state: { nextRunAtMs: 3 },
+      },
+    });
+
+    const params = expectSingleGatewayCallMethod("cron.update") as
+      | { patch?: Record<string, unknown> }
+      | undefined;
+    expect(params?.patch).not.toHaveProperty("scheduledToolPolicy");
+    expect(params?.patch).not.toHaveProperty("id");
+    expect(params?.patch).not.toHaveProperty("updatedAtMs");
+    expect(params?.patch).toMatchObject({ description: "new words", state: { nextRunAtMs: 3 } });
+  });
+
   it("preserves omitted declaration enablement and forwards explicit enablement", async () => {
     const tool = createTestCronTool();
     const baseJob = {

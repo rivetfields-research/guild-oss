@@ -138,7 +138,7 @@ the Gateway already runs inside a managed Google Cloud environment.
 
     <Tip>
     Vertex uses a separate static model catalog; new Gemini variants appear
-    there per Guild release rather than through the live refresh used by the
+    there per OpenClaw release rather than through the live refresh used by the
     AI Studio key path.
     </Tip>
 

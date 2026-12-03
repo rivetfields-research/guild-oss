@@ -11,7 +11,7 @@ The feature is off by default. `show_widget` remains one core-owned tool. When `
 
 ## Prerequisites
 
-- an existing [Guild Discord bot](/channels/discord)
+- an existing [OpenClaw Discord bot](/channels/discord)
 - a public HTTPS hostname that reaches the Guild gateway
 - permission to configure Activities and OAuth2 for the bot's Discord application
 

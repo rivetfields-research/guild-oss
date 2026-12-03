@@ -138,7 +138,7 @@ an interactive terminal or enumerate unrelated operating-system processes.
 
 ## Child process bridging
 
-After a host exec command finishes, Guild releases its retained process
+After a host exec command finishes, OpenClaw releases its retained process
 scope before reporting completion. Children left behind by shell backgrounding
 (`&`) are stopped with that scope. To continue ordinary work across turns, let the
 long-running command yield a handle with `yieldMs` and use `process` to collect its

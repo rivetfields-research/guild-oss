@@ -13,7 +13,7 @@ each entry shape: `defineToolPlugin`, `definePluginEntry`,
 `defineChannelPluginEntry`, `defineSetupPluginEntry`.
 
 All plugin APIs are [experimental](/plugins/sdk-overview#api-stability),
-including these entry helpers. Pin and test the Guild host versions your
+including these entry helpers. Pin and test the OpenClaw host versions your
 plugin supports.
 
 Gateway adapters use the existing `core` or `gateway-runtime`
@@ -260,7 +260,7 @@ The paired-node file-transfer adapter also connects Skill discovery, resource re
 watching and dependency installation through `workspace.skills`. Its native worker
 launcher uses `resolveWorkspaceWorkerArgv("memory" | "skills")` from
 `agent-workspace-runtime`, then appends the operation arguments. Use the same
-Guild version on Gateway and node.
+OpenClaw version on Gateway and node.
 
 This adapter does not implement remote Skill source install/update/remove or
 ClawHub lifecycle operations; those remain tracked in
