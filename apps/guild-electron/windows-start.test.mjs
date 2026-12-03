@@ -26,6 +26,9 @@ test("on Windows Guild starts to setup with the Mac-only parts off, and quits wi
     requestSingleInstanceLock: () => true,
     whenReady: async () => {},
     quit: () => (quits += 1),
+    // Open at Login is macOS-only in desktop-main.mjs; these keep a run on a Mac host quiet.
+    getLoginItemSettings: () => ({ openAtLogin: false }),
+    setLoginItemSettings() {},
   });
   class BrowserWindow extends EventEmitter {
     constructor(options) {
@@ -57,6 +60,9 @@ test("on Windows Guild starts to setup with the Mac-only parts off, and quits wi
       isTrustedAccessibilityClient: unavailable("Accessibility"),
     },
     autoUpdater: { setFeedURL: unavailable("autoUpdater"), checkForUpdates: unavailable("autoUpdater") },
+    // Schedules (issue #28): only used once a workspace with schedules is open.
+    powerMonitor: new EventEmitter(),
+    powerSaveBlocker: { start: () => 0, stop() {}, isStarted: () => false },
     Menu: { buildFromTemplate: (template) => template, setApplicationMenu: (value) => (menu = value) },
     session: { fromPartition: () => ({}) },
     shell: { openExternal: async (url) => opened.push(url) },
