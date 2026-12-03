@@ -67,6 +67,7 @@ import {
   stopEngine,
   updateEngineConfig,
   useManagedPointer,
+  withRuntimeDefaults,
 } from "./engine-setup.mjs";
 import { externalLink } from "./external-link.mjs";
 import {
@@ -86,6 +87,11 @@ import {
   startGogSignIn,
   stepURL,
 } from "./google-connect.mjs";
+import {
+  createSpeechDownloads,
+  downloadSpeechModel,
+  speechStatus,
+} from "./local-speech.mjs";
 import { guildMenuItems } from "./guild-menu.mjs";
 import {
   claimLocalWorkspace,
@@ -1827,6 +1833,53 @@ ipcMain.on("guild-app:update-check", (event) => {
 });
 ipcMain.on("guild-app:update-restart", (event) => {
   if (fromWorkspaceWindow(event) && updateState.state === "ready") autoUpdater.quitAndInstall();
+});
+
+// Settings > Voice: is speech-to-text on this Mac set up, and the opt-in model download.
+function speechState() {
+  return { ...speechStatus(), download: speechDownloads.state() };
+}
+
+/** Guild's own engine starts using whisper.cpp once it and a model are there (tools are hot-reloaded). */
+function useLocalSpeech() {
+  try {
+    const paths = devicePaths();
+    if (!isManagedPointer(readLocalWorkspace(pointerFile()), paths)) return;
+    if (updateEngineConfig(paths, (config) => withRuntimeDefaults(config)))
+      stage("local speech-to-text turned on");
+  } catch (error) {
+    stage("local speech-to-text setup failed", { code: error?.code });
+  }
+}
+
+const speechDownloads = createSpeechDownloads({
+  download: (options) => {
+    stage("speech model download started");
+    // Guild's own folder, the one the engine's whisper.cpp setup reads (guildSpeechDir).
+    return downloadSpeechModel(options).catch((error) => {
+      stage("speech model download stopped", { code: error?.code });
+      throw error;
+    });
+  },
+  onChange: () => {
+    if (workspace && !workspace.isDestroyed())
+      workspace.webContents.send("guild-app:speech", speechState());
+  },
+  onDone: () => useLocalSpeech(),
+});
+
+ipcMain.handle("guild-app:speech-state", (event) => {
+  if (!fromWorkspaceWindow(event)) return null;
+  const state = speechState();
+  // Someone who just ran `brew install whisper-cpp` and pressed "Check again" gets it right away.
+  if (state.ready) useLocalSpeech();
+  return state;
+});
+ipcMain.on("guild-app:speech-download", (event) => {
+  if (fromWorkspaceWindow(event)) speechDownloads.start();
+});
+ipcMain.on("guild-app:speech-cancel", (event) => {
+  if (fromWorkspaceWindow(event)) speechDownloads.cancel();
 });
 
 function setupUpdates() {

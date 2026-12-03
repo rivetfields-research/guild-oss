@@ -1,4 +1,4 @@
-// The workspace bridge exposes native model setup and app updates.
+// The workspace bridge exposes native model setup, app updates and speech-to-text setup.
 const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("guildApp", {
@@ -13,6 +13,18 @@ contextBridge.exposeInMainWorld("guildApp", {
   // The account menu's "Accounts and sign out" row opens the native Accounts & Models window.
   accounts: {
     open: () => ipcRenderer.send("guild-app:accounts-open"),
+  },
+  // Settings > Voice: whether speech-to-text on this Mac is set up, and the opt-in model download.
+  speech: {
+    state: () => ipcRenderer.invoke("guild-app:speech-state"),
+    download: () => ipcRenderer.send("guild-app:speech-download"),
+    cancel: () => ipcRenderer.send("guild-app:speech-cancel"),
+    onChange(callback) {
+      if (typeof callback !== "function") return () => {};
+      const listener = (_event, state) => callback(state);
+      ipcRenderer.on("guild-app:speech", listener);
+      return () => ipcRenderer.removeListener("guild-app:speech", listener);
+    },
   },
   updates: {
     state: () => ipcRenderer.invoke("guild-app:update-state"),

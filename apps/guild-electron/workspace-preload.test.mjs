@@ -49,7 +49,18 @@ test("the model picker can open Connect for ChatGPT or Claude, and nothing else"
   assert.deepEqual(invoked, [["guild-app:models-can-connect"]]);
 });
 
-test("the local workspace bridge exposes only accounts, model setup and app updates", () => {
-  assert.deepEqual(Object.keys(loadPreload().guildApp).sort(), ["accounts", "models", "updates"]);
+test("the local workspace bridge exposes only accounts, model setup, speech setup and app updates", () => {
+  assert.deepEqual(Object.keys(loadPreload().guildApp).sort(), ["accounts", "models", "speech", "updates"]);
   assert.deepEqual(Object.keys(loadPreload().guildApp.accounts), ["open"]);
+  assert.deepEqual(Object.keys(loadPreload().guildApp.speech).toSorted(), ["cancel", "download", "onChange", "state"]);
+});
+
+test("speech setup reads its state, and starts or cancels the download without arguments", async () => {
+  const { guildApp, sent, invoked } = loadPreload();
+  await guildApp.speech.state();
+  guildApp.speech.download("https://example.com/other.bin");
+  guildApp.speech.cancel();
+  assert.deepEqual(invoked, [["guild-app:speech-state"]]);
+  assert.deepEqual(sent, [["guild-app:speech-download"], ["guild-app:speech-cancel"]]);
+  assert.equal(typeof guildApp.speech.onChange("not a function"), "function");
 });

@@ -21,6 +21,7 @@ import {
   SettingsStatus,
   SettingsValue,
 } from "../../components/solid/settings-ui.tsx";
+import { LocalSpeechSection } from "../../features/guild-speech/local-speech-section.tsx";
 import { registerSettingsEnglish } from "../../i18n/locales/en-settings.ts";
 import { t, registerEnglishCatalog } from "../../lib/reactive/i18n.ts";
 import { SettingsSelectRow } from "./settings-select-row.tsx";
@@ -368,6 +369,8 @@ export function Talk(props: TalkViewProps) {
     <section class="talk-page">
       <SettingsPage>
         <DeviceTalk capability={props.nativeDeviceSettings} snapshot={props.nativeDeviceSnapshot} />
+        {/* Guild for Mac only: renders nothing without the app's speech bridge. */}
+        <LocalSpeechSection />
         {props.voiceWake && (
           <VoiceWakeEditor
             state={props.voiceWake.state}
