@@ -2,7 +2,8 @@ import { createMemo, createRenderEffect, createSignal, onCleanup, Show, untrack 
 import { gatewayPresentationScope } from "../app/gateway-presentation-scope.ts";
 import { registerMcpAppEnglish } from "../i18n/locales/en-mcp-app.ts";
 import { projectGateway } from "../lib/reactive/application.ts";
-import { useApplication } from "../lib/reactive/context.ts";
+import { useOptionalApplication } from "../lib/reactive/context.ts";
+import type { ApplicationContext } from "../app/context-types.ts";
 import { t } from "../lib/reactive/i18n.ts";
 import { useMcpAppCatalog } from "../lib/reactive/mcp-app-catalog.ts";
 import { parseAgentSessionKey } from "../lib/sessions/session-key.ts";
@@ -11,12 +12,22 @@ import { Icon } from "./solid/icon.tsx";
 
 registerMcpAppEnglish();
 
-export function BoxComputerAction(props: {
+type BoxComputerActionProps = {
   sessionKey: string;
   serverName?: string;
   transcriptViewId?: string;
-}) {
-  const context = useApplication();
+};
+
+/** The Box computer button; it needs the app's Gateway, so it stays out of standalone renders. */
+export function BoxComputerAction(props: BoxComputerActionProps) {
+  const context = useOptionalApplication();
+  return context ? <ConnectedBoxComputerAction {...props} context={context} /> : null;
+}
+
+function ConnectedBoxComputerAction(
+  props: BoxComputerActionProps & { context: ApplicationContext },
+) {
+  const context = props.context;
   let live = true;
   onCleanup(() => {
     live = false;
