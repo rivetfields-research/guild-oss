@@ -1,8 +1,14 @@
 export const DEFAULT_OPENCLAW_BROWSER_ENABLED = true;
 export const DEFAULT_BROWSER_EVALUATE_ENABLED = true;
 export const DEFAULT_OPENCLAW_BROWSER_COLOR = "#FF4500";
-export const DEFAULT_OPENCLAW_BROWSER_PROFILE_NAME = "openclaw";
-export const DEFAULT_BROWSER_DEFAULT_PROFILE_NAME = "openclaw";
+export const DEFAULT_OPENCLAW_BROWSER_PROFILE_NAME = "guild";
+export const DEFAULT_BROWSER_DEFAULT_PROFILE_NAME = "guild";
+/**
+ * Name the managed browser profile had before it became "guild". Installs from that time may
+ * still ask for it (saved defaults, chats, tool calls) and keep their sign-ins under its folder,
+ * so it stays an alias of the managed profile unless a config defines it as its own profile.
+ */
+export const LEGACY_OPENCLAW_BROWSER_PROFILE_NAME = "openclaw";
 export const DEFAULT_BROWSER_ACTION_TIMEOUT_MS = 60_000;
 export const DEFAULT_BROWSER_DOWNLOAD_TIMEOUT_MS = 120_000;
 export const DEFAULT_BROWSER_LOCAL_LAUNCH_TIMEOUT_MS = 15_000;

@@ -8,6 +8,10 @@ import { createBrowserNodeSessionTabRoute } from "../browser-node-proxy.js";
 import type { BrowserNodeTarget } from "../browser-node-routing.js";
 import { getOptionalBrowserStateRuntime } from "../browser-runtime-state.js";
 import { createBrowserToolSessionTabs } from "../browser-tool-session-tabs.js";
+import {
+  DEFAULT_OPENCLAW_BROWSER_PROFILE_NAME,
+  LEGACY_OPENCLAW_BROWSER_PROFILE_NAME,
+} from "../browser/constants.js";
 import { resolveBrowserSessionKey } from "../browser/session-tab-identity.js";
 import * as registry from "../browser/session-tab-registry.js";
 
@@ -107,7 +111,12 @@ export async function applyBrowserRequestTabScope(params: {
                   : undefined
                 : params.defaultProfile),
           );
-          return referenceProfile === profile;
+          // A chat may still name the managed profile by its old name.
+          return (
+            referenceProfile === profile ||
+            (referenceProfile === LEGACY_OPENCLAW_BROWSER_PROFILE_NAME &&
+              profile === DEFAULT_OPENCLAW_BROWSER_PROFILE_NAME)
+          );
         })
         .map((tab) => tab.targetId),
     );

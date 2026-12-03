@@ -107,7 +107,7 @@ describe("ensureSandboxBrowser create args", () => {
     expect(createArgs.some((arg) => arg.includes(cdpAuthToken))).toBe(false);
     expect(envEntries).not.toContain("OPENCLAW_BROWSER_CDP_SOURCE_RANGE=172.21.0.1/32");
     expect(latestBridgeResolved().profiles).toMatchObject({
-      openclaw: { cdpPort: 49100, cdpUrl: `http://openclaw:${cdpAuthToken}@127.0.0.1:49100` },
+      guild: { cdpPort: 49100, cdpUrl: `http://openclaw:${cdpAuthToken}@127.0.0.1:49100` },
     });
     expect(result?.noVncUrl).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/sandbox\/novnc\?token=/);
     expect(result?.noVncUrl).not.toContain("password=");

@@ -115,7 +115,7 @@ export const OpenClawSchemaShape = {
       noSandbox: z.boolean().optional(),
       /** If true: never launch; only attach to an existing browser. Default: false */
       attachOnly: z.boolean().optional(),
-      /** Default profile to use when profile param is omitted. Default: "openclaw" */
+      /** Default profile to use when profile param is omitted. Default: "guild" */
       defaultProfile: z.string().optional(),
       /** Default snapshot options (applied by the browser tool/CLI when unset). */
       snapshotDefaults: BrowserSnapshotDefaultsSchema,

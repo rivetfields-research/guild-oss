@@ -13,7 +13,7 @@ describe("plugin-sdk browser-config", () => {
     const parsed = parseBrowserHttpUrl("http://127.0.0.1:9222/", "browser.cdpUrl");
 
     expect(DEFAULT_OPENCLAW_BROWSER_ENABLED).toBe(true);
-    expect(DEFAULT_BROWSER_DEFAULT_PROFILE_NAME).toBe("openclaw");
+    expect(DEFAULT_BROWSER_DEFAULT_PROFILE_NAME).toBe("guild");
     expect(auth.token).toBe("test-token");
     expect(parsed.port).toBe(9222);
     expect(parsed.normalized).toBe("http://127.0.0.1:9222");

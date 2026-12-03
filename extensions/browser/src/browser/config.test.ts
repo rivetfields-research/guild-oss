@@ -142,7 +142,7 @@ describe("browser config", () => {
       "__proto__",
       "constructor",
       "user",
-      "openclaw",
+      "guild",
       "chrome",
     ]);
     expect(Object.getPrototypeOf(resolved.profiles)).toBe(Object.prototype);
@@ -159,7 +159,7 @@ describe("browser config", () => {
     expect(resolved.cdpHost).toBe("127.0.0.1");
     expect(resolved.cdpProtocol).toBe("http");
     const profile = resolveProfile(resolved, resolved.defaultProfile);
-    expect(profile?.name).toBe("openclaw");
+    expect(profile?.name).toBe("guild");
     expect(profile?.driver).toBe("openclaw");
     expect(profile?.engine).toBe("chromium");
     expect(profile?.cdpPort).toBe(18800);

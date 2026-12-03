@@ -155,7 +155,7 @@ describe("node browser proxy admission", () => {
     });
     await runBrowserProxyCommand(JSON.stringify({ method: "POST", path: "/stop" }));
     expect(mocks.dispatch).toHaveBeenCalledWith(
-      expect.objectContaining({ query: { profile: "openclaw" } }),
+      expect.objectContaining({ query: { profile: "guild" } }),
     );
   });
 
