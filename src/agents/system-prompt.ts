@@ -58,6 +58,7 @@ import {
   buildSkillWorkshopPromptSection,
   SKILL_WORKSHOP_TOOL_NAME,
 } from "./skill-workshop-prompt.js";
+import { buildSourceLinksPromptSection } from "./source-links-prompt.js";
 import {
   buildProjectContextSection,
   isBootstrapContextFile,
@@ -739,6 +740,7 @@ export function buildAgentSystemPrompt(params: {
         "",
       ]),
     ...careSection,
+    ...buildSourceLinksPromptSection(),
     ...buildOpenClawControlSection({ hasOpenClaw, hasGateway, hasExec, restartCommandsEnabled }),
     ...skillsSection,
     ...skillWorkshopSection,
