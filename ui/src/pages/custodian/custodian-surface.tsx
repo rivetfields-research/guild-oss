@@ -223,7 +223,9 @@ function CustodianSurfaceView(props: CustodianSurfaceProps, host: HTMLElement) {
   const pluginIntro = () => pluginWelcome() && !store().hasRealUserTurn();
   const messages = createMemo(() =>
     store().messages.filter((message) =>
-      store().activeVariant === "caretaker"
+      // The Chief transcript hides generated startup welcomes; plugin help keeps required
+      // (non-optional) Gateway replies visible and hides only its optional welcome.
+      store().activeVariant === "caretaker" && !plugin()
         ? !isCustodianStartupMessage(message)
         : !pluginWelcome() || !message.optionalWelcome,
     ),

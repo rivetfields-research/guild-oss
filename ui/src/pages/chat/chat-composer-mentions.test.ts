@@ -459,7 +459,10 @@ describe.each(["chat", "new-session"] as const)("%s human mentions", (kind) => {
         view.key("Enter", { isComposing: true });
         expect(view.value().mentions).toEqual([]);
         view.key("Escape");
-        expect(view.container.querySelector('[role="listbox"]')).toBeNull();
+        // Guild's new-session composer always mounts the short model picker's listbox; check only the mention picker.
+        expect(
+          view.container.querySelector('[role="listbox"]:not([data-chat-model-list])'),
+        ).toBeNull();
         expect(view.send).not.toHaveBeenCalled();
         expect(view.abort).not.toHaveBeenCalled();
         view.key("Enter");

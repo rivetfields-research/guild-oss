@@ -292,9 +292,9 @@ describe("sidebar projection memo", () => {
     await settleRoster(mounted.sidebar);
     await vi.dynamicImportSettled();
     flush();
-    const newSession = sidebar.querySelector(".sidebar-new-session-menu")!;
-    const menuItems = [...newSession.querySelectorAll('a[role="menuitem"]')];
-    expect(menuItems).toHaveLength(3);
+    // Guild replaced the rail's team new-session menu with a link in each agent row (c941006c).
+    const newSessionLinks = [...sidebar.querySelectorAll(".sidebar-agent-roster__new")];
+    expect(newSessionLinks).toHaveLength(3);
     const sessionKey = "agent:main:recent";
     const row = () => sidebar.querySelector(`[data-session-key="${sessionKey}"]`);
     expect(row()).not.toBeNull();
@@ -317,10 +317,9 @@ describe("sidebar projection memo", () => {
     );
     expect(projectRows).not.toHaveBeenCalled();
     expect(sections).not.toHaveBeenCalled();
-    expect(sidebar.querySelector(".sidebar-new-session-menu")).toBe(newSession);
-    const retainedItems = [...newSession.querySelectorAll('a[role="menuitem"]')];
-    expect(retainedItems).toHaveLength(menuItems.length);
-    retainedItems.forEach((item, index) => expect(item).toBe(menuItems[index]));
+    const retainedLinks = [...sidebar.querySelectorAll(".sidebar-agent-roster__new")];
+    expect(retainedLinks).toHaveLength(newSessionLinks.length);
+    retainedLinks.forEach((link, index) => expect(link).toBe(newSessionLinks[index]));
   });
 
   it("invalidates live attention, expiry, outbox snapshots, and store-owned PR and archive facts", async () => {

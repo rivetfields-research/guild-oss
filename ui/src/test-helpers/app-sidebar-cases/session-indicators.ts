@@ -281,7 +281,10 @@ describe("AppSidebar session indicators", () => {
     await waitForFast(() => {
       expect(pendingRow?.querySelector(".session-owner-chip")).not.toBeNull();
     });
-    expect(fetchMock).not.toHaveBeenCalled();
+    // Guild's sidebar footer also reads /v1/workspace/billing/usage (9a851fc8); no avatar request may start.
+    expect(
+      fetchMock.mock.calls.filter(([input]) => String(input).includes("channel-avatar")),
+    ).toEqual([]);
   });
 
   it.each(["running"] as const)(

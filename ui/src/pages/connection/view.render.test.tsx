@@ -226,8 +226,9 @@ describe("connection view rendering", () => {
     const control = container
       .querySelector('input[aria-label="Gateway secret"]')
       ?.closest(".settings-row__control");
+    // Guild brands this copy through {brand} (7863f2ad), so it names Guild, not OpenClaw.
     expect(control?.querySelector('[role="status"]')?.textContent).toContain(
-      "device setup code for the OpenClaw mobile app",
+      "device setup code for the Guild mobile app",
     );
     expect(control?.textContent).toContain("openclaw gateway auth-token --show");
     mountConnection(createConnectionProps(), container);

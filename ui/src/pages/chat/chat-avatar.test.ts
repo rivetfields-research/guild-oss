@@ -240,9 +240,11 @@ describe("renderChatAvatar", () => {
       "assistant",
       { agentId, name: "System", avatar: "blob:configured-image", textAvatar: "🦉" },
     ]);
-    expect(image?.matches("img.chat-avatar.assistant")).toBe(true);
-    expect(image?.getAttribute("src")).toBe("/favicon.svg");
-    expect(image?.getAttribute("alt")).toBe("System");
+    // Guild brands the system agent with its neutral mark (brandIcon "none"), not the OpenClaw favicon image.
+    expect(image?.matches("span.identity-avatar--neutral.chat-avatar.assistant")).toBe(true);
+    expect(image?.getAttribute("role")).toBe("img");
+    expect(image?.getAttribute("aria-label")).toBe("System");
+    expect(image?.textContent).not.toContain("🦉");
   });
 
   it("shares authenticated welcome and transcript avatars without an explicit token", async () => {

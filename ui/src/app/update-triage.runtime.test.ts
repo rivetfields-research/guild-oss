@@ -571,9 +571,9 @@ describe("update triage presentation", () => {
       expect(surface.store.canRetry()).toBe(false);
       await surface.updateComplete;
       expect(surface.querySelector(".chat-group.user")).toBeNull();
-      expect(surface.querySelector<HTMLButtonElement>(".option-card__choice")?.disabled).toBe(
-        false,
-      );
+      // Guild's Chief of Staff hides the startup quick-actions card (a2596c08); the composer stays usable instead.
+      expect(surface.querySelector(".option-card__choice")).toBeNull();
+      expect(surface.store.canSend).toBe(true);
       expect(composer.value).toBe(draft);
 
       composer.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));

@@ -291,7 +291,13 @@ export function SidebarAgentRoster(props: RosterProps) {
                         <span>{card().name}</span>
                       </span>
                     </a>
-                    <span class="sidebar-agent-roster__signals">
+                    {/* A home-session row (the Chief) keeps its badges on its own line, not below it. */}
+                    <span
+                      class={[
+                        "sidebar-agent-roster__signals",
+                        { "sidebar-agent-roster__signals--inline": Boolean(main()) },
+                      ]}
+                    >
                       <Show when={main()} fallback={<TeamSessionSlots {...headerSummary()} />}>
                         {(session) =>
                           renderSidebarSessionIndicators(

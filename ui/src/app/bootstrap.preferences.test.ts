@@ -44,7 +44,8 @@ beforeEach(() => {
         config: { ui: { prefs: { themeMode: "dark", locale: "de" } } },
         entries: {
           "ui.theme": "claw",
-          "ui.themeMode": "light",
+          // Guild's default themeMode is "light", so the profile entry uses "system" to stay distinguishable.
+          "ui.themeMode": "system",
           "ui.railShortcuts": ["route:agents-home"],
         },
       },
@@ -69,11 +70,12 @@ it("uses the viewer's document preferences before hello without loading editable
   expect(runtime.context.gateway.snapshot.phase).not.toBe("connected");
   expect(runtime.context.theme.settings).toMatchObject({
     theme: "claw",
-    themeMode: "light",
+    themeMode: "system",
     locale: "de",
     sidebarEntries: ["route:agents-home"],
   });
-  expect(document.documentElement.dataset.themeMode).toBe("light");
+  // "system" resolves through prefers-color-scheme, which jsdom does not match as light.
+  expect(document.documentElement.dataset.themeMode).toBe("dark");
   expect(runtime.context.runtimeConfig.state.configSnapshot).toBeNull();
   expect(runtime.context.runtimeConfig.state.bootstrapConfig).toMatchObject({
     ui: { prefs: { locale: "de" } },
@@ -84,5 +86,5 @@ it("does not adopt navigation-authenticated preferences for a selected bearer id
   persistSessionToken(loadSettings().gatewayUrl, "synthetic-other-identity");
   runtime = bootstrapApplication();
   expect(runtime.context.runtimeConfig.state.bootstrapConfig).toBeNull();
-  expect(runtime.context.theme.settings.themeMode).not.toBe("light");
+  expect(runtime.context.theme.settings.themeMode).not.toBe("system");
 });

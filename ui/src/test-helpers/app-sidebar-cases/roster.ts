@@ -51,12 +51,15 @@ describe("AppSidebar agent roster", () => {
     const header = sidebar.querySelector(".sidebar-workspace-header");
     expect(header?.querySelector(".sidebar-workspace-header__mark--neutral svg")).not.toBeNull();
     expect(header?.querySelector("img")).toBeNull();
-    expect(header?.textContent).toContain("OpenClaw");
+    // Guild brands the workspace header "Guild" (7863f2ad).
+    expect(header?.textContent).toContain("Guild");
     patchSettings({ theme: "claw" });
     context.theme.refresh();
     await sidebar.updateComplete;
-    expect(header?.querySelector(".sidebar-workspace-header__mark--neutral")).toBeNull();
-    expect(header?.querySelector(".sidebar-workspace-header__mark svg")).not.toBeNull();
+    // Guild shows its neutral mark for every built-in theme, including "claw" (7863f2ad).
+    expect(header?.querySelector(".sidebar-workspace-header__mark--neutral svg")).not.toBeNull();
+    expect(header?.querySelector("img")).toBeNull();
+    expect(header?.textContent).toContain("Guild");
   });
 
   it.each([undefined, "Studio workspace", "   "])(
@@ -76,7 +79,8 @@ describe("AppSidebar agent roster", () => {
           expect(sidebar.querySelector(".sidebar-workspace-header__main")).not.toBeNull(),
         );
         const header = sidebar.querySelector(".sidebar-workspace-header");
-        expect(header?.textContent).toContain(name?.trim() || "OpenClaw");
+        // Guild brands the workspace header "Guild" when no name is configured (7863f2ad).
+        expect(header?.textContent).toContain(name?.trim() || "Guild");
         expect(header?.querySelector(".sidebar-agent-card__avatar")).toBeNull();
         expect(header?.querySelector(".sidebar-workspace-header__mark svg")).not.toBeNull();
         expect(sidebar.querySelector("openclaw-sidebar-agent-card")).toBeNull();
@@ -295,8 +299,9 @@ describe("AppSidebar agent roster", () => {
       "chat",
       expect.objectContaining({ pathname: "/chat/working/recent" }),
     );
+    // Guild brands the workspace header "Guild" (7863f2ad).
     expect(sidebar.querySelector(".sidebar-workspace-header__main")?.textContent).toContain(
-      "OpenClaw",
+      "Guild",
     );
     expect(sidebar.querySelector("openclaw-sidebar-agent-card")).toBeNull();
     sidebar
@@ -346,31 +351,27 @@ describe("AppSidebar agent roster", () => {
     );
     await vi.dynamicImportSettled();
     flush();
-    const menus = sidebar.querySelectorAll(".sidebar-new-session-menu");
-    expect(menus).toHaveLength(1);
-    const trigger = menus[0]!.querySelector(".sidebar-new-session");
-    const options = [...menus[0]!.querySelectorAll<HTMLAnchorElement>('a[role="menuitem"]')];
-    expect(options.map((item) => item.getAttribute("data-value"))).toEqual(agentIds(sidebar));
-    expect(options.map((item) => item.getAttribute("href"))).toEqual(
+    // Guild replaced the rail's team new-session menu with a link in each agent row (c941006c).
+    expect(sidebar.querySelectorAll(".sidebar-new-session-menu")).toHaveLength(0);
+    expect(sidebar.querySelector(".sidebar-rail .sidebar-new-session")).toBeNull();
+    const links = [...sidebar.querySelectorAll<HTMLAnchorElement>(".sidebar-agent-roster__new")];
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(
       agentIds(sidebar).map((id) => `/new?agent=${id}`),
     );
-    expect(options[0]?.textContent).toContain("Harbor");
-    expect(trigger?.getAttribute("aria-expanded")).toBe("false");
-    expect(menus[0]!.querySelector(".sidebar-agent-roster__avatar")).toBeNull();
+    expect(links[0]?.getAttribute("aria-label")).toContain("Harbor");
     for (const view of ["pages", "online", "sessions"] as const) {
-      for (const collapsed of [false, true]) {
-        sidebar.navigationView = view;
-        sidebar.navigationCollapsed = collapsed;
-        await sidebar.updateComplete;
-        expect(sidebar.querySelector(".sidebar-rail .sidebar-new-session")).toBe(trigger);
-        expect(sidebar.querySelectorAll(".sidebar-new-session-menu")).toHaveLength(1);
-        expect(sidebar.querySelector(".sidebar-session-toolbar .sidebar-new-session")).toBeNull();
-      }
+      sidebar.navigationView = view;
+      await sidebar.updateComplete;
+      expect(sidebar.querySelector(".sidebar-session-toolbar .sidebar-new-session")).toBeNull();
     }
-    const retainedOptions = [...menus[0]!.querySelectorAll('a[role="menuitem"]')];
-    expect(retainedOptions).toHaveLength(options.length);
-    retainedOptions.forEach((item, index) => expect(item).toBe(options[index]));
-    expect(menus[0]!.querySelector(".sidebar-agent-roster__avatar")).toBeNull();
+    // The rows remount with the Sessions view, so the links come back in the same group order.
+    await vi.waitFor(() =>
+      expect(
+        [...sidebar.querySelectorAll(".sidebar-agent-roster__new")].map((link) =>
+          link.getAttribute("href"),
+        ),
+      ).toEqual(agentIds(sidebar).map((id) => `/new?agent=${id}`)),
+    );
   });
 
   it.each([undefined, "main"])(

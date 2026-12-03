@@ -33,6 +33,8 @@ export function composerContext(
       branding: resolveThemeBranding(undefined),
       settings: { lobsterPetVisits: true, lobsterPetSounds: false },
       refresh: vi.fn(),
+      // Guild's new-session model control subscribes to theme settings (ui.prefs.simpleModelPicker).
+      subscribe: () => () => {},
     },
   } as unknown as ApplicationContext;
 }

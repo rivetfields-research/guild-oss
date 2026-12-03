@@ -89,6 +89,14 @@ describe("Sessions owner filter", () => {
   it("keeps a single-user title plain and includes sessions without owner metadata", async () => {
     const { sidebar } = await mountOwnerFilter(viewer, undefined, true);
     expect(sidebar.querySelector("#sidebar-session-owner-title")).toBeNull();
+    // Guild's default roster list titles the toolbar "Worker chats" (c941006c).
+    expect(sidebar.querySelector(".sidebar-session-toolbar")?.textContent).toContain(
+      "Worker chats",
+    );
+    // The single-agent session list keeps its plain "Sessions" title.
+    sidebar.sidebarAgentsMode = "chip";
+    await settleLitElement(sidebar);
+    expect(sidebar.querySelector("#sidebar-session-owner-title")).toBeNull();
     expect(sidebar.querySelector(".sidebar-session-toolbar")?.textContent).toContain("Sessions");
     expect(sidebar.querySelectorAll(".sidebar-recent-session[data-session-key]")).toHaveLength(3);
     const query = sidebar.sessionData.sessionListQuery("main");

@@ -732,6 +732,9 @@ html.openclaw-native-macos:not(.openclaw-native-web-chrome) {
 
 .sidebar--unified .sidebar-panel-header {
   display: flex;
+  /* The owner picker wraps to a second line; never shrink the header under it, or the
+     picker spills onto the first worker row (#32). */
+  flex: 0 0 auto;
   flex-wrap: wrap;
   min-height: 32px;
   margin-block-end: 8px;

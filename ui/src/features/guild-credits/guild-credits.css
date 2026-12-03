@@ -127,7 +127,7 @@
   font: inherit;
   color: var(--accent);
   text-decoration: underline;
-  cursor: pointer;
+  cursor: var(--cursor-action);
 }
 /* Choose a plan: one more icon action in the sidebar footer, sized like its neighbours. */
 .guild-upgrade-entry {
@@ -140,7 +140,7 @@
   border-radius: 8px;
   background: transparent;
   color: var(--accent, currentColor);
-  cursor: pointer;
+  cursor: var(--cursor-action);
 }
 .guild-upgrade-entry svg {
   width: 14px;

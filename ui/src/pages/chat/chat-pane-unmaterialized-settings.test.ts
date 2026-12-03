@@ -4,6 +4,7 @@ import { render } from "lit";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import type { GatewaySessionRow, ModelCatalogEntry } from "../../api/types.ts";
+import { guildPresentation } from "../../app/guild-presentation.ts";
 import { sessionsResult } from "../../lib/sessions/session-capability.test-support.ts";
 import type { GatewayRequestHandler } from "../../test-helpers/gateway-client.ts";
 import { createMountedPanes, refreshPane } from "./chat-pane-mounted.test-support.ts";
@@ -20,6 +21,13 @@ import {
 } from "./components/chat-transcript.test-support.ts";
 
 beforeEach(installTranscriptDomMocks);
+// Guild defaults to the short model picker, which has no context-window control; these cases cover the full picker.
+beforeEach(() => {
+  const fullPicker = vi
+    .spyOn(guildPresentation, "simpleModelPickerByDefault")
+    .mockReturnValue(false);
+  return () => fullPicker.mockRestore();
+});
 afterEach(resetTranscriptTestDom);
 
 type Setting = "thinking" | "speed" | "context";

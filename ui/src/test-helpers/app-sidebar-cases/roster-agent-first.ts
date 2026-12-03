@@ -105,6 +105,8 @@ describe("AppSidebar agent roster", () => {
       const header = sidebar.querySelector(
         '[data-agent-group="working"] .sidebar-agent-roster__signals',
       );
+      // Team slots for a group without a home session stay on their own line (#32 keeps only home badges inline).
+      expect(header?.classList.contains("sidebar-agent-roster__signals--inline")).toBe(false);
       expect(header?.querySelectorAll(".session-glyph__ring--queued")).toHaveLength(
         !needsAttention && parentState !== "running" ? 1 : 0,
       );
@@ -479,6 +481,12 @@ describe("AppSidebar agent roster", () => {
           '[data-agent-group="main"] .sidebar-agent-roster__signals .session-glyph__ring',
         ),
       ).not.toBeNull();
+      // #32: the home session's badges sit on the agent row, not alone on a line under it.
+      expect(
+        sidebar
+          .querySelector('[data-agent-group="main"] .sidebar-agent-roster__signals')
+          ?.classList.contains("sidebar-agent-roster__signals--inline"),
+      ).toBe(true);
       expect(sidebar.querySelector('[data-agent-id="main"]')?.getAttribute("aria-current")).toBe(
         "page",
       );
@@ -510,8 +518,9 @@ describe("AppSidebar agent roster", () => {
     const { sidebar, context, sessions } = await mountRoster();
     sidebar.sidebarAgentsMode = "roster";
     await vi.waitFor(() => expect(agentIds(sidebar)).toHaveLength(3));
+    // Guild replaced the rail's team new-session menu with a link in each agent row (c941006c).
     await vi.waitFor(() =>
-      expect(sidebar.querySelectorAll("openclaw-sidebar-new-session-menu")).toHaveLength(1),
+      expect(sidebar.querySelectorAll(".sidebar-agent-roster__new")).toHaveLength(3),
     );
     const store = rosterActivityStore(context);
     await vi.waitFor(() => expect(store.snapshot.loading).toBe(false));
