@@ -191,6 +191,7 @@ export const TOOL_DISPLAY_CONFIG: ToolDisplayConfig = {
     get_goal: displayTool("target", "Get Goal", []),
     create_goal: displayTool("target", "Create Goal", ["objective", "token_budget"]),
     update_goal: displayTool("target", "Update Goal", ["status"]),
+    open_loops: displayTool("listChecks", "Open Loops", ["action", "what", "id", "due"]),
     progress_card: displayTool("listChecks", "Progress Card"),
     ask_user: displayTool("shieldQuestion", "Ask User", ["questions.0.question"]),
     secrets: displayTool("key", "Secrets", ["action", "name", "kind"]),

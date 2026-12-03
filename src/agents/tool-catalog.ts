@@ -204,6 +204,7 @@ const CORE_TOOL_DEFINITIONS: CoreToolDefinition[] = [
     ["get_goal", "Get current thread goal"],
     ["create_goal", "Create a thread goal"],
     ["update_goal", "Complete or block a thread goal"],
+    ["open_loops", "Track the owner's commitments and follow-ups", { profiles: ["coding", "messaging"] }],
     ["progress_card", "Maintain the session progress card"],
     ["catch_up", "Read what workers and schedules did, and what waits on the owner"],
     ["ask_user", ASK_USER_TOOL_DISPLAY_SUMMARY, { profiles: ["coding", "messaging"] }],
