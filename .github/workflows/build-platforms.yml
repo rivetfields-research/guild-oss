@@ -21,7 +21,8 @@ jobs:
   engine:
     name: Pack the engine
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # A cold `pnpm build` takes about 35 minutes on a standard runner.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,8 +33,7 @@ jobs:
       - name: Install pnpm
         run: npm install --global "pnpm@$(node -p 'require("./package.json").packageManager.split("@")[1].split("+")[0]')"
       - name: Install
-        # The repository does not track pnpm-lock.yaml.
-        run: pnpm install --no-frozen-lockfile
+        run: pnpm install --frozen-lockfile
       - name: Build
         run: pnpm build
       - name: Pack
