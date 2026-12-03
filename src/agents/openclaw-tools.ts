@@ -555,11 +555,7 @@ function* createOpenClawToolsSteps(
     ...[createGetGoalTool, createCreateGoalTool, createUpdateGoalTool].map((createTool) =>
       createTool({ ...options, sessionAgentId }),
     ),
-    createOpenLoopsTool({
-      agentSessionKey: options?.agentSessionKey,
-      runSessionKey: options?.runSessionKey,
-      sessionAgentId,
-    }),
+    createOpenLoopsTool({ ...options, sessionAgentId }),
     !resolvedConfig
       ? null
       : createConfiguredSkillWorkshopTool({
