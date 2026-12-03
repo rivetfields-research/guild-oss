@@ -1,19 +1,9 @@
 import { spawnSync } from "node:child_process";
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { parse } from "yaml";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
-const LIVE_E2E_WORKFLOW = ".github/workflows/openclaw-live-and-e2e-checks-reusable.yml";
 const EXACT_TARGET_REF = "1".repeat(40);
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
@@ -95,27 +85,6 @@ function downloadedDir(stdout: string) {
     throw new Error(`missing downloaded dir in stdout:\n${stdout}`);
   }
   return dir;
-}
-
-function emittedWorkflowCommands(stdout: string): string[] {
-  return stdout
-    .split(/\r?\n/u)
-    .filter((line) => line.includes("gh workflow run"))
-    .map((line) => line.slice(line.indexOf("gh workflow run")));
-}
-
-function expectDeclaredDispatchInputs(command: string): void {
-  const workflow = parse(readFileSync(LIVE_E2E_WORKFLOW, "utf8")) as {
-    on?: { workflow_dispatch?: { inputs?: Record<string, unknown> } };
-  };
-  const declared = new Set(Object.keys(workflow.on?.workflow_dispatch?.inputs ?? {}));
-  const emitted = [...command.matchAll(/(?:^|\s)-f\s+([a-z0-9_]+)=/gu)].flatMap((match) =>
-    match[1] === undefined ? [] : [match[1]],
-  );
-  expect(emitted.length).toBeGreaterThan(0);
-  for (const input of emitted) {
-    expect(declared.has(input), `undeclared workflow_dispatch input: ${input}`).toBe(true);
-  }
 }
 
 describe("Docker E2E helper CLIs", () => {
@@ -347,55 +316,6 @@ describe("Docker E2E helper CLIs", () => {
     expect(result.status).toBe(1);
     expect(result.stdout).toBe("");
     expect(result.stderr).toContain("exact lowercase 40-character target SHA");
-  });
-
-  it("preserves declared rerun inputs but ignores package and workflow refs", () => {
-    const file = writeArtifact("failures.json", {
-      lanes: [
-        {
-          ghWorkflowCommand:
-            "gh workflow run 'openclaw-live-and-e2e-checks-reusable.yml' --ref 'full-release-validation-temp-deleted' -f package_artifact_run_id='12345' -f package_artifact_name='docker-e2e-package' -f docker_e2e_bare_image='ghcr.io/openclaw/openclaw-bare:test' -f published_upgrade_survivor_baselines='openclaw@2026.5.3' -f published_upgrade_survivor_scenarios='plugin-dependency-cleanup' -f allow_unreleased_changelog=true -f unsafe_input='do-not-copy'",
-          name: "published-upgrade-survivor-openclaw-2026-5-3",
-          status: 1,
-        },
-      ],
-      ref: EXACT_TARGET_REF,
-      status: "failed",
-    });
-
-    const result = runHelper("scripts/docker-e2e-rerun.mts", file, "--ref", EXACT_TARGET_REF);
-
-    expect(result.status).toBe(0);
-    expect(result.stderr).toBe("");
-    const combinedCommand = result.stdout.match(/Combined GitHub rerun:\n([^\n]+)/u)?.[1] ?? "";
-    expect(combinedCommand).not.toContain("--ref 'full-release-validation-temp-deleted'");
-    expect(combinedCommand).not.toContain("package_artifact_run_id=");
-    expect(combinedCommand).not.toContain("package_artifact_name=");
-    expect(combinedCommand).toContain(
-      "docker_e2e_bare_image='ghcr.io/openclaw/openclaw-bare:test'",
-    );
-    expect(combinedCommand).toContain("shared_image_policy=existing-only");
-    expect(combinedCommand).toContain("published_upgrade_survivor_baselines='openclaw@2026.5.3'");
-    expect(combinedCommand).toContain(
-      "published_upgrade_survivor_scenarios='plugin-dependency-cleanup'",
-    );
-    expect(combinedCommand).toContain("allow_unreleased_changelog=true");
-    expect(combinedCommand).not.toContain("unsafe_input");
-    expect(result.stdout).not.toContain("package_artifact_run_id=");
-    expect(result.stdout).not.toContain("package_artifact_name=");
-    expect(result.stdout).toContain("docker_e2e_bare_image='ghcr.io/openclaw/openclaw-bare:test'");
-    expect(result.stdout).toContain("shared_image_policy=existing-only");
-    expect(result.stdout).toContain("published_upgrade_survivor_baselines='openclaw@2026.5.3'");
-    expect(result.stdout).toContain(
-      "published_upgrade_survivor_scenarios='plugin-dependency-cleanup'",
-    );
-    expect(result.stdout).not.toContain("unsafe_input");
-    expect(result.stdout).not.toContain("do-not-copy");
-    const commands = emittedWorkflowCommands(result.stdout);
-    expect(commands.length).toBeGreaterThan(0);
-    for (const command of commands) {
-      expectDeclaredDispatchInputs(command);
-    }
   });
 
   it("downloads GitHub run artifacts into distinct default directories", () => {

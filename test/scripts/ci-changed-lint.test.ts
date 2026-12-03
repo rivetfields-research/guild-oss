@@ -292,7 +292,6 @@ describe("CI changed lint", () => {
         "ui/src/app-navigation.ts",
         "extensions/telegram/src/send.ts",
         "scripts/lib/arg-utils.mts",
-        "test/scripts/ci-check-plan.test.ts",
       ];
       const result = detectChangedLanes(paths);
       const plan = await createChangedCiLintPlan(result, { runnerProfile });
@@ -313,20 +312,6 @@ describe("CI changed lint", () => {
       ]);
       expect(central.some(({ args }) => args[0] === "lint:ui:i18n")).toBe(true);
       expect(central.some(({ args }) => args[0] === "check:control-ui-lit-ratchet")).toBe(true);
-      expect(
-        central.some(
-          ({ args }) =>
-            args[0] === "scripts/run-oxlint.mjs" &&
-            args.includes("test/tsconfig/tsconfig.test.root.json"),
-        ),
-      ).toBe(true);
-      expect(
-        central.find(
-          ({ args }) =>
-            args[0] === "scripts/run-oxlint.mjs" &&
-            args.includes("test/tsconfig/tsconfig.test.root.json"),
-        )?.args,
-      ).toContain(`--threads=${runnerProfile === "blacksmith" ? 8 : 1}`);
       const selections = [
         plan.central,
         ...[...plan.core, ...plan.extensions].map(

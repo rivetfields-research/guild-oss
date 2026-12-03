@@ -552,8 +552,6 @@ describe("CI changed Node test plan", () => {
     ]);
 
     const sourceInventories = [
-      "test/scripts/pr-wrapper-source-closure.test.ts",
-      "test/scripts/pr-worktree-provision.test.ts",
       "test/scripts/eager-import-closure.test.ts",
       "test/scripts/update-restart-module-outcome.test.ts",
       "test/scripts/type-suppression-inventory.test.ts",
@@ -696,18 +694,8 @@ describe("CI changed Node test plan", () => {
       expected: ["test/vitest-pr-exempt-retention.test.ts"],
     },
     {
-      changedPath: "src/plugins/plugin-instance.ts",
-      expected: [
-        "test/scripts/eager-import-closure.test.ts",
-        "test/scripts/pr-worktree-provision.test.ts",
-      ],
-    },
-    {
       changedPath: "scripts/e2e/lib/upgrade-survivor/run.sh",
-      expected: [
-        "test/scripts/package-acceptance-workflow.test.ts",
-        "test/scripts/upgrade-survivor-missing-load-path.test.ts",
-      ],
+      expected: ["test/scripts/upgrade-survivor-missing-load-path.test.ts"],
     },
   ])(
     "retains explicit policy guards for $changedPath in automatic CI",

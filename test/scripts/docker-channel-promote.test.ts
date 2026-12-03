@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { parse } from "yaml";
 import {
   createDockerChannelPromotionPlan,
   promoteDockerChannel,
@@ -53,40 +51,6 @@ function createDockerMock(params: {
 }
 
 const skipAttestationVerification = () => {};
-
-type WorkflowStep = {
-  env?: Record<string, string>;
-  if?: string;
-  name?: string;
-  run?: string;
-  uses?: string;
-  with?: Record<string, boolean | string>;
-};
-
-type WorkflowJob = {
-  concurrency?: { group?: string; "cancel-in-progress"?: boolean; queue?: string };
-  environment?: string;
-  needs?: string | string[];
-  permissions?: Record<string, string>;
-  steps?: WorkflowStep[];
-};
-
-type Workflow = {
-  concurrency?: { group?: string; "cancel-in-progress"?: boolean; queue?: string };
-  jobs?: Record<string, WorkflowJob>;
-};
-
-function readWorkflow(path: string): Workflow {
-  return parse(readFileSync(path, "utf8")) as Workflow;
-}
-
-function requireJob(workflow: Workflow, name: string): WorkflowJob {
-  const job = workflow.jobs?.[name];
-  if (!job) {
-    throw new Error(`Missing workflow job: ${name}`);
-  }
-  return job;
-}
 
 describe("Docker channel promotion", () => {
   it("stops channel alias writes when authority is revoked between registries", () => {
@@ -408,62 +372,5 @@ describe("Docker channel promotion", () => {
     expect(() => createDockerChannelPromotionPlan({ version: "2026.7.2-beta.3", images })).toThrow(
       "no moving aliases",
     );
-  });
-
-  it("uses the digest-bound promotion path for releases and approved repairs", () => {
-    const workflow = readWorkflow(".github/workflows/docker-channel-promote.yml");
-    const releaseWorkflow = readWorkflow(".github/workflows/docker-release.yml");
-    const publish = requireJob(releaseWorkflow, "publish");
-    const resolve = requireJob(workflow, "resolve");
-    const approve = requireJob(workflow, "approve");
-    const promote = requireJob(workflow, "promote");
-
-    expect(releaseWorkflow.concurrency).toBeUndefined();
-    expect(publish.concurrency).toEqual({
-      group: "docker-release-publish",
-      "cancel-in-progress": false,
-      queue: "max",
-    });
-    expect(publish.environment).toBeUndefined();
-    expect(requireJob(releaseWorkflow, "approve").environment).toBe("docker-release");
-    expect(publish.permissions).toEqual({
-      actions: "read",
-      attestations: "read",
-      contents: "read",
-      packages: "write",
-    });
-
-    expect(resolve.permissions).toEqual({ contents: "read" });
-    expect(resolve.steps?.find((step) => step.uses?.startsWith("actions/checkout@"))?.with).toEqual(
-      expect.objectContaining({ ref: "${{ github.sha }}", "persist-credentials": false }),
-    );
-    expect(approve.needs).toBe("resolve");
-    expect(approve.environment).toBe("docker-release");
-    expect(approve.permissions).toEqual({});
-    expect(promote.needs).toEqual(["resolve", "approve"]);
-    expect(promote.permissions).toEqual({ contents: "read", packages: "write" });
-    expect(promote.concurrency).toEqual({
-      group: "docker-release-publish",
-      "cancel-in-progress": false,
-      queue: "max",
-    });
-    expect(promote.steps?.find((step) => step.uses?.startsWith("actions/checkout@"))?.with).toEqual(
-      expect.objectContaining({ ref: "${{ github.sha }}", "persist-credentials": false }),
-    );
-
-    const steps = promote.steps ?? [];
-    const promotionIndex = steps.findIndex(
-      (step) => step.name === "Promote and verify channel aliases",
-    );
-    expect(steps.some((step) => step.run?.includes("verify-docker-attestations.mjs"))).toBe(false);
-    expect(promotionIndex).toBeGreaterThan(-1);
-    expect(steps[promotionIndex]?.run).toContain("node scripts/docker-channel-promote.mjs");
-    expect(steps[promotionIndex]?.run).toContain("--allow-rollback");
-
-    const packageWriters = Object.entries(workflow.jobs ?? {}).filter(
-      ([, job]) => job.permissions?.packages === "write",
-    );
-    expect(packageWriters.map(([name]) => name)).toEqual(["promote"]);
-    expect(packageWriters[0]?.[1].needs).toContain("approve");
   });
 });

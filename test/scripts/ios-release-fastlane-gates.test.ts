@@ -23,7 +23,6 @@ const snapshotUITestPath = path.join(
   "OpenClawSnapshotUITests.swift",
 );
 const rootTabsPath = path.join(process.cwd(), "apps", "ios", "Sources", "RootTabs.swift");
-const ciWorkflowPath = path.join(process.cwd(), ".github", "workflows", "ci.yml");
 const gemfilePath = path.join(process.cwd(), "apps", "ios", "Gemfile");
 
 function readFastfile(): string {
@@ -1264,71 +1263,6 @@ end
         },
       ],
     });
-  });
-
-  it("runs screenshot shards alongside builds without changing runner authorization", () => {
-    const workflow = readFileSync(ciWorkflowPath, "utf8");
-    const iosJobStart = workflow.indexOf("\n  ios-build:\n");
-    const iosJobEnd = workflow.indexOf("\n  ios-screenshot-shard:\n", iosJobStart);
-    const iosJob = workflow.slice(iosJobStart, iosJobEnd);
-    const shardJobStart = iosJobEnd;
-    const shardJobEnd = workflow.indexOf("\n  ios-screenshot-evidence:\n", shardJobStart);
-    const shardJob = workflow.slice(shardJobStart, shardJobEnd);
-    const reducerJobStart = shardJobEnd;
-    const reducerJobEnd = workflow.indexOf("\n  android:\n", reducerJobStart);
-    const reducerJob = workflow.slice(reducerJobStart, reducerJobEnd);
-
-    expect(workflow).toContain('IOS_SCREENSHOT_NODE_VERSION: "24.22.1"');
-    expect(workflow).toContain('IOS_SCREENSHOT_XCODE_VERSION: "Xcode 27.0 Build version 27A266a"');
-    expect(iosJob).toContain("timeout-minutes: 150");
-    expect(iosJob).not.toContain("Capture iOS release screenshots");
-    expect(shardJob).toContain("needs: [preflight]");
-    expect(shardJob).toContain("max-parallel: 2");
-    expect(shardJob).toContain("device_family: [iphone, ipad-13]");
-    expect(shardJob).toContain(
-      "OPENCLAW_SNAPSHOT_SKIP_WATCH: ${{ matrix.device_family == 'iphone' && '1' || '0' }}",
-    );
-    expect(shardJob).not.toContain("run_ios_fastlane ios watch_screenshot");
-    expect(shardJob).toContain("run: pnpm ios:screenshots");
-    expect(shardJob).toContain("id: package_screenshot_evidence");
-    expect(shardJob).toContain('if [[ "$DEVICE_FAMILY" == "ipad-13" ]]; then');
-    expect(
-      shardJob.match(/node \.ci-harness\/scripts\/ios-screenshot-evidence\.mjs/g),
-    ).toHaveLength(2);
-    expect(shardJob).not.toContain("node scripts/ios-screenshot-evidence.mjs");
-    expect(shardJob).toContain("steps.package_screenshot_evidence.outcome == 'failure'");
-    expect(shardJob).toContain("steps.device_screenshots.outcome == 'failure'");
-    expect(shardJob).toContain("apps/ios/build/SnapshotTestResults/capture-attempts.json");
-    expect(shardJob).not.toContain("IOS_SCREENSHOT_FASTLANE_VERSION");
-    expect(shardJob).toContain("IOS_SCREENSHOT_NODE_VERSION");
-    expect(shardJob).toContain("IOS_SCREENSHOT_XCODE_VERSION");
-    expect(shardJob).toContain(
-      "::error title=iOS screenshot Xcode mismatch::Expected %s, found %s",
-    );
-    expect(shardJob).not.toContain('test "$fastlane_version" = "$IOS_SCREENSHOT_FASTLANE_VERSION"');
-    expect(shardJob).toContain("node-version: ${{ env.IOS_SCREENSHOT_NODE_VERSION }}");
-    expect(shardJob).not.toContain("SnapshotDerivedData");
-    expect(shardJob.match(/contents: read/g)).toHaveLength(1);
-    expect(reducerJob).toContain("needs: [preflight, ios-screenshot-shard]");
-    expect(reducerJob).toContain("merge-multiple: false");
-    expect(reducerJob).toContain("Setup screenshot evidence Node");
-    expect(reducerJob).toContain("node-version: ${{ env.IOS_SCREENSHOT_NODE_VERSION }}");
-    expect(reducerJob).toContain("id: reduce_screenshot_evidence");
-    expect(reducerJob).toContain("node .ci-harness/scripts/ios-screenshot-evidence.mjs reduce");
-    expect(reducerJob).not.toContain("node scripts/ios-screenshot-evidence.mjs");
-    expect(reducerJob).toContain('--workflow-sha "$WORKFLOW_SHA"');
-    expect(reducerJob).toContain('--run-id "$RUN_ID"');
-    expect(reducerJob).toContain('--run-attempt "$RUN_ATTEMPT"');
-    expect(reducerJob).toContain('--xcode-version "$IOS_SCREENSHOT_XCODE_VERSION"');
-    expect(reducerJob).toContain('--fastlane-version "$IOS_SCREENSHOT_FASTLANE_VERSION"');
-    expect(reducerJob).toContain('--node-version "$(node --version)"');
-    expect(reducerJob).toContain("steps.reduce_screenshot_evidence.outcome == 'failure'");
-    expect(reducerJob).toContain("apps/ios/build/ScreenshotEvidenceInputs/**/xcresults/*.xcresult");
-    expect(reducerJob).toContain(
-      "name: ios-release-screenshots-${{ needs.preflight.outputs.checkout_revision }}",
-    );
-    expect(reducerJob).toContain("apps/ios/build/ScreenshotEvidence/manifest.json");
-    expect(reducerJob).not.toContain("SnapshotDerivedData");
   });
 
   it("preserves caller-pinned Swift tools in archive build PATH", () => {

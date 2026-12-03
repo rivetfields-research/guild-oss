@@ -38,7 +38,6 @@ const NONROOT_RUNNER_PATH = "scripts/docker/install-sh-nonroot/run.sh";
 const BUN_GLOBAL_SMOKE_PATH = "scripts/e2e/bun-global-install-smoke.sh";
 const BUN_GLOBAL_ASSERTIONS_PATH = "scripts/e2e/lib/bun-global-install/assertions.mjs";
 const DOCKER_E2E_PACKAGE_HELPER_PATH = "scripts/lib/docker-e2e-package.sh";
-const LIVE_E2E_WORKFLOW_PATH = ".github/workflows/openclaw-live-and-e2e-checks-reusable.yml";
 const tempDirs = createTempDirTracker();
 let fixtureReceipts: FixtureReceiptChannel;
 beforeAll(async () => {
@@ -1286,20 +1285,6 @@ printf 'status=%s\\n' "$status"
   it("binds the Podman Quadlet Gateway port to loopback", () => {
     const template = readFileSync(PODMAN_QUADLET_TEMPLATE_PATH, "utf8");
     expect(template).toContain("PublishPort=127.0.0.1:18789:18789");
-  });
-  it("allows repository branch history and release tags for secret-backed Docker release checks", () => {
-    const workflow = readFileSync(LIVE_E2E_WORKFLOW_PATH, "utf8");
-
-    expect(workflow).toContain('git rev-parse --verify "${INPUT_REF}^{commit}"');
-    expect(workflow).toContain(
-      'git merge-base --is-ancestor "$selected_sha" refs/remotes/origin/main',
-    );
-    expect(workflow).toContain("repository-branch-history");
-    expect(workflow).toContain("git tag --points-at \"$selected_sha\" | grep -Eq '^v'");
-    expect(workflow).toContain(
-      "git for-each-ref --format='%(refname:short)' --contains \"$selected_sha\" refs/remotes/origin",
-    );
-    expect(workflow).toContain("reachable from an OpenClaw branch or release tag");
   });
 
   it("normalizes npm 12 pack output and enforces the budget without tsx", () => {

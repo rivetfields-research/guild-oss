@@ -407,7 +407,6 @@ function createClawHubEvidenceWriter(options: ProducerOptions) {
         SOURCE_PATH,
         "scripts/e2e/parallels-npm-update-smoke.sh",
         "scripts/e2e/parallels/npm-update-smoke.ts",
-        "test/scripts/release-candidate-checklist.test.ts",
       ],
     },
   });

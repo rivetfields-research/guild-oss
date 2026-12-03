@@ -27,7 +27,6 @@ vi.mock(import("../../scripts/lib/ci-node-test-plan.mts"), async (importOriginal
         includePatterns: [
           "packages/media-core/src/mime.test.ts",
           "test/scripts/update-restart-module-outcome.test.ts",
-          "test/scripts/ci-workflow-guards.test.ts",
         ],
       };
       return profile === "hybrid-hosted"

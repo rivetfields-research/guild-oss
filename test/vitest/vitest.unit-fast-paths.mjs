@@ -133,7 +133,6 @@ export const forcedUnitFastTestFiles = [
   "src/test-utils/temp-home.test.ts",
   "src/utils.test.ts",
   "src/version.test.ts",
-  "test/scripts/pr-ci-sweeper.reopen-timer.test.ts",
 ];
 const forcedUnitFastTestFileSet = new Set(forcedUnitFastTestFiles);
 const unitFastCandidateExactFiles = [...pluginSdkLightTestFiles, ...commandsLightTestFiles];
@@ -147,24 +146,16 @@ const ownerRoutedUnitTestPatterns = [
   ...cliProcessTestFiles,
   // Planner inventory proofs retain their tooling timing and worker policy
   // when their source and fixtures are split across ownership files.
-  "test/scripts/ci-changed-node-test-plan.test.ts",
   "test/scripts/ci-changed-node-test-plan.config-fallback.test.ts",
   "test/scripts/ci-changed-node-test-plan.dependency-hubs.test.ts",
   "test/scripts/ci-changed-node-test-plan.dependency-inputs.test.ts",
   "test/scripts/ci-changed-node-test-plan.policy.test.ts",
-  "test/scripts/ci-changed-node-test-plan.process-owners.test.ts",
   "test/scripts/ci-changed-node-test-plan.source-owners.test.ts",
   // Real Git process-tree fixtures stay in tooling even when their
   // subprocess harness moves into shared test support.
-  "test/scripts/ci-git-owner.test.ts",
-  "test/scripts/openclaw-performance-git-lifecycle.test.ts",
-  "test/scripts/plugin-release-git-lifecycle.test.ts",
-  "test/scripts/release-workflow-git-lifecycle.test.ts",
   // Release orchestration executes real CLI subprocesses through shared fixtures.
   "test/scripts/release-stable.test.ts",
   "test/scripts/release-stable-post.test.ts",
-  "test/scripts/ci-linux-git.test.ts",
-  "test/scripts/ci-platform-checkout.test.ts",
   // Detached handoff and service-manager fixtures retain their infra owner when shared.
   "src/infra/update-managed-service-handoff-lifecycle.test.ts",
   "src/infra/update-managed-service-handoff-native-lifecycle.test.ts",

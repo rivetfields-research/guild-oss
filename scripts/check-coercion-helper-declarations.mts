@@ -281,13 +281,6 @@ const EXCEPTIONAL_COERCION_HELPER_CARVE_OUTS = [
     reason: "Plain-Node shared helper serves MJS and E2E callers without package resolution.",
   },
   {
-    file: "scripts/pr-lib/process-group-runner.mjs",
-    name: "toError",
-    kind: "function",
-    reason:
-      "Bootstrap process supervisor preserves fallback errors without workspace dependencies.",
-  },
-  {
     file: "scripts/lib/bounded-response.mjs",
     name: "toLintErrorObject",
     kind: "function",

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 let execGhReadAsync: typeof import("../../scripts/lib/plain-gh.mjs").execGhReadAsync;
 let execPlainGhAsync: typeof import("../../scripts/lib/plain-gh.mjs").execPlainGhAsync;
-let execPrGhAsync: typeof import("../../scripts/pr-lib/github.mjs").execPrGhAsync;
+let execPrGhAsync: typeof import("../../scripts/lib/github.mjs").execPrGhAsync;
 
 const transport = vi.hoisted(() => ({ spawn: vi.fn() }));
 vi.mock("node:child_process", async (importOriginal) => ({
@@ -31,7 +31,7 @@ const env = { PATH: "/fixture", OPENCLAW_GH_BIN: process.execPath, GH_TOKEN: "fi
 beforeEach(async () => {
   vi.resetModules();
   ({ execGhReadAsync, execPlainGhAsync } = await import("../../scripts/lib/plain-gh.mjs"));
-  ({ execPrGhAsync } = await import("../../scripts/pr-lib/github.mjs"));
+  ({ execPrGhAsync } = await import("../../scripts/lib/github.mjs"));
   requests = [];
   transport.spawn.mockImplementation((file, args, options) => {
     const child = Object.assign(new EventEmitter(), {

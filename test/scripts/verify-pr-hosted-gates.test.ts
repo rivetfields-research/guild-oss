@@ -9,7 +9,6 @@ import {
   HOSTED_GATE_MAX_AGE_HOURS,
   loadPullRequestCommitShas,
   main,
-  notApplicableScheduledHostedWorkflows,
   parseArgs,
   parseWorkflowRunPage,
   SCHEDULED_HOSTED_WORKFLOWS,
@@ -279,27 +278,6 @@ describe("verify-pr-hosted-gates", () => {
     } finally {
       rmSync(targetRoot, { force: true, recursive: true });
     }
-  });
-
-  it("derives hosted-gate applicability from declared workflow path filters", () => {
-    expect(notApplicableScheduledHostedWorkflows([".github/workflows/ci.yml"])).toEqual([
-      "Blacksmith Testbox",
-      "Blacksmith ARM Testbox",
-      "Blacksmith Build Artifacts Testbox",
-    ]);
-    expect(
-      notApplicableScheduledHostedWorkflows([".github/actions/setup-node-env/action.yml"]),
-    ).toEqual([]);
-    expect(
-      notApplicableScheduledHostedWorkflows(["test/e2e/qa-lab/runtime/script-evidence.ts"]),
-    ).toEqual([
-      "Blacksmith Testbox",
-      "Blacksmith ARM Testbox",
-      "Blacksmith Build Artifacts Testbox",
-    ]);
-    expect(notApplicableScheduledHostedWorkflows(["CHANGELOG.md"])).toEqual(
-      SCHEDULED_HOSTED_WORKFLOWS,
-    );
   });
 
   it("requires an authoritative ARM run when declared workflow paths apply", () => {

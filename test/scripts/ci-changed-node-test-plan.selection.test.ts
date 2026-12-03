@@ -13,8 +13,6 @@ it.each(["added", "renamed", "deleted", "import-edge"])(
     const cwd = tempDirs.make("node-source-inventory-");
     const source = "src/infra/new-module.ts";
     const guards = [
-      "test/scripts/pr-wrapper-source-closure.test.ts",
-      "test/scripts/pr-worktree-provision.test.ts",
       "test/scripts/eager-import-closure.test.ts",
       "test/scripts/update-restart-module-outcome.test.ts",
       "test/scripts/type-suppression-inventory.test.ts",

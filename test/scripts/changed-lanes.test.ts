@@ -964,7 +964,6 @@ describe("scripts/changed-lanes", () => {
         [
           "src/agents/agent-tools.ts",
           ".agents/skills/openclaw-changelog-update/scripts/verify-release-notes.mjs",
-          ".github/workflows/full-release-validation.yml",
           "test/vitest/vitest.database-worker-core-paths.mjs",
         ],
         { PATH: "/usr/bin" },

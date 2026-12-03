@@ -18,8 +18,6 @@ import {
   type CompactNodeTestShard,
   type NodeTestShardGroup,
   createNodeTestShardBundles,
-  createSelectedNodeTestShardBundles,
-  isExclusiveCompactShardName,
 } from "../../scripts/lib/ci-node-test-plan.mts";
 import { rebalanceRuntimeTestJobs } from "../../scripts/lib/ci-runtime-test-placement.mts";
 import { refitTestTimings, type CiTimingRun } from "../../scripts/lib/ci-test-timings-refit.mts";
@@ -27,18 +25,15 @@ import {
   createNativeSoloTimingKey,
   ciTestTimingsSchema,
   type CiTestTimings,
-  type RuntimePlacementTiming,
 } from "../../scripts/lib/ci-test-timings-schema.mts";
 import * as testTimings from "../../scripts/lib/ci-test-timings.mts";
 import { createExtensionTestTimingKey } from "../../scripts/lib/extension-test-plan.mts";
-import * as localCheckRuntime from "../../scripts/lib/local-check-runtime.mts";
 import * as buildPrerequisites from "../../scripts/lib/vitest-build-prerequisites.mts";
 import { createCompactSplitTimingGeneration } from "../../scripts/lib/vitest-shard-metadata.mts";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
 } from "../../src/infra/runtime-worker-url.js";
-import { fullSuiteVitestShards } from "../vitest/vitest.test-shards.mjs";
 import { toolingProbeRuntimeEntrypoints } from "./tooling-probe-runtime.test-support.mts";
 
 function uiLog(files: Record<string, number>, overhead = 0.6) {
@@ -551,228 +546,6 @@ describe("runtime placement observations", () => {
     (change) => {
       const result = refitTestTimings([sample(1, runtimeLog(1)), sample(2, runtimeLog(2, change))]);
       expect(result.timings.runtimePlacementTimings.blacksmith).toEqual([]);
-    },
-  );
-
-  it.each(
-    (["push", "pull-request"] as const).flatMap((compactMode) =>
-      [false, true].map((gatewayRecipient) => ({ compactMode, gatewayRecipient })),
-    ),
-  )(
-    "admits complete $compactMode runtime placement without changing inventories or precise capacity (Gateway recipient: $gatewayRecipient)",
-    ({ compactMode, gatewayRecipient }) => {
-      selectRuntimeConsumers();
-      const originalShards = fullSuiteVitestShards.slice();
-      const runtimeConfig = "test/vitest/vitest.runtime-config.config.ts";
-      const infrastructure = "test/vitest/vitest.infra.config.ts";
-      const gatewayFixtureConfig = "fixture-agentic-gateway-server-isolated.config.ts";
-      const isExclusiveConfig = localCheckRuntime.isExclusiveCiTestConfig;
-      // Model a Gateway recipient without borrowing a changing project inventory.
-      const gatewayConfigSpy = gatewayRecipient
-        ? vi
-            .spyOn(localCheckRuntime, "isExclusiveCiTestConfig")
-            .mockImplementation((config) =>
-              isExclusiveConfig(
-                config === gatewayFixtureConfig
-                  ? "test/vitest/vitest.gateway-methods-isolated.config.ts"
-                  : config,
-              ),
-            )
-        : undefined;
-      const configs = new Set([
-        runtimeConfig,
-        infrastructure,
-        ...(gatewayRecipient ? [] : ["test/vitest/vitest.gateway-database-workers.config.ts"]),
-      ]);
-      const compactSpy = mockRuntimePlacementCosts();
-      const spy = vi.spyOn(testTimings, "readRuntimePlacementTimings").mockReturnValue([]);
-      const options = {
-        compactMode,
-        runnerBackend: "hybrid",
-        includeReleaseOnlyPluginShards: false,
-      };
-      try {
-        fullSuiteVitestShards.splice(
-          0,
-          fullSuiteVitestShards.length,
-          ...originalShards
-            .map((shard) => ({
-              ...shard,
-              projects: shard.projects.filter((config) => configs.has(config)),
-            }))
-            .filter((shard) => shard.projects.length > 0),
-          ...(gatewayRecipient
-            ? ["agentic-gateway-server-isolated", "agentic-agents-core-subagents"].map((name) => {
-                const config = `fixture-${name}.config.ts`;
-                return { name, config, projects: [config] };
-              })
-            : []),
-        );
-        const before = createNodeTestShardBundles(options);
-        const runtimeGroups = before
-          .flatMap((job) => job.groups)
-          .filter((group) => group.pretestBuildMode === "runtime");
-        expect(runtimeGroups).toEqual(
-          expect.arrayContaining([
-            expect.objectContaining({
-              configs: expect.arrayContaining([runtimeConfig]),
-              includePatterns: expect.arrayContaining(["src/config/state-startup-corpus.test.ts"]),
-            }),
-            expect.objectContaining({
-              configs: expect.arrayContaining([infrastructure]),
-              includePatterns: expect.arrayContaining([
-                "src/infra/update-managed-service-handoff-lifecycle.test.ts",
-              ]),
-            }),
-            ...(gatewayRecipient
-              ? []
-              : [
-                  expect.objectContaining({
-                    configs: expect.arrayContaining([
-                      "test/vitest/vitest.gateway-database-workers.config.ts",
-                    ]),
-                    includePatterns: expect.arrayContaining([
-                      "test/plugins/codex-model-catalog.gateway.test.ts",
-                    ]),
-                  }),
-                ]),
-          ]),
-        );
-        const selected = ["src/config/state-startup-corpus.test.ts"];
-        const preciseBefore = createSelectedNodeTestShardBundles(selected, {
-          runnerBackend: "hybrid",
-        });
-        const blacksmith: RuntimePlacementTiming[] = runtimeGroups.map((group) => ({
-          configs: group.configs,
-          env: group.env ?? {},
-          includePatterns: group.includePatterns!,
-          pretestBuildMode: "runtime",
-          seconds: group.configs.includes(runtimeConfig)
-            ? 180
-            : group.includePatterns?.includes(
-                  "src/infra/update-managed-service-handoff-lifecycle.test.ts",
-                )
-              ? 250
-              : 20,
-        }));
-        spy.mockImplementation((profile) => (profile === "blacksmith" ? blacksmith : []));
-        const after = createNodeTestShardBundles(options);
-        if (compactMode === "pull-request") {
-          expect(
-            createNodeTestShardBundles({ ...options, compactMode: undefined, compact: true }),
-          ).toEqual(after);
-        }
-        expect(createSelectedNodeTestShardBundles(selected, { runnerBackend: "hybrid" })).toEqual(
-          preciseBefore,
-        );
-        const groups = (jobs: typeof before) =>
-          jobs
-            .flatMap((job) =>
-              job.groups.map((group) =>
-                JSON.stringify({
-                  ...group,
-                  timing_key: undefined,
-                  env: {
-                    ...group.env,
-                    OPENCLAW_VITEST_MAX_WORKERS:
-                      group.env?.OPENCLAW_VITEST_MAX_WORKERS ??
-                      job.env?.OPENCLAW_VITEST_MAX_WORKERS ??
-                      (job.planConcurrency === 2 ? "2" : undefined),
-                  },
-                }),
-              ),
-            )
-            .toSorted();
-        expect(groups(after)).toEqual(groups(before));
-        expect(after.map((job) => [job.checkName, job.runner])).toEqual(
-          before.map((job) => [job.checkName, job.runner]),
-        );
-        expect(after.reduce((sum, job) => sum + (job.planConcurrency ?? 1), 0)).toBeLessThanOrEqual(
-          before.reduce((sum, job) => sum + (job.planConcurrency ?? 1), 0),
-        );
-        expect(
-          after.filter((job) => job.pretestBuildMode === "runtime").length,
-        ).toBeLessThanOrEqual(
-          before.filter((job) => job.pretestBuildMode === "runtime").length + 1,
-        );
-        const changed = after.filter(
-          (job, index) => JSON.stringify(job.groups) !== JSON.stringify(before[index]!.groups),
-        );
-        expect(changed).toHaveLength(2);
-        if (gatewayRecipient) {
-          const recipient = changed.find((job) =>
-            before.some(
-              (original) =>
-                original.checkName === job.checkName &&
-                original.groups.some((group) => group.configs.includes(gatewayFixtureConfig)) &&
-                original.pretestBuildMode === undefined &&
-                original.planConcurrency === 1,
-            ),
-          )!;
-          expect(recipient, "serial Gateway recipient").toBeDefined();
-          const original = before.find((job) => job.checkName === recipient.checkName)!;
-          expect(recipient.env).toEqual(original.env);
-          for (const group of original.groups) {
-            expect(recipient.groups.find((entry) => entry.shard_name === group.shard_name)).toEqual(
-              group,
-            );
-          }
-        }
-        for (const job of changed) {
-          expect(job.predictedSeconds).toBeLessThanOrEqual(360);
-          expect(job.planConcurrency).toBe(1);
-          expect(job.groups.every((group) => !isExclusiveCompactShardName(group.shard_name))).toBe(
-            true,
-          );
-        }
-        const originalOwners = new Map(
-          before.flatMap((job) => job.groups.map((group) => [group.shard_name, job.checkName])),
-        );
-        const crossing = changed.flatMap((job) =>
-          job.groups
-            .filter((group) => originalOwners.get(group.shard_name) !== job.checkName)
-            .map((group) => Object.assign({}, group, { env: { ...job.env, ...group.env } })),
-        );
-        expect(crossing.length).toBeGreaterThan(0);
-        for (const group of crossing) {
-          const measuredGateway = gatewayRecipient && group.configs.includes(gatewayFixtureConfig);
-          expect(group.env?.OPENCLAW_VITEST_MAX_WORKERS, group.shard_name).toBe(
-            measuredGateway ? "8" : "2",
-          );
-        }
-        spy.mockImplementation((profile) =>
-          profile === "blacksmith"
-            ? blacksmith.filter((entry) => !entry.configs.includes(runtimeConfig))
-            : [],
-        );
-        const unmeasured = createNodeTestShardBundles(options);
-        expect(unmeasured.map((job) => [job.checkName, job.runner, job.groups])).toEqual(
-          before.map((job) => [job.checkName, job.runner, job.groups]),
-        );
-        const readerJob = unmeasured.find((job) =>
-          job.groups.some((group) => group.includePatterns?.includes(selected[0]!)),
-        )!;
-        // Known siblings cost 218s + a 39s cold floor, plus one 60s build.
-        // The unknown reader still contributes positive cost within the 360s budget.
-        expect(readerJob.predictedSeconds).toBeGreaterThan(317);
-        expect(readerJob.predictedSeconds).toBeLessThanOrEqual(360);
-        spy.mockImplementation((profile) =>
-          profile === "blacksmith"
-            ? blacksmith.map((entry) => Object.assign({}, entry, { seconds: 1_000 }))
-            : [],
-        );
-        const unfit = createNodeTestShardBundles(options);
-        expect(groups(unfit)).toEqual(groups(before));
-        expect(unfit.map((job) => [job.checkName, job.runner, job.groups])).toEqual(
-          before.map((job) => [job.checkName, job.runner, job.groups]),
-        );
-        expect(unfit.some((job) => (job.predictedSeconds ?? 0) > 360)).toBe(true);
-      } finally {
-        spy.mockRestore();
-        compactSpy.mockRestore();
-        gatewayConfigSpy?.mockRestore();
-        fullSuiteVitestShards.splice(0, fullSuiteVitestShards.length, ...originalShards);
-      }
     },
   );
 

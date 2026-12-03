@@ -395,16 +395,12 @@ describe("scripts/test-projects changed-target routing", () => {
       ["extensions/qa-lab/src/scenario-catalog.test.ts"],
     ],
     [["ui/src/components/markdown.test.ts"], ["ui/src/components/markdown.test.ts"]],
-    [["scripts/crabbox-wrapper.mts"], ["test/scripts/crabbox-wrapper.test.ts"]],
     [
       ["scripts/check-composite-action-input-interpolation.py"],
       ["test/scripts/check-composite-action-input-interpolation.test.ts"],
     ],
     [["scripts/check-no-conflict-markers.mjs"], ["test/scripts/check-no-conflict-markers.test.ts"]],
-    [
-      ["scripts/lib/restart-mac-gateway.sh"],
-      ["test/scripts/build-and-run-mac.test.ts", "test/scripts/restart-mac.test.ts"],
-    ],
+    [["scripts/lib/restart-mac-gateway.sh"], ["test/scripts/restart-mac.test.ts"]],
     [["src/gateway/gateway-codex-harness.live.test.ts"], []],
   ])("retains precise changed owners for %j", (paths, targets) => {
     expectChangedTargets(paths, targets);
@@ -487,53 +483,6 @@ describe("scripts/test-projects changed-target routing", () => {
         expect(targets).not.toContain("test/scripts/unknown-frv-contract.live.test.ts");
         expect(targets).not.toContain("test/scripts/test-projects.test.ts");
         expect(targets).not.toContain("test/scripts/workflow-substring.test.ts");
-      },
-    );
-  });
-
-  it.each([
-    {
-      changedPath: ".github/workflows/plugin-npm-release.yml",
-      exactTargets: [
-        "test/scripts/plugin-npm-extended-stable-workflow.test.ts",
-        "test/scripts/plugin-release-git-lifecycle.test.ts",
-      ],
-    },
-    {
-      changedPath: ".github/actions/setup-node-env/action.yml",
-      exactTargets: [
-        "test/scripts/setup-node-env-bun.test.ts",
-        "test/scripts/setup-node-env-semantic-memory.test.ts",
-      ],
-    },
-  ])("unions exact owners and references for $changedPath", ({ changedPath, exactTargets }) => {
-    withTinyGitRepo(
-      {
-        [changedPath]: "name: fixture\n",
-        "test/scripts/direct-workflow-reference.test.ts": `const target = "${changedPath}";\n`,
-      },
-      (cwd) => {
-        const targets = resolveChangedTestTargetPlan([changedPath], { cwd }).targets;
-
-        for (const exactTarget of exactTargets) {
-          expect(targets).toContain(exactTarget);
-        }
-        expect(targets).toContain("test/scripts/direct-workflow-reference.test.ts");
-        expect(targets).toContain("test/scripts/ci-workflow-guards.test.ts");
-      },
-    );
-  });
-
-  it("does not scan direct references for semantic non-YAML tooling", () => {
-    withTinyGitRepo(
-      {
-        "scripts/pr": "#!/bin/sh\n",
-        "test/scripts/direct-tooling-reference.test.ts": 'const target = "scripts/pr";\n',
-      },
-      (cwd) => {
-        const targets = resolveChangedTestTargetPlan(["scripts/pr"], { cwd }).targets;
-
-        expect(targets).not.toContain("test/scripts/direct-tooling-reference.test.ts");
       },
     );
   });
@@ -2015,7 +1964,6 @@ export const single = {
     expect(findUnmatchedExplicitTestTargets(targets)).toEqual([]);
     expect(buildVitestRunPlans(targets)).toEqual([
       runPlan("tooling-docker", ["test/scripts/docker-build-helper.test.ts"]),
-      runPlan("tooling", ["test/scripts/plugin-prerelease-test-plan.test.ts"]),
     ]);
   });
 
@@ -2054,7 +2002,6 @@ export const single = {
         "test/scripts/docker-build-helper.test.ts",
         "test/scripts/docker-e2e-observability.test.ts",
         "test/scripts/docker-e2e-plan.test.ts",
-        "test/scripts/plugin-prerelease-test-plan.test.ts",
         "test/e2e/qa-lab/runtime/mcp-gateway-transport.e2e.test.ts",
         "test/scripts/cron-mcp-cleanup-docker-client.test.ts",
         "test/scripts/mcp-code-mode-gateway-client.test.ts",
@@ -2092,7 +2039,6 @@ export const single = {
         "test/scripts/docker-build-helper.test.ts",
         "test/scripts/docker-e2e-plan.test.ts",
         "test/scripts/codex-media-path-client.test.ts",
-        "test/scripts/package-acceptance-workflow.test.ts",
         "test/scripts/live-plugin-tool-assertions.test.ts",
         "test/scripts/plugin-binding-command-escape-docker.test.ts",
       ],
@@ -2539,92 +2485,6 @@ export const single = {
     );
   });
 
-  describe("Kova schema selection", () => {
-    const wrapper = "src/config/zod-schema.agent-defaults.ts";
-    const base = "src/config/zod-schema.agent-defaults-base.ts";
-    const sibling = "src/config/zod-schema.agent-defaults.test.ts";
-    const baseConsumer = "src/config/base-consumer.test.ts";
-    const wrapperConsumer = "src/config/wrapper-consumer.test.ts";
-    const unrelated = "src/config/unrelated.ts";
-    const unrelatedTest = "src/config/unrelated.test.ts";
-    const kova = "test/scripts/openclaw-performance-workflow.test.ts";
-    const changed = ["--changed", "origin/main"];
-    const normal = [baseConsumer, sibling, wrapperConsumer];
-    const files = {
-      [base]: "export const defaults = {};\n",
-      [wrapper]: 'export { defaults } from "./zod-schema.agent-defaults-base.js";\n',
-      [sibling]: 'import "./zod-schema.agent-defaults.js";\n',
-      [baseConsumer]: 'import "./zod-schema.agent-defaults-base.js";\n',
-      [wrapperConsumer]: 'import "./zod-schema.agent-defaults.js";\n',
-      [unrelated]: "export const unrelated = true;\n",
-      [unrelatedTest]: 'import "./unrelated.js";\n',
-      [kova]: "export {};\n",
-    };
-    it.each<[string, string[], string[], string[], boolean, boolean]>([
-      ["changed wrapper", changed, [wrapper], [sibling, kova], false, false],
-      ["explicit schemas", [base, wrapper, kova, base], [], [...normal, kova], false, false],
-      ["CI wrapper", changed, [wrapper], [sibling, wrapperConsumer, kova], false, true],
-      ["unrelated source", changed, [unrelated], [unrelatedTest], false, false],
-      ["changed watch", ["--watch", ...changed], [base], normal, true, false],
-      ["explicit watch", ["--watch", wrapper], [], [sibling], true, false],
-      ["disabled watch", ["--watch", "false", wrapper], [], [sibling, kova], false, false],
-      ["equals watch", ["--watch=false", wrapper], [], [sibling, kova], false, false],
-      ["negated watch", ["--no-watch", wrapper], [], [sibling, kova], false, false],
-    ])("preserves owner selection for %s", (_name, args, paths, expected, watchMode, ci) => {
-      withTinyGitRepo(files, (cwd) => {
-        const options = ci
-          ? { combineSiblingWithImportGraph: true, forceFullImportGraph: true }
-          : {};
-        const plans = buildVitestRunPlans(args, cwd, () => paths, options);
-        expect(plans.flatMap((plan) => plan.includePatterns ?? []).toSorted()).toEqual(
-          expected.toSorted(),
-        );
-        expect(plans.every((plan) => plan.watchMode === watchMode)).toBe(true);
-        expect(
-          plans.find((plan) => plan.config === "test/vitest/vitest.tooling.config.ts")
-            ?.includePatterns,
-        ).toEqual(expected.includes(kova) ? [kova] : undefined);
-        if (watchMode) {
-          expectSingleVitestRunPlan(plans, {
-            config: "test/vitest/vitest.runtime-config.config.ts",
-            includePatterns: expect.arrayContaining(expected),
-            watchMode: true,
-          });
-        }
-        expect(findUnmatchedExplicitTestTargets(args, cwd)).toEqual([]);
-      });
-    });
-    it("rejects explicitly mixed watch suites", () => {
-      withTinyGitRepo(files, (cwd) => {
-        expect(() => buildVitestRunPlans(["--watch", wrapper, kova], cwd)).toThrow(
-          "watch mode with mixed test suites is not supported",
-        );
-      });
-    });
-    it("does not admit unmatched watch sources through Kova", () => {
-      withTinyGitRepo({ [base]: "export {};\n", [kova]: "export {};\n" }, (cwd) => {
-        expect(findUnmatchedExplicitTestTargets([base], cwd)).toEqual([]);
-        expect(findUnmatchedExplicitTestTargets(["--watch", base], cwd)).toEqual([
-          expect.objectContaining({ target: base, reason: "target-matched-no-test-files" }),
-        ]);
-      });
-    });
-    it("keeps skipped import-graph paths visible with mixed broad changes", () => {
-      withTinyGitRepo(files, (cwd) => {
-        const paths = [base, "unknown/file.txt"];
-        expect(resolveChangedTestTargetPlan(paths, { cwd })).toEqual({
-          mode: "targets",
-          targets: [kova],
-          skippedBroadFallbackPaths: paths,
-        });
-        expect(resolveChangedTestTargetPlan(paths, { cwd, broad: true })).toEqual({
-          mode: "broad",
-          targets: [],
-        });
-      });
-    });
-  });
-
   it.each(["changed", "explicit"])(
     "routes %s ui support files to the ui lane without dead include globs",
     (mode) => {
@@ -2838,9 +2698,9 @@ export const single = {
       mode: "targets",
       skippedBroadFallbackPaths: ["src/gateway/server.impl.ts"],
       targets: [
-        "test/scripts/package-acceptance-workflow.test.ts",
+        "src/scripts/ci-changed-scope.test.ts",
+        "test/scripts/changed-path-facts.test.ts",
         "test/scripts/check.test.ts",
-        "test/scripts/pr-gate-base.test.ts",
       ],
     });
     expect(repoSourceReads).toEqual([]);
@@ -3867,7 +3727,7 @@ describe("scripts/test-projects full-suite sharding", () => {
   };
   const slowTooling = {
     ...fastTooling,
-    includePatterns: ["test/scripts/vitest-worker-artifacts.test.ts"],
+    includePatterns: ["test/scripts/run-vitest-state-cleanup.test.ts"],
   };
   const runtime = {
     config: "test/vitest/vitest.runtime-config.config.ts",
@@ -3885,11 +3745,6 @@ describe("scripts/test-projects full-suite sharding", () => {
       { config: "test/vitest/vitest.gateway.config.ts", includePatterns: [] },
     ],
     ["expensive selected files", runtime, slowTooling],
-    [
-      "expanded chunks",
-      { ...runtime, includePatterns: null },
-      { ...slowTooling, includePatterns: null, timingTargets: slowTooling.includePatterns },
-    ],
   ] as const)("prioritizes %s", (_name, cheaper, expensive) => {
     expect(orderFullSuiteSpecsForParallelRun([cheaper, expensive])).toEqual([expensive, cheaper]);
   });

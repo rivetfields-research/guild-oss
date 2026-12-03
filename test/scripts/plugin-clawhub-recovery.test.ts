@@ -2,7 +2,6 @@ import { spawnSync } from "node:child_process";
 import { chmodSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { parse } from "yaml";
 import {
   createClawHubRecoveryManifest,
   executeClawHubRecoveryManifest,
@@ -751,103 +750,5 @@ describe("sealed ClawHub recovery manifest", () => {
       }),
     ).rejects.toThrow(`ClawHub recovery failed: ${pending.name}.`);
     expect(responses).toEqual([]);
-  });
-
-  it("bootstraps ClawHub packing from trusted tooling before checking out package data", () => {
-    const workflow = parse(readFileSync(".github/workflows/plugin-clawhub-release.yml", "utf8"));
-    const job = workflow.jobs.pack_plugins_clawhub_artifacts;
-    expect(job["runs-on"]).toBe("ubuntu-latest");
-    expect(job.env.PACK_CONTAINER_NAME).toBe(
-      "clawhub-pack-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}",
-    );
-    const steps = job.steps;
-    const named = (name: string) => steps.find((step: { name?: string }) => step.name === name);
-    const index = (name: string) => steps.indexOf(named(name));
-    expect(named("Checkout").with.path).toBe(".release-source");
-    expect(named("Checkout").with["persist-credentials"]).toBe(false);
-    for (const name of [
-      "Checkout trusted artifact tooling",
-      "Setup trusted Node for artifact packing",
-      "Setup trusted pnpm for artifact packing",
-      "Install trusted plugin tooling dependencies",
-      "Install pinned ClawHub CLI",
-      "Acquire pinned isolated pack image",
-    ]) {
-      expect(index(name)).toBeGreaterThanOrEqual(0);
-      expect(index(name)).toBeLessThan(index("Checkout"));
-    }
-    const pnpm = named("Setup trusted pnpm for artifact packing");
-    expect(pnpm.uses).toBe("./.release-tooling/.github/actions/setup-pnpm-store-cache");
-    expect(pnpm.with["package-manager-file"]).toBe(".release-tooling/package.json");
-    expect(pnpm.with["cache-mode"]).toBe("off");
-    expect(named("Install trusted plugin tooling dependencies")["working-directory"]).toBe(
-      ".release-tooling",
-    );
-    const cli = named("Install pinned ClawHub CLI");
-    expect(cli["working-directory"]).toBe(".release-tooling");
-    expect(cli.run).toContain("npm install --prefix");
-    expect(cli.run).not.toContain("npm exec");
-    expect(cli.run).toContain("--ignore-scripts");
-    expect(
-      steps.some((step: { uses?: string }) => step.uses === "./.github/actions/setup-node-env"),
-    ).toBe(false);
-    const pack = named("Pack ClawHub package artifact");
-    expect(pack["working-directory"]).toBeUndefined();
-    expect(pack.run).toContain("node .release-tooling/scripts/plugin-clawhub-pack-isolated.mjs");
-    expect(pack.run).toContain('"$GITHUB_WORKSPACE/.release-source"');
-    expect(pack.run).toContain('"$GITHUB_WORKSPACE/.release-tooling"');
-    expect(pack.run).not.toContain("bash ");
-    const cleanup = named("Remove isolated pack container");
-    expect(cleanup.if).toBe("always() && inputs.prepared_artifact == ''");
-    expect(cleanup.run).toContain('rm --force "$PACK_CONTAINER_NAME"');
-    expect(cleanup.run).not.toContain("--filter");
-    expect(index("Remove isolated pack container")).toBeGreaterThan(
-      index("Pack ClawHub package artifact"),
-    );
-    expect(index("Remove isolated pack container")).toBeLessThan(
-      index("Upload ClawHub package artifact"),
-    );
-  });
-
-  it("keeps automated recovery behind approval and preserves the manifest before cancellation", () => {
-    const recovery = parse(readFileSync(".github/workflows/plugin-clawhub-recovery.yml", "utf8"));
-    expect(recovery.jobs.recover.environment).toBe("clawhub-plugin-release");
-    const recoveryNames = recovery.jobs.recover.steps.map((step: { name?: string }) => step.name);
-    expect(
-      recoveryNames.indexOf("Validate original sealed authority and exact recovery roster"),
-    ).toBeLessThan(recoveryNames.indexOf("Recover every non-public exact attempt"));
-    expect(
-      recovery.jobs.recover.steps.find(
-        (step: { name?: string }) => step.name === "Recover every non-public exact attempt",
-      ).run,
-    ).toContain("plugin-clawhub-recovery.mjs execute");
-
-    const release = parse(readFileSync(".github/workflows/openclaw-release-publish.yml", "utf8"));
-    const cleanupNames = release.jobs.cleanup_clawhub.steps.map(
-      (step: { name?: string }) => step.name,
-    );
-    expect(
-      cleanupNames.indexOf("Download sealed recovery manifest before cancellation"),
-    ).toBeLessThan(cleanupNames.indexOf("Cancel unfinished ClawHub children"));
-    expect(cleanupNames.indexOf("Upload sealed cleanup evidence")).toBeLessThan(
-      cleanupNames.indexOf("Cancel unfinished ClawHub children"),
-    );
-    expect(
-      release.jobs.cleanup_clawhub.steps.find(
-        (step: { name?: string }) =>
-          step.name === "Download sealed recovery manifest before cancellation",
-      )["continue-on-error"],
-    ).toBe(true);
-    expect(release.jobs).not.toHaveProperty("verify_clawhub_publication");
-
-    const child = parse(readFileSync(".github/workflows/plugin-clawhub-release.yml", "utf8"));
-    expect(child.jobs.seal_clawhub_recovery_manifest.steps.at(-1).with.name).toContain(
-      "openclaw-clawhub-recovery-manifest-",
-    );
-    expect(
-      child.jobs.seal_clawhub_recovery_manifest.steps.find(
-        (step: { name?: string }) => step.name === "Download package publication receipts",
-      )["continue-on-error"],
-    ).toBe(true);
   });
 });

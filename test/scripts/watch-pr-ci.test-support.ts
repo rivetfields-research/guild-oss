@@ -4,7 +4,19 @@ import { delimiter, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { withTempDir } from "../../src/test-utils/temp-dir.js";
 import { requireNodeTool } from "../helpers/node-toolchain.js";
-import { createIndependentPrFixtureEnv } from "./pr-wrapper.test-support.js";
+
+function createIndependentPrFixtureEnv(
+  parentEnv: NodeJS.ProcessEnv = process.env,
+): NodeJS.ProcessEnv {
+  const env = { ...parentEnv };
+  // Independent fixtures own Git selection; drop inherited PR wrapper settings.
+  for (const key of Object.keys(env)) {
+    if (key === "GIT_EXEC" || key.startsWith("OPENCLAW_PR_")) {
+      delete env[key];
+    }
+  }
+  return env;
+}
 
 export const sha = "a".repeat(40);
 

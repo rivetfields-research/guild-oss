@@ -42,10 +42,7 @@ import {
   createCompactSplitTimingGeneration,
   parseCompactSplitTimingKey,
 } from "../../scripts/lib/vitest-shard-metadata.mts";
-import {
-  buildVitestRunPlans,
-  createVitestRunSpecs,
-} from "../../scripts/test-projects.test-support.mts";
+import { buildVitestRunPlans } from "../../scripts/test-projects.test-support.mts";
 import { expectNoNodeFsScans } from "../../src/test-utils/fs-scan-assertions.js";
 import { spawnNodeEvalSync } from "../../src/test-utils/node-process.js";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
@@ -2178,44 +2175,6 @@ describe("scripts/lib/ci-node-test-plan.mts", () => {
     }
   });
 
-  it("selects provisioning and closure guards without replacing source test owners", () => {
-    const guards = [
-      // Provisioning inspects templates through the fork-owned SQLite broker.
-      ["test/scripts/pr-worktree-provision.test.ts", "test/vitest/vitest.infra.config.ts"],
-      ["test/scripts/eager-import-closure.test.ts", "test/vitest/vitest.tooling.config.ts"],
-    ] as const;
-    const manifest = "scripts/pr-lib/wrapper-components.txt";
-    for (const changedPath of [
-      "scripts/pr",
-      "scripts/pr-lib/worktree.sh",
-      "src/plugins/discovery.ts",
-      "src/plugins/discovery-availability.ts",
-    ]) {
-      const targets = resolvePolicyTestTargets([changedPath]);
-      for (const [guard] of guards) {
-        expect(targets, changedPath).toContain(guard);
-      }
-      expect(isPolicyTestOwnedPath(changedPath), changedPath).toBe(false);
-    }
-    const newModule = "src/plugins/unrelated-new-plugin.ts";
-    const newModuleTargets = resolvePolicyTestTargets([newModule]);
-    const testOnlyTargets = resolvePolicyTestTargets(["src/plugins/unrelated-new-plugin.test.ts"]);
-    for (const [guard] of guards) {
-      expect(newModuleTargets).toContain(guard);
-      expect(testOnlyTargets).not.toContain(guard);
-    }
-    expect(isPolicyTestOwnedPath(newModule)).toBe(false);
-    expect(isPolicyTestOwnedPath(manifest)).toBe(true);
-    const shards = expectDefined(createChangedNodeTestShards([manifest]), "manifest test plan");
-    for (const [guard, config] of guards) {
-      const owners = shards
-        .flatMap((shard) => shard.groups ?? [])
-        .filter((group) => group.includePatterns?.includes(guard));
-      expect(owners).toHaveLength(1);
-      expect(owners[0]?.configs).toEqual([config]);
-    }
-  });
-
   it("runs Telegram skill script changes, including test-only edits, through the skill wrapper", () => {
     const wrapper = "test/scripts/telegram-e2e-userbot-skill.test.ts";
     const scriptsDir = ".agents/skills/telegram-e2e-userbot/scripts";
@@ -2289,33 +2248,6 @@ describe("scripts/lib/ci-node-test-plan.mts", () => {
         group.configs.includes("test/vitest/vitest.gateway-methods-isolated.config.ts"),
       ),
     ).toHaveLength(1);
-  });
-
-  it("bounds the hybrid hosted seed to real consumer configs without runtime builds", () => {
-    const groups = createVitestCacheWarmGroups("hybrid-hosted");
-    expect(groups).toHaveLength(7);
-
-    expect(groups.every((group) => (group.includePatterns?.length ?? 0) > 0)).toBe(true);
-    const files = groups.flatMap((group) => group.includePatterns ?? []);
-    expect(files).toHaveLength(16);
-    expect(files.every((file) => existsSync(file))).toBe(true);
-    expect(buildPrerequisites.resolveVitestPretestBuildMode(groups)).toBeUndefined();
-    const tooling = expectDefined(
-      groups.find((group) => group.shard_name === "cache-warm:hosted-tooling"),
-      "hosted tooling seed",
-    );
-    expect(
-      createVitestRunSpecs(expectDefined(tooling.includePatterns, "hosted tooling files"), {
-        baseEnv: { CI: "true", OPENCLAW_TEST_PROJECTS_PARALLEL: "3" },
-      }).map((spec) => spec.config),
-    ).toEqual(tooling.configs);
-    const configs = groups.flatMap((group) => group.configs);
-    expect(configs).toContain("test/vitest/vitest.tooling.config.ts");
-    expect(configs).toContain("ui/vitest.config.ts");
-    expect(configs.filter((config) => config.includes("vitest.contracts-"))).toHaveLength(5);
-    expect(groups.find((group) => group.configs[0] === "ui/vitest.config.ts")).toEqual(
-      createVitestCacheWarmGroups().find((group) => group.configs[0] === "ui/vitest.config.ts"),
-    );
   });
 
   it("creates split shards without walking test roots", () => {

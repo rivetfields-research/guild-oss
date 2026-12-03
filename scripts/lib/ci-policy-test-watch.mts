@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { matchesGlob } from "node:path";
 import { isPlainRepoRelativePath } from "../../test/vitest/vitest.include-patterns.ts";
 import { resolveUiTypeScriptPath } from "../../test/vitest/vitest.ui-paths.mjs";
@@ -26,28 +25,12 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     watchGlobs: NODE_WORKER_E2E_OWNER_GLOBS,
     sourceOnly: true,
   })),
-  {
-    testFile: "test/scripts/ios-lifecycle-workflow.test.ts",
-    watchGlobs: [
-      ".github/workflows/ci.yml",
-      "scripts/lib/ci-ios-smoke-plan.mjs",
-      "apps/ios/project.yml",
-      "apps/ios/Tests/**",
-      "apps/macos/Tests/OpenClawIPCTests/GatewayWebSocketTestSupport.swift",
-      "apps/shared/OpenClawKit/Tests/OpenClawKitTests/NativeGatewayWebSocketFixture.swift",
-    ],
-  },
-  // Browser-served route owners are not imports of the Playwright entry point.
   ...UI_E2E_OWNER_WATCHES.map(({ testFile, watchGlobs }): PolicyTestWatch => ({
     testFile: resolveUiTypeScriptPath(testFile),
     watchGlobs,
     sourceOnly: true,
   })),
-  // New or removed modules and new import edges can escape a static inventory.
-  // Watch source edits conservatively: the absent inventory entry cannot own its guard.
   ...[
-    "test/scripts/pr-wrapper-source-closure.test.ts",
-    "test/scripts/pr-worktree-provision.test.ts",
     "test/scripts/eager-import-closure.test.ts",
     "test/scripts/update-restart-module-outcome.test.ts",
     "test/scripts/type-suppression-inventory.test.ts",
@@ -60,9 +43,6 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
   {
     testFile: "test/vitest-pr-exempt-retention.test.ts",
     watchGlobs: [
-      ".github/workflows/ci.yml",
-      ".github/workflows/full-release-validation.yml",
-      ".github/workflows/plugin-prerelease.yml",
       "scripts/ci-*.{mjs,mts}",
       "scripts/lib/ci-*.{mjs,mts}",
       "scripts/lib/extension-test-plan.mts",
@@ -70,13 +50,11 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "scripts/lib/test-selector-source-facts.mts",
       "scripts/lib/test-source-term-matcher.mts",
       "scripts/test-projects.test-support.mts",
-      "test/scripts/ci-changed-node-test-plan*.test.ts",
       "test/vitest/**",
       "ui/vitest.config.ts",
       "vitest.config.ts",
     ],
   },
-  // These owner contracts enter production through fixture adapters or a facade.
   {
     testFile: "src/gateway/server.agents.config-readiness.test.ts",
     watchGlobs: [
@@ -139,16 +117,6 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/state/openclaw-state.worker.ts",
     ],
   })),
-  {
-    testFile: "test/scripts/crabbox-wrapper.test.ts",
-    watchGlobs: [
-      "scripts/crabbox-source-capsule.mts",
-      "scripts/crabbox-source-receiver.mts",
-      "scripts/crabbox-staging-artifacts.mts",
-      "scripts/crabbox-staging-claims.mts",
-      "scripts/crabbox-staging.mts",
-    ],
-  },
   ...[
     "src/commands/agents.roles.test.ts",
     "src/commands/onboard-non-interactive/local.default-agent.test.ts",
@@ -181,7 +149,6 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     testFile,
     watchGlobs: ["qa/scenarios/**"],
   })),
-  // Filename-launched workers and native subprocess owners are not static imports.
   ...[
     "extensions/browser/chrome-extension/background.creation-lifecycle.test.ts",
     "extensions/browser/chrome-extension/background.initial-target.test.ts",
@@ -249,7 +216,6 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     "extensions/memory-core/src/memory/manager-reads.test.ts",
     "extensions/memory-core/src/memory/manager-search-worker.test.ts",
     "extensions/memory-core/src/memory/manager-startup-close.test.ts",
-    "extensions/memory-core/src/memory/watch-capacity.test.ts",
     "extensions/memory-core/src/tools.real-manager.test.ts",
   ].map((testFile): PolicyTestWatch => ({
     testFile,
@@ -421,18 +387,16 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     testFile,
     watchGlobs: ["src/state/openclaw-state-read.worker.ts"],
   })),
-  ...["src/agents/worktrees/capacity.test.ts", "src/agents/worktrees/service.orphans.test.ts"].map(
-    (testFile): PolicyTestWatch => ({
-      testFile,
-      watchGlobs: [
-        "src/agents/worktrees/capacity.runtime.ts",
-        "src/agents/worktrees/git-worktree-operations.runtime.ts",
-        "src/agents/worktrees/registry-read.worker.ts",
-        "src/infra/git-operation.worker.ts",
-        "src/state/openclaw-state.worker.ts",
-      ],
-    }),
-  ),
+  ...["src/agents/worktrees/capacity.test.ts"].map((testFile): PolicyTestWatch => ({
+    testFile,
+    watchGlobs: [
+      "src/agents/worktrees/capacity.runtime.ts",
+      "src/agents/worktrees/git-worktree-operations.runtime.ts",
+      "src/agents/worktrees/registry-read.worker.ts",
+      "src/infra/git-operation.worker.ts",
+      "src/state/openclaw-state.worker.ts",
+    ],
+  })),
   ...[
     "src/agents/worktrees/empty-source.test.ts",
     "src/agents/worktrees/service.remove-lease.test.ts",
@@ -597,10 +561,6 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "extensions/memory-core/status-api.ts",
     ],
   },
-  {
-    testFile: "src/commands/triage-failure-process.test.ts",
-    watchGlobs: ["scripts/tsx.mjs"],
-  },
   ...[
     "src/config/io.factory.test.ts",
     "src/config/io.observe-freshness.test.ts",
@@ -678,19 +638,7 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "src/state/openclaw-agent-execution.worker.ts",
     ],
   })),
-  {
-    testFile: "src/config/sessions/session-accessor.sqlite-reclamation-memory.test.ts",
-    watchGlobs: [
-      "extensions/memory-core/src/memory/manager-index.worker.ts",
-      "extensions/memory-core/src/memory/manager-publication.worker.ts",
-      "extensions/memory-core/src/memory/manager.ts",
-      "src/config/sessions/session-accessor.sqlite-archive.worker.ts",
-      "src/infra/sqlite-store.worker.ts",
-      "src/state/openclaw-agent-execution.worker.ts",
-    ],
-  },
   ...[
-    "src/config/sessions/session-accessor.sqlite-transcript-suffix.test.ts",
     "src/config/sessions/session-transcript-context-eligibility.test.ts",
     "src/config/sessions/session-transcript-reconcile.native-exit.test.ts",
     "src/config/sessions/session-transcript-reconcile.publication.test.ts",
@@ -979,7 +927,6 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     "src/gateway/worker-environments/repository-project-access.test.ts",
     "src/gateway/worker-environments/store-retention.test.ts",
     "src/gateway/worker-environments/worker-turn-launcher.claim-recovery.test.ts",
-    "src/gateway/worker-environments/worker-turn-rpc.portal.test.ts",
   ].map((testFile): PolicyTestWatch => ({
     testFile,
     watchGlobs: [
@@ -1042,8 +989,6 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     ],
   },
   ...[
-    "src/infra/heartbeat-runner.clears-pending-final-delivery.test.ts",
-    "src/infra/heartbeat-runner.committed-work.test.ts",
     "src/infra/heartbeat-runner.isolated-session-mirror.test.ts",
     "src/infra/heartbeat-runner.typing.test.ts",
   ].map((testFile): PolicyTestWatch => ({
@@ -1285,14 +1230,6 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     watchGlobs: ["src/cli/gateway-cli/register.ts"],
   },
   {
-    testFile: "test/scripts/ci-git-owner-auth.test.ts",
-    watchGlobs: [
-      ".github/actions/git-owner/owner.py",
-      ".github/workflows/openclaw-performance.yml",
-      ".github/workflows/qa-live-transports-convex.yml",
-    ],
-  },
-  {
     testFile: "test/scripts/cli-startup-bench-spawner.test.ts",
     watchGlobs: ["scripts/bench-cli-startup.ts", "scripts/ensure-cli-startup-build.mts"],
   },
@@ -1300,31 +1237,6 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     testFile: "test/scripts/upgrade-survivor-installed-version.test.ts",
     watchGlobs: ["scripts/e2e/lib/upgrade-survivor/run.sh"],
   },
-  // Native maintainer fixtures copy and launch their shell owner instead of importing it.
-  ...[
-    "test/scripts/pr-correction-preparation.test.ts",
-    "test/scripts/pr-host-tools.test.ts",
-    "test/scripts/pr-main-refresh.test.ts",
-    "test/scripts/pr-merge-auto-recovery.test.ts",
-    "test/scripts/pr-merge-body-provenance.test.ts",
-    "test/scripts/pr-merge-completion.test.ts",
-    "test/scripts/pr-merge-hosted.test.ts",
-    "test/scripts/pr-merge-legacy-recovery.test.ts",
-    "test/scripts/pr-merge-qualified-refusal.test.ts",
-    "test/scripts/pr-publication.test.ts",
-    "test/scripts/pr-wrappers.test.ts",
-  ].map((testFile): PolicyTestWatch => ({
-    testFile,
-    watchGlobs: [
-      "scripts/pr",
-      "scripts/pr-{merge,prepare,review}",
-      "scripts/pr-lib/**",
-      "scripts/lib/plain-gh.{sh,mjs}",
-      "scripts/lib/tsx-cli-shim.mjs",
-      "scripts/tsx.mjs",
-      "scripts/verify-pr-hosted-gates.{mjs,mts}",
-    ],
-  })),
   {
     testFile: "extensions/browser/chrome-extension/background.fetch-continuation.test.ts",
     watchGlobs: [
@@ -1385,15 +1297,6 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
       "scripts/lib/gateway-bench-runtime.ts",
       "scripts/lib/gateway-bench-stop-preload.mjs",
       "scripts/lib/gateway-ws-client.ts",
-    ],
-  },
-  {
-    testFile: "test/scripts/full-release-publication-admission.test.ts",
-    watchGlobs: [
-      "scripts/full-release-validation-state.mjs",
-      "scripts/lib/plugin-npm-release.ts",
-      "scripts/lib/release-publish-children.sh",
-      "scripts/release-plan-producer.mts",
     ],
   },
   {
@@ -1856,20 +1759,8 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     watchGlobs: ["scripts/lib/declaration-stage.mts"],
   })),
   {
-    testFile: "test/scripts/pr-worktree-containment.test.ts",
-    watchGlobs: ["scripts/pr-lib/worktree.sh"],
-  },
-  {
     testFile: "test/scripts/vitest-worker-artifacts.ci.test.ts",
     watchGlobs: ["scripts/ci-run-node-test-shard.mts"],
-  },
-  {
-    testFile: "test/scripts/pr-closeout-gates.test.ts",
-    watchGlobs: ["scripts/pr-lib/gates.sh"],
-  },
-  {
-    testFile: "test/scripts/validate-release-publish-approval.test.ts",
-    watchGlobs: ["scripts/lib/release-publish-children.sh"],
   },
   {
     testFile: "test/vitest-ui-e2e-config.test.ts",
@@ -1883,24 +1774,6 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     watchGlobs: [
       "scripts/e2e/upgrade-survivor-docker.sh",
       "scripts/e2e/lib/upgrade-survivor/run.sh",
-    ],
-  },
-  ...[
-    "test/scripts/release-workflow-git-lifecycle.test.ts",
-    "test/scripts/openclaw-performance-git-lifecycle.test.ts",
-    "test/scripts/plugin-release-git-lifecycle.test.ts",
-  ].map((testFile): PolicyTestWatch => ({
-    testFile,
-    watchGlobs: [".github/actions/git-owner/owner.py"],
-  })),
-  {
-    testFile: "test/scripts/pr-worktree-evidence.test.ts",
-    watchGlobs: [
-      "scripts/pr-lib/worktree.sh",
-      "scripts/pr-lib/common.sh",
-      "scripts/pr-lib/merge-outcome.sh",
-      "scripts/pr-lib/operation-lock.sh",
-      "scripts/pr-lib/process-group-runner.mjs",
     ],
   },
   {
@@ -1954,13 +1827,12 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
     testFile: "src/gateway/client-callsites.guard.test.ts",
     watchGlobs: ["{src,extensions}/**/!(*.test|*.test-support|*.e2e|*.e2e.test|*.live.test).ts"],
   },
-  ...[
-    "test/scripts/package-acceptance-workflow.test.ts",
-    "test/scripts/upgrade-survivor-missing-load-path.test.ts",
-  ].map((testFile): PolicyTestWatch => ({
-    testFile,
-    watchGlobs: ["scripts/e2e/lib/upgrade-survivor/**"],
-  })),
+  ...["test/scripts/upgrade-survivor-missing-load-path.test.ts"].map(
+    (testFile): PolicyTestWatch => ({
+      testFile,
+      watchGlobs: ["scripts/e2e/lib/upgrade-survivor/**"],
+    }),
+  ),
   ...["test/scripts/android-app-i18n.test.ts", "test/scripts/apple-app-i18n.test.ts"].map(
     (testFile): PolicyTestWatch => ({
       // Both suites read this inventory by filename, not through the import graph.
@@ -1985,26 +1857,12 @@ const policyTestWatches: readonly PolicyTestWatch[] = [
   },
   {
     testFile: "test/scripts/test-projects.test.ts",
-    watchGlobs: ["test/scripts/**/*.test.ts"],
+    watchGlobs: [],
   },
   {
     testFile: "test/vitest-projects-config.test.ts",
-    watchGlobs: ["extensions/codex/src/app-server/**/*.test.ts"],
+    watchGlobs: [],
   },
-  ...[
-    "test/scripts/pr-worktree-provision.test.ts",
-    "test/scripts/eager-import-closure.test.ts",
-  ].map((testFile): PolicyTestWatch => ({
-    testFile,
-    ownerGlobs: ["scripts/pr-lib/wrapper-components.txt"],
-    watchGlobs: [
-      "scripts/pr",
-      "scripts/pr-lib/**",
-      ...readFileSync(new URL("../pr-lib/wrapper-components.txt", import.meta.url), "utf8")
-        .trim()
-        .split("\n"),
-    ],
-  })),
   {
     testFile: "ui/src/components/web-awesome-migration.node.test.ts",
     watchGlobs: ["ui/src/**/*.ts"],
