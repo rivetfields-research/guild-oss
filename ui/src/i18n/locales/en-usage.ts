@@ -150,6 +150,7 @@ const enUsage = {
       topProviders: "Top Providers",
       topTools: "Top Tools",
       topAgents: "Top Agents",
+      byWorker: "By worker",
       topChannels: "Top Channels",
       peakErrorDays: "Peak Error Days",
       peakErrorHours: "Peak Error Hours",
