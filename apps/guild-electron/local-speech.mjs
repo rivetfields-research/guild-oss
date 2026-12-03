@@ -184,7 +184,12 @@ export async function downloadSpeechModel({
     await rename(part, final);
     return final;
   } catch (error) {
-    out?.destroy();
+    // Wait for the file to close (a pending open could otherwise recreate it after the delete).
+    if (out && !out.closed) {
+      const closing = once(out, "close").catch(() => {});
+      out.destroy();
+      await closing;
+    }
     await rm(part, { force: true }).catch(() => {});
     if (signal?.aborted) throw speechError("aborted", "The download was cancelled.");
     if (["space", "http", "size", "checksum"].includes(error?.code)) throw error;
