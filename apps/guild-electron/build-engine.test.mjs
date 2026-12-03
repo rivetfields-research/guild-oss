@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { pruneGuildEngine } from "./build-engine.mjs";
+import { engineCommandEnv, pruneGuildEngine, removeBinFolders, symlinksIn } from "./build-engine.mjs";
 import { initialConfig } from "./engine-setup.mjs";
 
 function packageFixture(t, files) {
@@ -106,4 +106,46 @@ test("the Mac engine keeps every plugin a new Guild workspace turns on", (t) => 
   const root = packageFixture(t, Object.fromEntries(files.map((name) => [name, "content"])));
   pruneGuildEngine(root);
   for (const name of files) assert.ok(existsSync(path.join(root, name)), name);
+});
+
+test("a Windows engine keeps Windows prebuilds and drops the Mac ones", (t) => {
+  const root = packageFixture(t, {
+    "addon/prebuilds/win32-x64/addon.node": "",
+    "addon/prebuilds/darwin-arm64/addon.node": "",
+    "addon/prebuilds/darwin-x64+arm64/addon.node": "",
+  });
+  pruneGuildEngine(root, { platform: "win32", arch: "x64" });
+  assert.ok(existsSync(path.join(root, "addon/prebuilds/win32-x64/addon.node")));
+  assert.ok(!existsSync(path.join(root, "addon/prebuilds/darwin-arm64")));
+  assert.ok(!existsSync(path.join(root, "addon/prebuilds/darwin-x64+arm64")));
+});
+
+test("node_modules/.bin folders are removed and no links are left", (t) => {
+  const root = packageFixture(t, {
+    "node_modules/.bin/tool": "",
+    "node_modules/a/node_modules/.bin/tool": "",
+    "node_modules/a/bin/keep": "",
+    "node_modules/a/.bin/keep": "",
+  });
+  assert.equal(removeBinFolders(root), 2);
+  assert.ok(!existsSync(path.join(root, "node_modules/.bin")));
+  assert.ok(!existsSync(path.join(root, "node_modules/a/node_modules/.bin")));
+  assert.ok(existsSync(path.join(root, "node_modules/a/bin/keep")));
+  assert.ok(existsSync(path.join(root, "node_modules/a/.bin/keep")));
+  assert.deepEqual(symlinksIn(root), []);
+});
+
+test("engine commands on Windows get the variables Windows programs need", () => {
+  const env = engineCommandEnv("C:\\e\\node\\node.exe", "C:\\t\\home", "win32", {
+    SystemRoot: "C:\\Windows",
+    TEMP: "C:\\t",
+    TMP: "C:\\t",
+  });
+  assert.equal(env.USERPROFILE, "C:\\t\\home");
+  assert.equal(env.SystemRoot, "C:\\Windows");
+  assert.ok(env.PATH.includes(";"));
+  assert.ok(!env.PATH.includes("/usr/bin"));
+  const mac = engineCommandEnv("/e/node/bin/node", "/t/home", "darwin", {});
+  assert.equal(mac.PATH, "/e/node/bin:/usr/bin:/bin");
+  assert.equal(mac.USERPROFILE, undefined);
 });

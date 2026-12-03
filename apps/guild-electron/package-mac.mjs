@@ -1,4 +1,5 @@
-// Builds Guild.app for Apple Silicon into ./out. With GUILD_MAC_SIGN_IDENTITY set to a
+// Builds Guild.app for Apple Silicon into ./out (or for Intel Macs with GUILD_TARGET_ARCH=x64;
+// the engine must have been built for the same target). With GUILD_MAC_SIGN_IDENTITY set to a
 // "Developer ID Application: ..." identity the app is signed for distribution (hardened
 // runtime); without it the app gets a local signature that only runs on this Mac.
 //
@@ -9,7 +10,8 @@
 // the engine as resources, without touching the engine's files again.
 //
 // Computer control: the pinned, checksum-verified CUA driver (scripts/stage-cua-driver-macos.sh,
-// the same one OpenClaw.app ships) goes into Contents/Resources/cua-driver as an arm64 file.
+// the same one OpenClaw.app ships) goes into Contents/Resources/cua-driver, thinned to the
+// target's architecture.
 // It is signed on its own with the hardened runtime and no entitlements.
 // The app starts it as its own child at run time (computer-control.mjs).
 import { flipFuses, FuseV1Options, FuseVersion } from "@electron/fuses";
@@ -19,14 +21,22 @@ import { execFileSync } from "node:child_process";
 import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readdirSync, readSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { releaseUpdateSettings, UPDATE_SETTINGS_FILE } from "./app-updates.mjs";
+import { buildTarget } from "./build-target.mjs";
+import { checkEngineTarget, packagedFilesIgnore } from "./package-shared.mjs";
 
+const target = buildTarget();
+if (target.platform !== "darwin") throw new Error("package-mac.mjs builds the Mac app; use package-win.mjs for Windows");
 const appDirectory = import.meta.dirname;
 const engineDirectory = path.join(appDirectory, "build-engine", "engine");
-const updateSettings = releaseUpdateSettings();
+// The published update feed carries the Apple Silicon build only. Other builds point
+// Check for Updates… at the releases page and never install an update themselves.
+const { feedUrl: _feed, ...releasesOnly } = releaseUpdateSettings();
+const updateSettings = target.arch === "arm64" ? releaseUpdateSettings() : releasesOnly;
 const updateSettingsPath = path.join(appDirectory, "build-engine", UPDATE_SETTINGS_FILE);
 if (!existsSync(path.join(engineDirectory, "version.json")) && process.env.GUILD_ALLOW_NO_ENGINE !== "1") {
   throw new Error("No engine to bundle. Run `node build-engine.mjs` first (or set GUILD_ALLOW_NO_ENGINE=1).");
 }
+checkEngineTarget(engineDirectory, target);
 // Staged outside the app folder's packaged files; the stage script downloads only on a cache miss
 // and always checks the pinned SHA-256 and that the binary is universal.
 const driverStage = path.join(appDirectory, "build-engine", "cua-driver");
@@ -50,7 +60,7 @@ const [bundleDirectory] = await packager({
   name: "Guild",
   executableName: "Guild",
   platform: "darwin",
-  arch: "arm64",
+  arch: target.arch,
   electronVersion: "45.3.4",
   appBundleId: "com.rivetfields.guild",
   appCategoryType: "public.app-category.productivity",
@@ -65,18 +75,7 @@ const [bundleDirectory] = await packager({
     ...(existsSync(engineDirectory) ? [engineDirectory] : []),
     ...(existsSync(stagedDriver) ? [stagedDriver] : []),
   ],
-  ignore: [
-    /^\/out($|\/)/,
-    /^\/build-engine($|\/)/,
-    /^\/build-engine\.(mjs|log)$/,
-    /^\/build($|\/)/,
-    /^\/node_modules($|\/)/,
-    /\.test\.mjs$/,
-    /^\/package-mac\.mjs$/,
-    /^\/entitlements\.(mac|engine)\.plist$/,
-    /^\/README\.md$/,
-    /^\/size-REPORT\.md$/,
-  ],
+  ignore: packagedFilesIgnore,
 });
 const app = path.join(bundleDirectory, "Guild.app");
 
@@ -142,8 +141,9 @@ const bundledDriver = path.join(app, "Contents", "Resources", "cua-driver");
 if (existsSync(bundledDriver)) {
   const info = lstatSync(bundledDriver);
   if (!info.isFile() || info.isSymbolicLink()) throw new Error("Resources/cua-driver must be a plain file");
-  // The staging script verified the upstream universal archive. Guild ships arm64.
-  execFileSync("/usr/bin/lipo", [bundledDriver, "-thin", "arm64", "-output", bundledDriver]);
+  // The staging script verified the upstream universal archive. Guild ships one architecture.
+  const lipoArch = target.arch === "x64" ? "x86_64" : target.arch;
+  execFileSync("/usr/bin/lipo", [bundledDriver, "-thin", lipoArch, "-output", bundledDriver]);
   const argv = ["--force", "--sign", identity ?? "-"];
   if (identity) argv.push("--timestamp", "--options", "runtime");
   execFileSync("/usr/bin/codesign", [...argv, bundledDriver]);

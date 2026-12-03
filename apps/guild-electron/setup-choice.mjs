@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { lstatSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { isPrivateFile } from "./platform.mjs";
 
 const localId = /^local-[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/u;
 const setupFile = (directory) => path.join(directory, "local-setup.json");
@@ -18,7 +19,7 @@ export function readLocalSetup(directory) {
   const file = setupFile(directory);
   try {
     const info = lstatSync(file);
-    if (info.isFile() && info.uid === process.getuid() && (info.mode & 0o022) === 0) {
+    if (isPrivateFile(info)) {
       const saved = JSON.parse(readFileSync(file, "utf8"));
       if (localId.test(saved?.ownerId ?? "")) {
         return { ownerId: saved.ownerId, complete: saved.complete === true };

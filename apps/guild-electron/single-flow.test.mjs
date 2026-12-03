@@ -124,9 +124,10 @@ test("a fresh Mac starts offline, connects several keys, gets a default model an
   const dataRoot = mkdtempSync(path.join(os.tmpdir(), "guild-start-"));
   const requests = [];
   const fixtures = electronFixture(dataRoot, requests);
-  const [realEngine, realClaude] = await Promise.all([
+  const [realEngine, realClaude, realPlatform] = await Promise.all([
     import("./engine-setup.mjs"),
     import("./claude-code.mjs"),
+    import("./platform.mjs"),
   ]);
   const paths = realEngine.managedPaths(dataRoot);
   const calls = [];
@@ -328,11 +329,18 @@ test("a fresh Mac starts offline, connects several keys, gets a default model an
   process.env.GUILD_DESKTOP_DATA_ROOT = dataRoot;
   Object.defineProperty(process, "resourcesPath", { value: dataRoot, configurable: true });
   const claude = { ...realClaude, findClaudeCode: () => undefined };
-  globalThis.guildDesktopFixture = { electron: fixtures.electron, engine: overrides, claude };
+  // This is a Mac on Apple Silicon, whichever computer runs the test.
+  const platform = {
+    ...realPlatform,
+    platformFeatures: () => realPlatform.platformFeatures("darwin", "arm64"),
+    canInstallUpdates: (options) => realPlatform.canInstallUpdates({ ...options, platform: "darwin", arch: "arm64" }),
+  };
+  globalThis.guildDesktopFixture = { electron: fixtures.electron, engine: overrides, claude, platform };
   const modules = {
     electron: Object.keys(fixtures.electron),
     engine: Object.keys(overrides),
     claude: Object.keys(claude),
+    platform: Object.keys(platform),
   };
   const hook = registerHooks({
     resolve(specifier, context, next) {
@@ -343,7 +351,9 @@ test("a fresh Mac starts offline, connects several keys, gets a default model an
             ? "engine"
             : specifier === "./claude-code.mjs"
               ? "claude"
-              : undefined;
+              : specifier === "./platform.mjs" && context.parentURL?.endsWith("/desktop-main.mjs")
+                ? "platform"
+                : undefined;
       if (!name) return next(specifier, context);
       const source = modules[name]
         .map((key) => `export const ${key} = globalThis.guildDesktopFixture.${name}.${key};`)

@@ -14,6 +14,8 @@
 - Plugins installed before Guild moved its data folder (such as Box) load again: Guild finds them in their new place on start and repairs their link to the engine, instead of reporting "Install dir is missing" every time.
 - Sidebar: under Worker chats, the owner filter no longer overlaps the Chief of Staff row, and the Chief's badges (like the unsent-draft pencil) sit on its row instead of alone underneath.
 - The browser Guild drives is now called "guild" instead of "openclaw". Existing installs keep their sign-ins, and a saved "openclaw" profile or default moves to the new name. Inside Guild, error messages no longer tell you to run `openclaw doctor`.
+- Intel Mac and Windows builds: `GUILD_TARGET_PLATFORM` and `GUILD_TARGET_ARCH` pick the target for the engine and packaging scripts (Apple Silicon stays the default), `package-win.mjs` makes a zipped Windows app, and a new "Build platforms" workflow builds and smoke-tests unsigned Intel Mac and Windows x64 zips on GitHub's runners. Neither has been tried on real hardware yet (#4, #5).
+- Off macOS, the desktop app starts with the Mac-only parts turned off: computer control, the engine Guild sets up itself, the Mac voice, whisper.cpp from Homebrew and installing updates. Closing the last window quits.
 
 ## 0.7.3 (first open-source release)
 
