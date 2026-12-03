@@ -6,7 +6,8 @@ const loadI18n = useLazyEnglishTest();
 it("loads Talk settings fallback copy before the cold view renders", async () => {
   const { en, manager } = await loadI18n();
   const talkPage = en.talkPage;
-  expect(manager.t("tabs.talk")).toBe("Talk");
+  // Guild 0.7.3 renamed the English Talk tab to "Voice".
+  expect(manager.t("tabs.talk")).toBe("Voice");
   expect(manager.t("talkPage.voice.title")).toBe("talkPage.voice.title");
 
   await manager.setLocale("de");
@@ -17,5 +18,6 @@ it("loads Talk settings fallback copy before the cold view renders", async () =>
   expect(manager.t("talkPage.model.defaultNamed", { model: "Example" })).toBe("Default (Example)");
   expect(manager.t("talkPage.status.unavailable")).toBe("Unavailable");
   expect(manager.t("common.health")).toBe("Gesundheit");
-  expect(manager.t("tabs.talk")).toBe("Talk");
+  // German has no tabs.talk entry, so it falls back to Guild's English "Voice".
+  expect(manager.t("tabs.talk")).toBe("Voice");
 });

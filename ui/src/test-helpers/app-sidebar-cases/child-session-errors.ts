@@ -90,8 +90,10 @@ describe("AppSidebar child-session load errors", () => {
       harness.publishList({ result: sessionResult([parentSession(parentKey, childKey)]) });
 
       await waitForFast(() => expect(harness.list).toHaveBeenCalledOnce());
+      // Guild moved Home from the rail footer into the More menu (c941006c); it is still unique.
+      expect(sidebar.querySelectorAll(".sidebar-footer-bar__home")).toHaveLength(1);
       expect(
-        sidebar.querySelectorAll(".sidebar-rail__bottom .sidebar-footer-bar__home"),
+        sidebar.querySelectorAll(".sidebar-rail__more-views .sidebar-footer-bar__home"),
       ).toHaveLength(1);
       expect(sidebar.querySelector(`[data-session-key="${parentKey}"]`)).toBeNull();
       await waitForFast(() => {

@@ -36,7 +36,10 @@ describe("AppSidebar agent chip", () => {
     expect(avatar?.classList).toContain("is-pending");
     expect(avatar?.classList).not.toContain("is-fallback");
     expect(avatar?.querySelector("img")).toBeNull();
-    expect(fetchAvatar).not.toHaveBeenCalled();
+    // Guild's sidebar footer also reads /v1/workspace/billing/usage (9a851fc8); no avatar request may start.
+    expect(
+      fetchAvatar.mock.calls.filter(([input]) => String(input).includes("/avatar/")),
+    ).toEqual([]);
   });
 
   it("loads the workspace identity used by the Agents editor", async () => {

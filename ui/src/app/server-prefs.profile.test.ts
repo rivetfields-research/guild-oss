@@ -74,7 +74,9 @@ describe("profile-bound appearance preferences", () => {
       readOptions(createWriter(request), {}, profileId, onApplied),
     );
     expect(onApplied).toHaveBeenCalledOnce();
-    expect(published.sidebarEntries).toEqual([]);
+    // Guild seeds profiles without saved navigation with its default pinned pages (not an empty list).
+    expect(published.sidebarEntries).toEqual(DEFAULT_SIDEBAR_ENTRIES);
+    expect(published.sidebarEntries).not.toContain("plugin:workboard/workboard");
     expect(request.mock.calls.map(([method]) => method)).toEqual(["users.prefs.get"]);
   });
 

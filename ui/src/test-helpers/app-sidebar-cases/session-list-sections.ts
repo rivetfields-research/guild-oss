@@ -84,7 +84,10 @@ describe("AppSidebar session section visibility", () => {
     const filter = toolbar?.querySelector<HTMLButtonElement>(".sidebar-session-sort");
     expect(filter).not.toBeNull();
     expect(filter?.getAttribute("aria-label")).toBe("Filter & sort");
-    expect(sidebar.querySelector('.sidebar-rail [aria-label="New conversation"]')).not.toBeNull();
+    // Guild's rail starts new chats from the Chief of Staff button, not a "New conversation" link (b138b3a3).
+    expect(
+      sidebar.querySelector<HTMLAnchorElement>(".sidebar-rail .sidebar-rail__chief")?.getAttribute("href"),
+    ).toMatch(/^\/new/u);
     filter?.click();
     await sidebar.updateComplete;
     expect(sidebar.querySelector(".sidebar-session-sort-menu")).not.toBeNull();

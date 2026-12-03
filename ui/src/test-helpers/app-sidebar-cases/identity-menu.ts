@@ -65,8 +65,9 @@ describe("AppSidebar footer identity menu", () => {
     sidebar.querySelector<HTMLButtonElement>(".sidebar-identity-card")?.click();
     await sidebar.updateComplete;
     const updates = () => sidebar.querySelector<HTMLElement>('[data-value="command:updates"]');
-    expect(updates()?.textContent).toContain("Available");
-    expect(updates()?.getAttribute("aria-label")).toBe("Updates. Update available");
+    // Guild has no Updates row here (the app updates itself, 8402c525); a dismissed notice stays dismissed.
+    expect(sidebar.querySelector(".sidebar-identity-menu")).not.toBeNull();
+    expect(updates()).toBeNull();
     expect(sidebar.querySelector(".sidebar-footer-build__update")).toBeNull();
 
     (context.overlays as unknown as { snapshot: ApplicationOverlays["snapshot"] }).snapshot = {
@@ -75,8 +76,8 @@ describe("AppSidebar footer identity menu", () => {
     };
     sidebar.requestUpdate();
     await sidebar.updateComplete;
-    expect(updates()?.textContent).not.toContain("Available");
-    expect(updates()?.getAttribute("aria-label")).toBe("Updates");
+    expect(updates()).toBeNull();
+    expect(sidebar.querySelector(".sidebar-footer-build__update")).toBeNull();
   });
 
   it("owns account utilities, restores focus, and routes Profile", async () => {
@@ -126,16 +127,8 @@ describe("AppSidebar footer identity menu", () => {
             !element.closest(".sidebar-identity-menu__footer"),
         )
         .map((element) => element.getAttribute("data-value")),
-    ).toEqual([
-      "command:profile",
-      "command:settings",
-      "command:updates",
-      "command:usage",
-      "command:pair-mobile",
-      "command:apps",
-      "command:debug-overlay",
-      "command:help",
-    ]);
+      // Guild hides Updates, device pairing, companion apps, the debug overlay and Help (8402c525).
+    ).toEqual(["command:profile", "command:settings", "command:usage"]);
     const footerName = identity?.querySelector(".sidebar-identity-card__name");
     const menuName = menu?.querySelector(".sidebar-identity-menu__name");
     expect(footerName?.textContent?.trim()).toBe(fullName);
@@ -165,30 +158,17 @@ describe("AppSidebar footer identity menu", () => {
         .trim(),
     ).toMatch(/^(⌘⇧,|Ctrl\+Shift\+,)$/u);
     expect(menu?.style.getPropertyValue("--sidebar-identity-menu-min-width")).toBe("212px");
-    expect(menu?.querySelector(".sidebar-pair-mobile")?.hasAttribute("disabled")).toBe(true);
-    expect(menu?.querySelector("openclaw-sidebar-build-chip")).not.toBeNull();
-    expect(
-      (menu?.querySelector("openclaw-sidebar-build-chip") as { variant?: string } | null)?.variant,
-    ).toBe("identity");
-    expect(menu?.querySelector("openclaw-theme-mode-toggle")).not.toBeNull();
+    // Guild has no pairing row and no build/color-mode footer in this menu (8402c525).
+    expect(menu?.querySelector(".sidebar-pair-mobile")).toBeNull();
+    expect(menu?.querySelector("openclaw-sidebar-build-chip")).toBeNull();
+    expect(menu?.querySelector("openclaw-theme-mode-toggle")).toBeNull();
     expect(menu?.textContent).not.toContain("Recent activity");
-    expect(menu?.querySelectorAll(':scope > [role="separator"]')).toHaveLength(4);
+    expect(menu?.querySelectorAll(':scope > [role="separator"]')).toHaveLength(3);
     expect(identity?.querySelector(".sidebar-identity-card__more")).toBeNull();
     expect(identity?.querySelector(".sidebar-identity-card__chevron")).toBeNull();
 
-    const helpRow = menu?.querySelector<HTMLElement>(".sidebar-identity-menu__help");
-    await (helpRow as (HTMLElement & { updateComplete?: Promise<unknown> }) | null)?.updateComplete;
-    expect(helpRow?.getAttribute("aria-haspopup")).toBe("menu");
-    expect(
-      [...(helpRow?.parentElement?.querySelectorAll('[role="menu"] a[href]') ?? [])].map((link) =>
-        link.getAttribute("href"),
-      ),
-    ).toEqual([
-      "https://docs.openclaw.ai",
-      "https://docs.openclaw.ai/help",
-      "https://discord.gg/clawd",
-      "https://docs.openclaw.ai/releases",
-    ]);
+    // Guild shows the OpenClaw help links only for themes that opt into community links.
+    expect(menu?.querySelector(".sidebar-identity-menu__help")).toBeNull();
 
     menu?.querySelector<HTMLElement>('[data-value="command:profile"]')?.focus();
     menu?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
@@ -243,6 +223,18 @@ describe("AppSidebar footer identity menu", () => {
         );
         await sidebar.updateComplete;
       };
+      if (!theme) {
+        // Guild drops the build and color-mode footer (8402c525): arrows wrap between menu items.
+        expect(build).toBeNull();
+        expect(items.length).toBeGreaterThan(1);
+        lastItem?.focus();
+        await arrow(lastItem, "ArrowDown");
+        expect(document.activeElement).toBe(items[0]);
+        await arrow(items[0], "ArrowUp");
+        expect(document.activeElement).toBe(lastItem);
+        expect(lastItem?.getAttribute("data-highlighted")).not.toBeNull();
+        return;
+      }
       lastItem?.focus();
       await arrow(lastItem, "ArrowDown");
       if (build) {

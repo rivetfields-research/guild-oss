@@ -17,6 +17,10 @@ afterEach(() => {
 describe("Control UI accent presentation", () => {
   it("samples chrome colors only when palette, inline presentation, or chat breakpoint changes", () => {
     const root = document.documentElement;
+    // Earlier files in the shared jsdom leave Guild's default resolved mode ("light") on the root,
+    // which would make the data-theme-mode change below a no-op; start from unset attributes.
+    root.removeAttribute("data-theme");
+    root.removeAttribute("data-theme-mode");
     const shell = document.body.appendChild(document.createElement("div"));
     const meta = document.createElement("meta");
     meta.name = "theme-color";

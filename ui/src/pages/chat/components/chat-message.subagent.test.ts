@@ -51,13 +51,15 @@ it.each([
     await rerender();
     transcript.hostConnected();
     // Navigation ancestry alone also describes human-created forks.
-    expect(container.querySelector(".chat-avatar.user")).not.toBeNull();
+    // Guild: the owner alone with an agent gets footer avatars, not a user gutter (c743ac94).
+    expect(container.querySelector(".chat-author-avatar")).not.toBeNull();
+    expect(container.querySelector(".chat-avatar.user")).toBeNull();
     props.selectedSession = { ...row, ...metadata };
     await rerender();
     if (hideAvatars) {
       expect(container.querySelector(".chat-avatar, .chat-author-avatar")).toBeNull();
     } else {
-      expect(container.querySelector(".chat-avatar.user")).not.toBeNull();
+      expect(container.querySelector(".chat-author-avatar")).not.toBeNull();
     }
     expect(container.querySelector(".chat-group.user .chat-sender-name")).toBeNull();
     expect(container.querySelector(".chat-group.assistant .chat-sender-name")?.textContent).toBe(

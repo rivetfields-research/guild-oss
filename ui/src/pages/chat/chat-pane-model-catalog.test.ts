@@ -1,9 +1,10 @@
 /* @vitest-environment jsdom */
 
 import { render } from "lit";
-import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import type { GatewaySessionRow, ModelCatalogResult } from "../../api/types.ts";
+import { guildPresentation } from "../../app/guild-presentation.ts";
 import { invalidateChatMetadataStore } from "../../lib/chat/chat-metadata-cache.ts";
 import {
   beginChatMetadataPublication,
@@ -46,6 +47,13 @@ function composerControls(state: ChatPageHost) {
 }
 
 describe("chat pane composer controls", () => {
+  // Guild defaults to the short model picker, which shows no "Refreshing models…" row; these cases cover the full picker.
+  beforeEach(() => {
+    const fullPicker = vi
+      .spyOn(guildPresentation, "simpleModelPickerByDefault")
+      .mockReturnValue(false);
+    return () => fullPicker.mockRestore();
+  });
   const cachedModels = [{ id: "cached-model", name: "Cached Model", provider: "openai" }];
   it.each([
     { entry: "direct", retained: false },

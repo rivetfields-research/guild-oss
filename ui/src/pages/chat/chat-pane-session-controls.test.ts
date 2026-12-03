@@ -329,7 +329,8 @@ describe("chat pane composer controls", () => {
       expect(
         container.querySelector('[data-chat-model-select="true"]')?.getAttribute("aria-disabled"),
       ).toBe(String(!connected));
-      expect(container.querySelectorAll("[data-chat-model-option]")).toHaveLength(cached ? 1 : 0);
+      // Guild always uses the short model picker, which leaves out unusable (available: false) models.
+      expect(container.querySelectorAll("[data-chat-model-option]")).toHaveLength(0);
       const permissionContainer = document.createElement("div");
       render(solidTemplate(ChatPermissionPicker, controls.permissionPicker), permissionContainer);
       expect(

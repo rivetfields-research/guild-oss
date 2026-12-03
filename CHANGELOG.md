@@ -12,6 +12,7 @@
 - A scheduled run that starts more than 10 minutes late now says so in its reply, for example "scheduled for 8:00 AM but started at 11:02 AM, 3 hours late". (#28)
 - Making a schedule from a chat no longer fails with "unexpected property 'scheduledToolPolicy'" when the Chief copies an existing schedule. If the chat's saved data is damaged, Guild now says to start a new chat, not to run an `openclaw` command.
 - Plugins installed before Guild moved its data folder (such as Box) load again: Guild finds them in their new place on start and repairs their link to the engine, instead of reporting "Install dir is missing" every time.
+- Sidebar: under Worker chats, the owner filter no longer overlaps the Chief of Staff row, and the Chief's badges (like the unsent-draft pencil) sit on its row instead of alone underneath.
 - The browser Guild drives is now called "guild" instead of "openclaw". Existing installs keep their sign-ins, and a saved "openclaw" profile or default moves to the new name. Inside Guild, error messages no longer tell you to run `openclaw doctor`.
 
 ## 0.7.3 (first open-source release)

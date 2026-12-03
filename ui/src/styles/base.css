@@ -645,7 +645,7 @@
 
   /*
    * Semantic status — see the `:root` block for the pairing rule. Light mode
-   * is bounded by `--bg` (#faf9f7, and the darker dash-light #f7f2ec) rather
+   * is bounded by `--bg` (#ffffff in Guild light, and the darker dash-light #f7f2ec) rather
    * than the white `--card`, so a token that passes on a card can still fail
    * on the page behind it.
    *

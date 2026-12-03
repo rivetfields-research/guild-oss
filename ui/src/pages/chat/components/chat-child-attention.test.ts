@@ -25,9 +25,13 @@ const child: GatewaySessionRow = {
 afterEach(() => {
   document.body.replaceChildren();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 function mount(rows: GatewaySessionRow[] = [child]) {
+  // Guild's composer notices add a cloud credit-polling interval (968a0600); the desktop
+  // workspace has none, so these timer counts cover only the child-attention expiry.
+  vi.stubGlobal("guildApp", {});
   vi.useFakeTimers();
   vi.setSystemTime(now);
   const container = document.body.appendChild(document.createElement("div"));

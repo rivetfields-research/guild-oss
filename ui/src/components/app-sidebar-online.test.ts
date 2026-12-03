@@ -192,6 +192,8 @@ describe("sidebar people workload", () => {
     const context = createContext(gateway.gateway, sessions, TWO_AGENTS);
     const provider = createApplicationContextProvider(context);
     const sidebar = await createSidebarElement();
+    // Guild defaults the sidebar to the roster ("Worker chats") list; this case covers the chip list's count gate.
+    sidebar.sidebarAgentsMode = "chip";
     provider.append(sidebar.hostElement);
     document.body.append(provider);
     await vi.dynamicImportSettled();

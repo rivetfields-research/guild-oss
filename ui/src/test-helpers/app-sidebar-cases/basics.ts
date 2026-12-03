@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
+import { resolveThemeBranding } from "../../../../packages/gateway-protocol/src/theme.ts";
 import type { AgentsListResult } from "../../api/types.ts";
 import { sessionRefFromPath } from "../../app-session-route-paths.ts";
 import { rosterActivityStore } from "../../lib/agents/roster-activity-store.ts";
@@ -33,6 +34,11 @@ describe("AppSidebar invitation admission", () => {
         createSessions("main", ["agent:main:main", "agent:main:task"]),
       );
       expect(sidebar.matches(":hover, :focus-within")).toBe(false);
+      // Guild hides community links unless a theme opts in (communityLinks defaults to false).
+      Object.defineProperty(context.theme, "branding", {
+        configurable: true,
+        get: () => resolveThemeBranding({ communityLinks: true }),
+      });
       sidebar.sessionOrganizer[field] = value;
       const fetch = vi
         .spyOn(globalThis, "fetch")
@@ -75,18 +81,20 @@ describe("AppSidebar new session navigation", () => {
     sidebar.onOpenNewSession = onOpenNewSession;
     sidebar.onOpenPalette = onOpenPalette;
     sidebar.onToggleSidebar = onToggleSidebar;
+    sidebar.sidebarAgentsMode = "roster";
     await sidebar.updateComplete;
+    await settleRoster(sidebar);
 
-    const newSessionLink = sidebar.querySelector<HTMLAnchorElement>(
-      ".sidebar-rail .sidebar-new-session",
-    );
-    expect(sidebar.querySelectorAll(".sidebar-new-session")).toHaveLength(1);
+    // Guild moved new-session links from the rail into each Worker chats agent row (c941006c).
+    const linkSelector = '[data-agent-group="research"] .sidebar-agent-roster__new';
+    const newSessionLink = sidebar.querySelector<HTMLAnchorElement>(linkSelector);
+    expect(sidebar.querySelectorAll(".sidebar-rail .sidebar-new-session")).toHaveLength(0);
     expect(sidebar.querySelector(".sidebar-brand__collapse")).toBeNull();
     sidebar.querySelector<HTMLButtonElement>('[data-navigation-view="sessions"]')?.click();
     sidebar.querySelector<HTMLButtonElement>(".sidebar-rail .sidebar-brand__search")?.click();
     expect(onToggleSidebar).toHaveBeenCalledOnce();
     expect(onOpenPalette).toHaveBeenCalledOnce();
-    expect(newSessionLink?.getAttribute("aria-label")).toBe("New conversation");
+    expect(newSessionLink?.getAttribute("aria-label")).toBe("New conversation: research");
     expect(newSessionLink).toBeInstanceOf(HTMLAnchorElement);
     expect(newSessionLink?.getAttribute("aria-disabled")).toBe("true");
     expect(newSessionLink?.hasAttribute("href")).toBe(false);
@@ -96,8 +104,8 @@ describe("AppSidebar new session navigation", () => {
 
     sidebar.connected = true;
     await sidebar.updateComplete;
-    const link = sidebar.querySelector<HTMLAnchorElement>(".sidebar-rail .sidebar-new-session")!;
-    expect(link.getAttribute("aria-label")).toBe("New conversation");
+    const link = sidebar.querySelector<HTMLAnchorElement>(linkSelector)!;
+    expect(link.getAttribute("aria-label")).toBe("New conversation: research");
     expect(link.getAttribute("href")).toBe("/control/new?agent=research");
     expect(link.hasAttribute("aria-disabled")).toBe(false);
     for (const modifiers of [
@@ -111,22 +119,9 @@ describe("AppSidebar new session navigation", () => {
       expect(event.defaultPrevented).toBe(false);
       expect(onOpenNewSession).not.toHaveBeenCalled();
     }
-    for (const view of ["pages", "sessions", "online"] as const) {
-      for (const collapsed of [false, true]) {
-        sidebar.navigationView = view;
-        sidebar.navigationCollapsed = collapsed;
-        await sidebar.updateComplete;
-        const current = sidebar.querySelector<HTMLAnchorElement>(
-          ".sidebar-rail .sidebar-new-session",
-        );
-        expect(current).toBe(link);
-        expect(sidebar.querySelectorAll(".sidebar-new-session")).toHaveLength(1);
-        expect(sidebar.querySelector(".sidebar-session-toolbar .sidebar-new-session")).toBeNull();
-        current!.click();
-        expect(onOpenNewSession).toHaveBeenCalledExactlyOnceWith("research");
-        onOpenNewSession.mockClear();
-      }
-    }
+    expect(sidebar.querySelector(".sidebar-session-toolbar .sidebar-new-session")).toBeNull();
+    link.click();
+    expect(onOpenNewSession).toHaveBeenCalledExactlyOnceWith("research");
   });
 
   it("opens a catalog-targeted draft from its new-session action", async () => {

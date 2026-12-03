@@ -15,6 +15,8 @@ vi.mock("./control-ui-environment-presentation.runtime.ts", () => ({
   applyControlUiFaviconStatus: vi.fn(),
   applyControlUiFaviconImage: vi.fn(),
   invalidateControlUiFaviconPalette: vi.fn(),
+  // Guild's neutral brand mark (brandIcon "none") makes theme bootstrap resync the favicon too.
+  syncControlUiFavicon: vi.fn(),
 }));
 const cleanups: Array<() => void> = [];
 

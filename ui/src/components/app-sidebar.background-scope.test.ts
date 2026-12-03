@@ -430,6 +430,8 @@ describe("AppSidebar initial managed-list hydration", () => {
       : Promise.resolve();
     const provider = createApplicationContextProvider(context);
     const sidebar = await createSidebarElement();
+    // Guild defaults to the roster ("Worker chats") list, which adds its own agent-roster query; this covers the chip list.
+    sidebar.sidebarAgentsMode = "chip";
     if (filter !== "self") {
       storeSidebarSessionOwnerFilter(gateway.gateway.connection.gatewayUrl, "synthetic-operator", {
         ownerId: filter === "owner" ? "synthetic-operator" : null,

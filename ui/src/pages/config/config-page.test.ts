@@ -357,7 +357,8 @@ describe("ConfigPage synced preference provenance", () => {
 
     const themeSection = await waitForSolid(() => {
       const section = container.querySelector<HTMLElement>("#settings-appearance-theme");
-      expect(section?.textContent).toContain("Default: Claw");
+      // Guild labels the default "claw" theme "Guild" in Settings.
+      expect(section?.textContent).toContain("Default: Guild");
       return section!;
     });
     expect(themeSection?.textContent).toContain("Synced across your devices");
