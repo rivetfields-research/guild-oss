@@ -53,3 +53,37 @@ test("the answers are Settings → Updates' own lines, word for word", () => {
     assert.equal(line, owned, state);
   }
 });
+
+test("release builds check this repository's GitHub Releases unless told otherwise", async () => {
+  const { releaseUpdateSettings } = await import("./app-updates.mjs");
+  assert.deepEqual(releaseUpdateSettings({}), {
+    feedUrl: "https://github.com/rivetfields-research/guild-oss/releases/latest/download/guild-update-mac-arm64.json",
+    releasesUrl: "https://github.com/rivetfields-research/guild-oss/releases",
+  });
+  assert.deepEqual(releaseUpdateSettings({ GUILD_UPDATE_FEED: "off" }), {});
+  assert.equal(
+    releaseUpdateSettings({ GUILD_UPDATE_FEED: "https://updates.example/mac.json" }).feedUrl,
+    "https://updates.example/mac.json",
+  );
+});
+
+test("the update feed points installed copies at the release's signed archive", async () => {
+  const { updateFeed } = await import("./app-updates.mjs");
+  const feed = updateFeed({ version: "0.7.4", notes: "Fixes", date: new Date("2026-12-03T00:00:00Z") });
+  assert.equal(feed.currentRelease, "0.7.4");
+  assert.deepEqual(feed.releases, [
+    {
+      version: "0.7.4",
+      updateTo: {
+        version: "0.7.4",
+        name: "0.7.4",
+        notes: "Fixes",
+        pub_date: "2026-12-03T00:00:00.000Z",
+        url: "https://github.com/rivetfields-research/guild-oss/releases/download/v0.7.4/Guild-0.7.4-arm64-mac.zip",
+      },
+    },
+  ]);
+  // The name must pass the main process's check before it is shown as the next version.
+  assert.match(feed.releases[0].updateTo.name, /^[0-9.]{1,16}$/);
+  assert.throws(() => updateFeed({ version: "0.7.4-beta" }), /release version/);
+});

@@ -14,6 +14,7 @@
   "scripts": {
     "test": "GUILD_LOCAL_TRANSCRIPTION=off node --test *.test.mjs",
     "package:mac": "node package-mac.mjs",
+    "package:update": "node make-update-feed.mjs out/Guild-darwin-arm64/Guild.app out",
     "package:dmg": "SKIP_DMG_STYLE=1 DMG_MAX_BYTES=259663743 ../../scripts/create-dmg.sh out/Guild-darwin-arm64/Guild.app"
   }
 }

@@ -18,11 +18,11 @@ import { packager } from "@electron/packager";
 import { execFileSync } from "node:child_process";
 import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readdirSync, readSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { buildUpdateSettings, UPDATE_SETTINGS_FILE } from "./app-updates.mjs";
+import { releaseUpdateSettings, UPDATE_SETTINGS_FILE } from "./app-updates.mjs";
 
 const appDirectory = import.meta.dirname;
 const engineDirectory = path.join(appDirectory, "build-engine", "engine");
-const updateSettings = buildUpdateSettings();
+const updateSettings = releaseUpdateSettings();
 const updateSettingsPath = path.join(appDirectory, "build-engine", UPDATE_SETTINGS_FILE);
 if (!existsSync(path.join(engineDirectory, "version.json")) && process.env.GUILD_ALLOW_NO_ENGINE !== "1") {
   throw new Error("No engine to bundle. Run `node build-engine.mjs` first (or set GUILD_ALLOW_NO_ENGINE=1).");

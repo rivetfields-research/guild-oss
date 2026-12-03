@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Guild updates itself: release builds check this repository's GitHub Releases and offer to restart into the new version.
+
 ## 0.7.3 (first open-source release)
 
 - Chief of Staff with workers, schedules, and browser and computer control on macOS.
