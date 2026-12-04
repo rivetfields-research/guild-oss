@@ -5,10 +5,7 @@ import type { TalkCatalogResult } from "@openclaw/gateway-protocol";
 import { asOptionalRecord } from "@openclaw/normalization-core/record-coerce";
 import type { JSX } from "@solidjs/web";
 import { onCleanup } from "solid-js";
-import {
-  isSecretRef,
-  resolveDefaultSecretProviderAlias,
-} from "../../../../src/secrets/ref-contract.ts";
+import { resolveDefaultSecretProviderAlias } from "../../../../src/secrets/ref-contract.ts";
 import type { ApplicationContext } from "../../app/context.ts";
 import { isGuildDesktopWorkspace } from "../../app/guild-presentation.ts";
 import { hasOperatorReadAccess } from "../../app/operator-access.ts";
@@ -25,7 +22,6 @@ import type { VoiceWakeEditorState } from "./talk-device.tsx";
 import {
   talkProviderEntryKey,
   talkProviderSecretName,
-  talkProviderSecretPrefix,
   type TalkProviderKeySaveResult,
 } from "./talk-provider-keys.tsx";
 import {
@@ -497,11 +493,6 @@ class TalkSettingsController {
     }
     const form = runtimeConfig.state.configForm ?? this.props.configObject ?? {};
     const entryKey = talkProviderEntryKey(form, provider);
-    const previous = asOptionalRecord(
-      asOptionalRecord(asOptionalRecord(asOptionalRecord(form.talk)?.realtime)?.providers)?.[
-        entryKey
-      ],
-    )?.apiKey;
     const name = talkProviderSecretName(provider.id, generateUUID());
     const storeProvider = resolveDefaultSecretProviderAlias(form, "store", {
       preferFirstProviderForSource: true,
@@ -544,14 +535,8 @@ class TalkSettingsController {
         }),
       };
     }
-    if (
-      isSecretRef(previous) &&
-      previous.source === "store" &&
-      previous.id !== name &&
-      previous.id.startsWith(talkProviderSecretPrefix(provider.id))
-    ) {
-      await client.request("secrets.store.delete", { name: previous.id }).catch(() => undefined);
-    }
+    // The previous entry is kept, as the Chief's config_set_ref does: another
+    // config key or auth profile may use, or start using, any store entry.
     void this.refreshCatalogUntilConfigured(connection, provider.id);
     return { ok: true };
   }

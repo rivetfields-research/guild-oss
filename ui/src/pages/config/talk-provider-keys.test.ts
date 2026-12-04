@@ -241,18 +241,18 @@ describe("Talk realtime provider keys", () => {
     expect(page.innerHTML).not.toContain(FAKE_KEY);
   });
 
-  it("replaces a saved key without showing it and retires the old entry", async () => {
+  it("replaces a saved key without showing it and keeps the old entry", async () => {
     const previousId = "TALK_REALTIME_PROVIDERS_GOOGLE_API_KEY_OLD1";
-    const { page, request } = createHarness({
+    const { page, request, patch } = createHarness({
       googleEntry: { apiKey: { source: "store", provider: "default", id: previousId } },
     });
     await waitForSolid(() => expect(row(page, "google")).toBeTruthy());
     expect(row(page, "google").textContent).toContain("Replace key");
     expect(row(page, "google").textContent).toContain("A key is saved");
     await typeAndSave(page, "google", FAKE_KEY);
-    await waitForSolid(() =>
-      expect(request).toHaveBeenCalledWith("secrets.store.delete", { name: previousId }),
-    );
+    await waitForSolid(() => expect(patch).toHaveBeenCalledTimes(1));
+    // Another config key or auth profile may use the old entry, so it is never deleted here.
+    expect(request).not.toHaveBeenCalledWith("secrets.store.delete", { name: previousId });
     expect(page.innerHTML).not.toContain(FAKE_KEY);
   });
 
