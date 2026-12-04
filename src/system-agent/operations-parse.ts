@@ -31,6 +31,8 @@ export type SystemAgentOperationResult = {
   /** Agent created by this operation, when applicable. */
   agentId?: string;
   exitsInteractive?: boolean;
+  /** Not applied, and the host confirmed that nothing changed. */
+  unchanged?: boolean;
   message?: string;
   nextInput?: string;
   /** Agent TUI exited via /openclaw: re-enter the shell even without a request. */

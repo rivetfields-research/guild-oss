@@ -29,6 +29,8 @@ export type SystemAgentChatReply = {
   text: string;
   action: SystemAgentChatReplyAction;
   applied?: boolean;
+  /** Host-internal: an approved change did not apply and nothing changed. */
+  unchanged?: boolean;
   agentDraft?: "hatch";
   sensitive?: boolean;
   wizardInputPending?: boolean;
