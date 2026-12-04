@@ -139,6 +139,41 @@ describe("UsageInsights", () => {
   });
 });
 
+describe("UsageInsights agent breakdown title", () => {
+  function titles(guildDesktop: boolean) {
+    if (guildDesktop) {
+      vi.stubGlobal("guildApp", {});
+    }
+    const container = document.createElement("div");
+    document.body.append(container);
+    mountSolid(
+      () =>
+        UsageInsights({
+          totals,
+          aggregates: { ...aggregates, byAgent: [{ agentId: "research", totals }] },
+          stats: { durationCount: 0, avgDurationMs: 0, errorRate: 0 },
+          showCostHint: false,
+          showCostShares: true,
+          errorHours: [],
+          sessionCount: 1,
+          totalSessions: 1,
+        }),
+      { container },
+    );
+    flush();
+    return [...container.querySelectorAll(".usage-insight-title")].map((el) => el.textContent);
+  }
+
+  it("calls the agent breakdown 'By worker' in Guild for Mac", () => {
+    expect(titles(true)).toContain("By worker");
+    expect(titles(true)).not.toContain("Top Agents");
+  });
+
+  it("keeps 'Top Agents' elsewhere", () => {
+    expect(titles(false)).toContain("Top Agents");
+  });
+});
+
 describe("usage overview presentation owners", () => {
   it("preserves filter-chip order, session-only title, labels, and clear callbacks", () => {
     const container = document.createElement("div");

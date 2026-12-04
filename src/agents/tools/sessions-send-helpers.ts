@@ -7,6 +7,7 @@ import { resolveSessionConversationRef } from "../../channels/plugins/session-co
 import { normalizeChatChannelId } from "../../channels/registry.js";
 import { parseSessionDeliveryRoute } from "../../sessions/session-key-utils.js";
 import { sanitizeAgentRunTerminalReplyText } from "../agent-run-terminal-reply.js";
+import type { DelegatedTaskUsage } from "../delegated-task-usage.js";
 import { readLatestAssistantReply, type AgentWaitResult } from "../run-wait.js";
 import { jsonResult } from "./tool-results.js";
 
@@ -36,9 +37,14 @@ export function sendFailure(
 
 export function sendReplyResult(
   receipt: { runId: string; sessionKey: string; watched?: boolean },
-  result: { replyText?: string; replyTruncated?: true; sourceReplyDelivered?: boolean },
+  result: {
+    replyText?: string;
+    replyTruncated?: true;
+    sourceReplyDelivered?: boolean;
+    usage?: DelegatedTaskUsage;
+  },
 ) {
-  const { replyText: reply, replyTruncated, sourceReplyDelivered } = result;
+  const { replyText: reply, replyTruncated, sourceReplyDelivered, usage } = result;
   if (!reply) {
     return jsonResult({
       ...receipt,
@@ -59,6 +65,8 @@ export function sendReplyResult(
         }
       : {}),
     reply,
+    // Worker, model, time and cost of the run that produced this reply, when known.
+    ...(usage ? { usage } : {}),
   });
 }
 

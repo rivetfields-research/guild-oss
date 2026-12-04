@@ -544,6 +544,8 @@ async function runSubagentAnnounceFlowBound(
         : await buildCompactAnnounceStatsLine({
             sessionKey: params.childSessionKey,
             childAgentId: params.childAgentId,
+            requesterSessionKey: targetRequesterSessionKey,
+            requesterAgentId: targetRequesterAgentId,
             startedAt: params.startedAt,
             endedAt: params.endedAt,
           });

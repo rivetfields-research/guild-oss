@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { rememberWorkerNames, summarizeTeamWork, summarizeToolGroup } from "./tool-call-grouping.ts";
+import {
+  rememberWorkerNames,
+  summarizeTeamWork,
+  summarizeToolGroup,
+} from "./tool-call-grouping.ts";
 
 type ToolGroupSummaryInput = Parameters<typeof summarizeToolGroup>[0][number];
 
@@ -76,15 +80,27 @@ describe("summarizeTeamWork", () => {
       summarizeTeamWork([
         { name: "read", args: { path: "/app/skills/slideshow/SKILL.md" } },
         { name: "exec", args: { code: "text(await skills.read('slideshow'))" } },
-        { name: "exec", args: { code: "const [spawn] = await catalog.search('sessions_spawn'); await spawn({agentId:'forge'}); await spawn({ agentId: \"lens\" })" } },
+        {
+          name: "exec",
+          args: {
+            code: "const [spawn] = await catalog.search('sessions_spawn'); await spawn({agentId:'forge'}); await spawn({ agentId: \"lens\" })",
+          },
+        },
         { name: "sessions_spawn", args: { agentId: "atlas" } },
       ]),
     ).toBe("Used slideshow · Forge, Lens, Atlas");
   });
 
   it("falls back to the counted summary when no skill or worker was used", () => {
-    expect(summarizeTeamWork([{ name: "read", args: { path: "notes.md" } }, { name: "exec", args: { command: "ls" } }])).toBeNull();
-    expect(summarizeTeamWork([{ name: "sessions_spawn", args: { agentId: "scout" } }])).toBe("Worked with Scout");
+    expect(
+      summarizeTeamWork([
+        { name: "read", args: { path: "notes.md" } },
+        { name: "exec", args: { command: "ls" } },
+      ]),
+    ).toBeNull();
+    expect(summarizeTeamWork([{ name: "sessions_spawn", args: { agentId: "scout" } }])).toBe(
+      "Worked with Scout",
+    );
   });
 
   it("names workers reached through sessions_send by their roster name", () => {
@@ -92,7 +108,12 @@ describe("summarizeTeamWork", () => {
     try {
       expect(
         summarizeTeamWork([
-          { name: "exec", args: { code: "const [t] = await catalog.search('sessions_send'); await t({sessionKey:'agent:scout:subagent:1', message:'hi'})" } },
+          {
+            name: "exec",
+            args: {
+              code: "const [t] = await catalog.search('sessions_send'); await t({sessionKey:'agent:scout:subagent:1', message:'hi'})",
+            },
+          },
           { name: "sessions_send", args: { sessionKey: "agent:slide-forge:main" } },
           { name: "sessions_send", args: { sessionKey: "agent:main:main" } },
         ]),
@@ -100,5 +121,50 @@ describe("summarizeTeamWork", () => {
     } finally {
       rememberWorkerNames([]);
     }
+  });
+});
+
+describe("summarizeTeamWork usage", () => {
+  it("adds the hand-off's time and cost to the activity line", () => {
+    expect(
+      summarizeTeamWork([
+        {
+          name: "sessions_send",
+          args: { sessionKey: "agent:scout:main" },
+          details: {
+            status: "ok",
+            usage: { worker: "Scout", durationMs: 130_000, costUsd: 0.0412 },
+          },
+        },
+      ]),
+    ).toBe("Worked with Scout · 2m 10s · $0.04");
+  });
+
+  it("sums several hand-offs and shows time alone when nothing was priced", () => {
+    expect(
+      summarizeTeamWork([
+        { name: "sessions_spawn", args: { agentId: "scout" } },
+        { name: "sessions_send", details: { usage: { durationMs: 60_000, costUsd: 0 } } },
+        { name: "sessions_send", details: { usage: { durationMs: 10_000 } } },
+        { name: "exec", details: { usage: { durationMs: 99_000, costUsd: 5 } } },
+      ]),
+    ).toBe("Worked with Scout · 1m 10s");
+    expect(
+      summarizeTeamWork([
+        {
+          name: "sessions_spawn",
+          args: { agentId: "scout" },
+          details: { usage: { costUsd: 0.004 } },
+        },
+      ]),
+    ).toBe("Worked with Scout · <$0.01");
+  });
+
+  it("keeps the line unchanged when no hand-off reported usage", () => {
+    expect(
+      summarizeTeamWork([
+        { name: "sessions_spawn", args: { agentId: "scout" }, details: { status: "accepted" } },
+      ]),
+    ).toBe("Worked with Scout");
   });
 });

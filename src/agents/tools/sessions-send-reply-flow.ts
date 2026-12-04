@@ -2,6 +2,7 @@ import { isRequesterParentOfBackgroundAcpSession } from "@openclaw/acp-core/sess
 import { asOptionalRecord } from "@openclaw/normalization-core/record-coerce";
 import { isGatewayProtocolResponseError } from "../../../packages/gateway-client/src/protocol-request.js";
 import { getRuntimeConfig } from "../../config/config.js";
+import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { runWithoutOwnedSessionTranscriptWrites } from "../../config/sessions/transcript-write-context-owner.js";
 import type { OpenClawConfig } from "../../config/types.openclaw.js";
 import { resolveGatewaySessionStoreTargetInWorker } from "../../gateway/session-utils-store-worker.js";
@@ -10,10 +11,16 @@ import { formatErrorMessage } from "../../infra/errors.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { stringifyRouteThreadId } from "../../plugin-sdk/channel-route.js";
 import { runWithGatewayDetachedWorkContinuation } from "../../process/gateway-work-admission.js";
+import { isIncognitoSessionKey } from "../../routing/session-key.js";
 import { annotateInterSessionPromptText } from "../../sessions/input-provenance.js";
 import { recordSessionParticipantBestEffort } from "../../sessions/session-participant-recording.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { INTERNAL_MESSAGE_CHANNEL } from "../../utils/message-channel.js";
+import {
+  resolveDelegatedTaskUsage,
+  resolveWorkerDisplayName,
+  type DelegatedTaskUsage,
+} from "../delegated-task-usage.js";
 import { runOutsidePreparedModelRuntimePluginGenerationScope } from "../prepared-model-runtime-generation-scope.js";
 import { isTerminalAgentWaitTimeout, waitForAgentRunReply } from "../run-wait.js";
 import { resolveSubagentAnnounceTimeoutMs } from "../subagents/announce/subagent-announce-delivery-retry.js";
@@ -28,6 +35,39 @@ import { runSessionsSendA2AFlow } from "./sessions-send-tool.a2a.js";
 import type { SessionsSendStart } from "./sessions-send-tool.delivery.js";
 import { jsonResult } from "./tool-results.js";
 const log = createSubsystemLogger("agents/sessions-send");
+
+/** Best effort: what the worker's finished run cost, from its local session store. */
+async function readSendTaskUsage(params: {
+  cfg: OpenClawConfig;
+  targetSession: GatewaySessionStoreTargetWithStore;
+  requesterAgentId: string;
+  startedAt?: number;
+  endedAt?: number;
+}): Promise<DelegatedTaskUsage | undefined> {
+  const { targetSession } = params;
+  if (isIncognitoSessionKey(targetSession.canonicalKey)) {
+    return undefined;
+  }
+  try {
+    const entry = await readSessionEntryReadOnlyInWorker({
+      storePath: targetSession.storePath,
+      sessionKey: targetSession.canonicalKey,
+      agentId: targetSession.agentId,
+    });
+    return resolveDelegatedTaskUsage({
+      entry,
+      worker:
+        targetSession.agentId !== params.requesterAgentId
+          ? resolveWorkerDisplayName(params.cfg, targetSession.agentId)
+          : undefined,
+      startedAt: params.startedAt,
+      endedAt: params.endedAt,
+    });
+  } catch (error) {
+    log.warn("failed to read delegated task usage", { error: formatErrorMessage(error) });
+    return undefined;
+  }
+}
 
 /** Await custody transfer before returning the tool; result observation stays detached. */
 export function startSessionsSendReplyFlow(
@@ -413,8 +453,17 @@ export async function finishSessionsSendReply(params: {
     agentId: replyContext.targetAgentId,
     callGateway: replyContext.callGateway,
   });
+  const usage = start.a2aSessionKey
+    ? undefined
+    : await readSendTaskUsage({
+        cfg,
+        targetSession,
+        requesterAgentId,
+        startedAt: result.startedAt,
+        endedAt: result.endedAt,
+      });
   return sendReplyResult(
     { runId, sessionKey: replyContext.displayKey, ...watchField },
-    { ...result, ...reply },
+    { ...result, ...reply, usage },
   );
 }

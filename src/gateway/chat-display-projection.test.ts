@@ -402,6 +402,20 @@ it.each([
 it.each([
   { toolName: "exec", details: { exitCode: 7, durationMs: 12.5, cwd: "/workspace", ok: false } },
   { toolName: "sessions_spawn", details: { ok: true, sessionKey: "agent:helper:main" } },
+  {
+    toolName: "sessions_send",
+    details: {
+      sessionKey: "agent:scout:main",
+      usage: {
+        worker: "Scout",
+        model: "gpt-6.1",
+        durationMs: 130_000,
+        inputTokens: 9,
+        outputTokens: 3,
+        costUsd: 0.04,
+      },
+    },
+  },
 ])("retains $toolName status in standalone and nested history", ({ toolName, details }) => {
   const result = { type: "toolResult", toolName, content: "done", details };
   const messages = [
@@ -409,6 +423,23 @@ it.each([
     { role: "assistant", content: [result] },
   ];
   expect(sanitizeChatHistoryMessages(messages)).toEqual(messages);
+});
+
+it("keeps only well-formed hand-off usage in display history", () => {
+  const result = { type: "toolResult", toolName: "sessions_send", content: "done" };
+  expect(
+    sanitizeChatHistoryMessages([
+      {
+        ...result,
+        role: "toolResult",
+        details: { usage: { durationMs: -1, costUsd: Number.NaN, worker: " ", extra: "x" } },
+      },
+      { ...result, role: "toolResult", details: { usage: { costUsd: 0.5, secret: "y" } } },
+    ]),
+  ).toEqual([
+    { ...result, role: "toolResult" },
+    { ...result, role: "toolResult", details: { usage: { costUsd: 0.5 } } },
+  ]);
 });
 
 it.each([

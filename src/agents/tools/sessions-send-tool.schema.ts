@@ -27,6 +27,19 @@ const SessionsSendDeliverySchema = Type.Object(
   { additionalProperties: false },
 );
 
+// What the worker's run cost: name, model, wall time, tokens, and cost when priced.
+const DelegatedTaskUsageSchema = Type.Object(
+  {
+    worker: Type.Optional(Type.String()),
+    model: Type.Optional(Type.String()),
+    durationMs: Type.Optional(Type.Number({ minimum: 0 })),
+    inputTokens: Type.Optional(Type.Number({ minimum: 0 })),
+    outputTokens: Type.Optional(Type.Number({ minimum: 0 })),
+    costUsd: Type.Optional(Type.Number({ minimum: 0 })),
+  },
+  { additionalProperties: false },
+);
+
 export const SessionsSendOutputSchema = Type.Union([
   Type.Object(
     {
@@ -103,6 +116,7 @@ export const SessionsSendOutputSchema = Type.Union([
       replyTruncated: Type.Optional(Type.Literal(true)),
       note: Type.Optional(Type.String()),
       watched: Type.Optional(Type.Boolean()),
+      usage: Type.Optional(DelegatedTaskUsageSchema),
     },
     { additionalProperties: false },
   ),

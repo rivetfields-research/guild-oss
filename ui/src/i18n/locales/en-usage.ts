@@ -6,7 +6,8 @@ const enUsage = {
   usage: {
     unavailable:
       "Token usage and cost are unknown because a response ended before final usage arrived. Select an unaffected session to view its usage.",
-    partial: "A few replies stopped before reporting their usage, so these totals may be a little low.",
+    partial:
+      "A few replies stopped before reporting their usage, so these totals may be a little low.",
     presets: {
       today: "Today",
       last7d: "7d",
@@ -150,6 +151,7 @@ const enUsage = {
       topProviders: "Top Providers",
       topTools: "Top Tools",
       topAgents: "Top Agents",
+      byWorker: "By worker",
       topChannels: "Top Channels",
       peakErrorDays: "Peak Error Days",
       peakErrorHours: "Peak Error Hours",

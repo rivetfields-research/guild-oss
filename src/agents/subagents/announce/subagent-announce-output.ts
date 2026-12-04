@@ -12,6 +12,8 @@ import { isFastTestRuntimeEnv } from "../../../infra/env.js";
 import { formatDurationCompact } from "../../../infra/format-time/format-duration.js";
 import { isContractToolCallBlock } from "../../../shared/tool-block-contract.js";
 import { sleep } from "../../../utils/sleep.js";
+import { formatUsd } from "../../../utils/usage-format.js";
+import { resolveDelegatedTaskUsage, resolveWorkerDisplayName } from "../../delegated-task-usage.js";
 import { extractStoredAssistantText } from "../../tools/chat-history-text.js";
 import { resolveSubagentChildAgentId } from "../registry/subagent-child-owner-match.js";
 import { subagentRuns } from "../registry/subagent-registry-memory.js";
@@ -370,9 +372,16 @@ function formatTokenCount(value?: number) {
   return formatCompactTokenCount(value);
 }
 
+/**
+ * One compact line for the requester about a finished delegated task:
+ * "Stats: worker Scout • model gpt-6.1 • runtime 2m10s • tokens 12.0k (in 10.0k / out 2.0k) • cost $0.04".
+ * The worker is named only when it is another agent; cost only when the provider has prices.
+ */
 export async function buildCompactAnnounceStatsLine(params: {
   sessionKey: string;
   childAgentId?: string;
+  requesterSessionKey?: string;
+  requesterAgentId?: string;
   startedAt?: number;
   endedAt?: number;
 }) {
@@ -398,7 +407,23 @@ export async function buildCompactAnnounceStatsLine(params: {
       ? Math.max(0, params.endedAt - params.startedAt)
       : undefined;
 
+  const requesterAgentId = params.requesterSessionKey
+    ? resolveSubagentChildAgentId({
+        childSessionKey: params.requesterSessionKey,
+        childAgentId: params.requesterAgentId,
+      })
+    : params.requesterAgentId?.trim().toLowerCase();
+  const usage = resolveDelegatedTaskUsage({
+    entry,
+    worker:
+      agentId && requesterAgentId && agentId !== requesterAgentId
+        ? resolveWorkerDisplayName(cfg, agentId)
+        : undefined,
+  });
+
   const parts = [
+    ...(usage?.worker ? [`worker ${usage.worker}`] : []),
+    ...(usage?.model ? [`model ${usage.model}`] : []),
     `runtime ${formatDurationCompact(runtimeMs) ?? "n/a"}`,
     hasDirectionalUsage
       ? `tokens ${formatTokenCount(ioTotal)} (in ${formatTokenCount(input)} / out ${formatTokenCount(output)})`
@@ -408,6 +433,9 @@ export async function buildCompactAnnounceStatsLine(params: {
   ];
   if (hasDirectionalUsage && typeof promptCache === "number" && promptCache > ioTotal) {
     parts.push(`prompt/cache ${formatTokenCount(promptCache)}`);
+  }
+  if (usage?.costUsd !== undefined) {
+    parts.push(`cost ${formatUsd(usage.costUsd)}`);
   }
   return `Stats: ${parts.join(" • ")}`;
 }
