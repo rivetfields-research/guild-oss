@@ -29,6 +29,12 @@ export type CustodianRouteData = {
   onboarding: boolean;
   intent: "new-agent" | ChiefConnectIntent | null;
   browserCheck?: true;
+  /**
+   * One Chief: the Chief chat to open with a draft. The page navigates there itself, because
+   * a loader redirect into an already loaded chat reuses that chat's route data and drops the
+   * draft.
+   */
+  chiefChat?: RouteLocation;
 };
 
 /**
@@ -89,6 +95,9 @@ export const page = definePage({
     };
     // First-run setup and the browser check still need the system-agent screen.
     if (guildPresentation.oneChief() && !data.onboarding && !data.browserCheck) {
+      if (data.intent !== null) {
+        return { ...data, chiefChat: chiefLocation(context, data.intent) };
+      }
       return redirect(chiefLocation(context, data.intent));
     }
     return data;

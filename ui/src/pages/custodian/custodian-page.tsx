@@ -300,15 +300,30 @@ declare module "@solidjs/web" {
   }
 }
 
+/** Opens the Chief chat with its draft through a normal navigation (see `chiefChat`). */
+function ChiefChatHandoff(props: { location: NonNullable<CustodianRouteData["chiefChat"]> }) {
+  const context = useApplication();
+  const { pathname, search, hash } = props.location;
+  queueMicrotask(() => context.replace("chat", { pathname, search, hash }));
+  return null;
+}
+
 export function CustodianRoute(props: { data?: CustodianRouteData }) {
   return (
     <Show when={props.data}>
       {(data) => (
-        <CustodianPage
-          onboarding={data().onboarding}
-          newAgentIntent={data().intent === "new-agent"}
-          browserCheck={data().browserCheck === true}
-        />
+        <Show
+          when={data().chiefChat}
+          fallback={
+            <CustodianPage
+              onboarding={data().onboarding}
+              newAgentIntent={data().intent === "new-agent"}
+              browserCheck={data().browserCheck === true}
+            />
+          }
+        >
+          {(chat) => <ChiefChatHandoff location={chat()} />}
+        </Show>
       )}
     </Show>
   );
