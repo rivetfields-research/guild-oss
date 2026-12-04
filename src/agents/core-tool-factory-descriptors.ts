@@ -38,6 +38,7 @@ const CORE_TOOL_FACTORY_DESCRIPTORS = [
   { name: "gateway", family: "openclaw" },
   { name: "plugins", family: "openclaw" },
   { name: "get_goal", family: "openclaw" },
+  { name: "open_loops", family: "openclaw" },
   { name: "github_identity_status", family: "openclaw" },
   { name: "github_publish", family: "openclaw" },
   { name: "heartbeat_respond", family: "openclaw" },

@@ -24,6 +24,7 @@ export const TOOL_REACTION_EMOJIS = new Map([
   ["get_goal", "🎯"],
   ["create_goal", "🎯"],
   ["update_goal", "🎯"],
+  ["open_loops", "📌"],
   ["progress_card", "🗺️"],
   ["ask_user", "❓"],
   ["secrets", "🔑"],
