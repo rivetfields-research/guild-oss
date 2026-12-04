@@ -6,6 +6,7 @@ import { runOutsidePreparedModelRuntimePluginGenerationScope } from "./prepared-
 import {
   isPreparedModelRuntimePluginLifecycleFailure,
   PreparedModelRuntimePublicationSupersededError,
+  PreparedModelRuntimeStaleError,
 } from "./prepared-model-runtime.errors.js";
 import { retirePreparedModelRuntimeGeneration } from "./prepared-model-runtime.lifecycle.js";
 import {
@@ -454,7 +455,9 @@ export function invalidatePreparedModelRuntimeOwnersForAuthMutation(
     return { invalidatedOwners: [], invalidatedConfiguredAgentIds: new Set<string>() };
   }
   const agentDir = normalizeOptionalDir(event.agentDir);
-  const staleError = new Error("prepared model runtime owner is stale after auth mutation");
+  const staleError = new PreparedModelRuntimeStaleError(
+    "prepared model runtime owner is stale after auth mutation",
+  );
   const invalidatedOwners: PreparedModelRuntimeOwner[] = [];
   const invalidatedConfiguredAgentIds = new Set<string>();
   for (const owner of owners.values()) {

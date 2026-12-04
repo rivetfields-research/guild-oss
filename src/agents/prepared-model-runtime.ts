@@ -18,6 +18,7 @@ import {
   registerPreparedRuntimeAuthMaterializationPublisher,
 } from "./prepared-model-runtime-materializations.js";
 import * as configuredRefresh from "./prepared-model-runtime.configured-refresh.js";
+import { PreparedModelRuntimeStaleError } from "./prepared-model-runtime.errors.js";
 import {
   capturePreparedModelRuntimeLifetime,
   closePreparedModelRuntimeSnapshots,
@@ -469,7 +470,7 @@ export function markPreparedModelRuntimeSnapshotsStale(
     pendingModelRuntimeReplacement = undefined;
     cancelled.resolve();
   }
-  const staleError = new Error(reason);
+  const staleError = new PreparedModelRuntimeStaleError(reason);
   updateOwnersForScopedRefresh(owners, options.agentIds, staleError, {
     retireStandalone: true,
     resetPluginGeneration: true,

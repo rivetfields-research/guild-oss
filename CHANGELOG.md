@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Switching the Chief's model no longer leaves the chat list stuck on "prepared model runtime owner is stale after config publication". A worker that was still starting when the new model setup arrived now waits for it and finishes starting, and if a message is still needed it says Guild is reloading the model setup instead of telling you to repair the agent database (#60).
 - Accounts and Models has a new "Google (Gmail, Calendar, Drive)" section. It shows whether gog is installed (with the `brew install gogcli` command and a Copy button) and which Google accounts are connected. A step-by-step guide links to each Google Cloud page you need, checks the OAuth client file you download, and signs you in with Google from inside Guild (the guide publishes your own Google Cloud app for personal use, so the sign-in doesn’t expire every 7 days), so the Chief of Staff can read your inbox. Tokens stay in your Mac's Keychain (part of #8).
 - Morning catch-up: ask the Chief "what did I miss" or "catch me up" and it answers in one short message: what each worker finished, what failed or started late and why, what's waiting on you (approvals and questions), and which schedules run later today, each item linked. The first time, it offers to send this every morning at 8:00 AM, which you can change or turn off under Automations (#35).
 - New read-only `catch_up` tool for the Chief that gathers that digest from worker sessions, schedule history, pending approvals and questions. Sources it isn't allowed to read are listed as unchecked, never guessed (#35).

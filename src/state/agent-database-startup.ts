@@ -127,8 +127,8 @@ const log = createSubsystemLogger("state/agent-admission");
 const startupAdmission = new AsyncLocalStorage<AgentDatabaseStartupAdmission>();
 
 export class AgentDatabaseStartupSupersededError extends Error {
-  constructor(agentId: string, subject: "startup" | "secrets") {
-    super(`Agent ${agentId} ${subject} preparation was superseded`);
+  constructor(agentId: string, subject: "startup" | "secrets", options?: { cause?: unknown }) {
+    super(`Agent ${agentId} ${subject} preparation was superseded`, options);
     this.name = "AgentDatabaseStartupSupersededError";
   }
 }
@@ -631,7 +631,11 @@ class AgentDatabaseStartupAdmission {
         } catch (error) {
           if (!this.stopped) {
             const reason = formatErrorMessage(error);
-            failPendingAgentDatabase(refusal, error, { env });
+            // A publication that lost every retry to newer config is not database damage.
+            failPendingAgentDatabase(refusal, error, {
+              env,
+              modelSetupReloading: error instanceof AgentDatabaseStartupSupersededError,
+            });
             log.warn("agent database remains degraded", {
               agentId,
               paths,
