@@ -67,12 +67,15 @@ npm ci
 npm start
 ```
 
-Package an unsigned Mac app (pass `--arch x64` for Intel):
+Package an unsigned Mac app. Stage the engine first (see `apps/guild-electron/README.md`). For an Intel Mac, set `GUILD_TARGET_ARCH=x64` for both commands and run them on an Intel Mac:
 
 ```bash
 cd apps/guild-electron
+node build-engine.mjs --source ../..
 npm run package:mac
 ```
+
+For Windows x64, run the same steps on Windows with `GUILD_TARGET_PLATFORM=win32` and `GUILD_TARGET_ARCH=x64`, and `node package-win.mjs` instead of `npm run package:mac`. It makes an unsigned zipped app folder in `apps/guild-electron/out`. The "Build platforms" workflow does both on GitHub's runners.
 
 Signing and notarization are optional. They're turned on by setting `GUILD_MAC_SIGN_IDENTITY` and the Apple notary variables described in `apps/guild-electron/README.md`.
 

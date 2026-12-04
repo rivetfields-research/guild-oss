@@ -30,6 +30,7 @@ import { rm } from "node:fs/promises";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
+import { platformFeatures } from "./platform.mjs";
 
 const versionShape = /^[A-Za-z0-9._-]{1,80}$/;
 
@@ -171,7 +172,7 @@ export const CHIEF_AVATAR =
   "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii00IC04IDQwIDQwIj48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSIxNiIgZmlsbD0iaHNsKDQ4IDU4JSA2MiUpIi8+PGcgZmlsbD0iaHNsKDQ4IDU1JSAxOCUpIj48cGF0aCBkPSJNOSAxNHEyLTMgNCAwbTYgMHEyLTMgNCAwIiBmaWxsPSJub25lIiBzdHJva2U9ImhzbCg0OCA1NSUgMTglKSIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMiAyMnE1IDIgOC0xIiBmaWxsPSJub25lIiBzdHJva2U9ImhzbCg0OCA1NSUgMTglKSIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwIC04KSI+PHBhdGggZD0iTTUgN0M1IDQgMTAgMiAxNiAyczExIDIgMTEgNWwtMyAzSDhaIiBmaWxsPSJoc2woNDUgMzAlIDk2JSkiIHN0cm9rZT0iaHNsKDQ4IDU1JSAxOCUpIiBzdHJva2Utd2lkdGg9Ii42Ii8+PHBhdGggZD0iTTggOC41aDE2djIuN0g4WiBNOCAxMWgxNmMtMiAyLjUtMTQgMi41LTE2IDBaIiBmaWxsPSJoc2woMjEwIDM0JSAyMSUpIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSJoc2woNDQgNjUlIDU1JSkiIHN0cm9rZS13aWR0aD0iLjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PGNpcmNsZSBjeD0iMTYiIGN5PSI0LjUiIHI9Ii43Ii8+PHBhdGggZD0iTTE2IDUuMnYyLjVtLTItMS40YzAgMiA0IDIgNCAwbS0zLTFoMiIvPjwvZz48L2c+PC9zdmc+";
 
 /** The engine's first config: this Mac only, a random token, and one Chief of Staff. */
-export function initialConfig({ port, token, workspace }) {
+export function initialConfig({ port, token, workspace, macVoice = true }) {
   return {
     gateway: {
       mode: "local",
@@ -200,7 +201,7 @@ export function initialConfig({ port, token, workspace }) {
     },
     hooks: { enabled: false, internal: { enabled: false } },
     models: { providers: { openai: { agentRuntime: OPENAI_RUNTIME } } },
-    ...VOICE_DEFAULTS,
+    ...voiceDefaults(macVoice),
     // A short model picker: the connected providers' recommended models only.
     ui: { prefs: { simpleModelPicker: true } },
     // Computer control of this Mac (the `computer` tool) through the CUA driver Guild runs.
@@ -234,9 +235,11 @@ const WHISPER_CLI = ["/opt/homebrew/bin/whisper-cli", "/usr/local/bin/whisper-cl
 const WHISPER_MODEL_DIRS = ["/opt/homebrew/share/whisper-cpp", "/usr/local/share/whisper-cpp"];
 const WHISPER_MODEL_ORDER = ["large-v3-turbo", "medium.en", "small.en", "medium", "small", "base.en", "base"];
 
-export function localTranscription({ exists = existsSync, list = readdirSync, env = process.env } = {}) {
+export function localTranscription({ exists = existsSync, list = readdirSync, env = process.env, platform = process.platform } = {}) {
   // Tests (and anyone who wants cloud transcription back) turn local detection off.
   if (env.GUILD_LOCAL_TRANSCRIPTION === "off") return undefined;
+  // The Homebrew paths below are macOS's.
+  if (!platformFeatures(platform).localWhisper) return undefined;
   const command = WHISPER_CLI.find((file) => exists(file));
   if (!command) return undefined;
   for (const dir of WHISPER_MODEL_DIRS) {
@@ -261,6 +264,16 @@ export function localTranscription({ exists = existsSync, list = readdirSync, en
     }
   }
   return undefined;
+}
+
+/**
+ * The voice blocks for a new config. Without the Mac's `say` (macVoice false), Read aloud and
+ * Talk are left to the engine's own defaults and only transcription is set up.
+ */
+export function voiceDefaults(macVoice = true) {
+  if (macVoice) return VOICE_DEFAULTS;
+  const { tts: _tts, talk: _talk, ...rest } = VOICE_DEFAULTS;
+  return rest;
 }
 
 const isLocalTranscription = (entry) => entry?.type === "cli" && /whisper-cli$/.test(entry.command ?? "");
@@ -293,7 +306,7 @@ const OPENAI_RUNTIME = { id: "openclaw" };
  * is already there, or plugins switched off as a whole, is left alone. Undefined when nothing
  * changes.
  */
-export function withRuntimeDefaults(config, { local = localTranscription() } = {}) {
+export function withRuntimeDefaults(config, { local = localTranscription(), macVoice = true } = {}) {
   if (!config || typeof config !== "object") return undefined;
   let next = config;
   if (config.models?.providers?.openai?.agentRuntime === undefined) {
@@ -320,7 +333,7 @@ export function withRuntimeDefaults(config, { local = localTranscription() } = {
     };
   }
   // Voice (Guild 0.6.0 and earlier had none). Each block only where there is none at all.
-  for (const key of ["tts", "talk"]) {
+  for (const key of macVoice ? ["tts", "talk"] : []) {
     if (next[key] === undefined) next = { ...next, [key]: VOICE_DEFAULTS[key] };
   }
   if (next.talk?.provider === "tts-local-cli" && next.talk.realtime === undefined) {
@@ -489,10 +502,10 @@ export function withUltraHidden(config) {
 }
 
 /** Everything a managed engine's config gets on install, update and start. */
-export function deviceConfigDefaults(config, { installed } = {}) {
+export function deviceConfigDefaults(config, { installed, macVoice = true } = {}) {
   if (!config || typeof config !== "object") return undefined;
   const base = withoutRetiredRoutes(config, installed) ?? config;
-  const defaults = withRuntimeDefaults(base) ?? base;
+  const defaults = withRuntimeDefaults(base, { macVoice }) ?? base;
   const updated = withUltraHidden(defaults) ?? defaults;
   return updated === config ? undefined : updated;
 }
@@ -600,7 +613,7 @@ function readConfigPort(configPath) {
  * Never call this when a pointer exists that Guild did not write; `prepareDeviceEngine`
  * below makes that check.
  */
-export async function installEngine(bundle, paths, { pointerFile, copy, findPort = findFreePort, token, computerEndpoint } = {}) {
+export async function installEngine(bundle, paths, { pointerFile, copy, findPort = findFreePort, token, computerEndpoint, macVoice = true } = {}) {
   privateDir(paths.root);
   privateDir(paths.state);
   privateDir(paths.logDir);
@@ -614,13 +627,14 @@ export async function installEngine(bundle, paths, { pointerFile, copy, findPort
       port,
       token: token ?? randomBytes(32).toString("base64url"),
       workspace: paths.workspace,
+      macVoice,
     });
     writePrivate(paths.configPath, JSON.stringify(config, null, 2) + "\n");
   } else {
     // Engines set up by Guild 0.5.6 and earlier have no OpenAI runtime choice.
     let updated;
     try {
-      updated = deviceConfigDefaults(JSON.parse(readFileSync(paths.configPath, "utf8")), { installed: readInstalledEngine(paths) });
+      updated = deviceConfigDefaults(JSON.parse(readFileSync(paths.configPath, "utf8")), { installed: readInstalledEngine(paths), macVoice });
     } catch {
       updated = undefined; // Unreadable config: left for the port check below to report.
     }
@@ -649,12 +663,12 @@ export async function installEngine(bundle, paths, { pointerFile, copy, findPort
  * control endpoint (the driver path changes when Guild.app moves). Returns true when the
  * running engine needs to restart for the changed runtime configuration.
  */
-export function refreshEngineSetup(paths, { computerEndpoint } = {}) {
+export function refreshEngineSetup(paths, { computerEndpoint, macVoice = true } = {}) {
   const installed = readInstalledEngine(paths);
   if (!installed) return false;
   let needsRestart = existsSync(legacyEngineKeyFile(paths));
   try {
-    const updated = deviceConfigDefaults(JSON.parse(readFileSync(paths.configPath, "utf8")), { installed });
+    const updated = deviceConfigDefaults(JSON.parse(readFileSync(paths.configPath, "utf8")), { installed, macVoice });
     if (updated) {
       writePrivate(paths.configPath, JSON.stringify(updated, null, 2) + "\n");
       needsRestart = true;

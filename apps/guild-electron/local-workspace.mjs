@@ -11,13 +11,13 @@ import { spawn } from "node:child_process";
 import { lstatSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import path from "node:path";
+import { isPrivateFile } from "./platform.mjs";
 
 const userIdShape = /^[A-Za-z0-9_.:-]{1,128}$/;
 
 function ownedPrivateFile(file) {
-  const info = lstatSync(file);
   // A regular file that belongs to this user and that no one else can change.
-  return info.isFile() && info.uid === process.getuid() && (info.mode & 0o022) === 0;
+  return isPrivateFile(lstatSync(file));
 }
 
 /** Reads the pointer file. Returns undefined when this Mac has no local workspace set up. */

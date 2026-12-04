@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { appendFileSync, mkdirSync } from "node:fs";
+import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
   app,
@@ -85,7 +85,12 @@ import {
   shouldAutoEnableLogin,
   writeLoginChoice,
 } from "./schedules.mjs";
+import { canInstallUpdates, platformFeatures } from "./platform.mjs";
 import { readLocalSetup, setLocalSetupComplete } from "./setup-choice.mjs";
+
+// The Mac-only parts (computer control, the engine Guild starts itself, the Mac voice,
+// updates) are off elsewhere. See platform.mjs.
+const features = platformFeatures();
 
 // Menus say "Guild", while the app keeps the data folder it has always used.
 app.setName("Guild");
@@ -117,11 +122,13 @@ const localPartition = () => session.fromPartition("persist:guild-local");
 const pointerFile = () => path.join(app.getPath("userData"), "local-workspace.json");
 const devicePaths = () => managedPaths(app.getPath("appData"));
 const bundledEngine = () =>
-  readBundledEngine(
-    app.isPackaged ? process.resourcesPath : path.join(import.meta.dirname, "build-engine"),
-  );
+  features.deviceEngine
+    ? readBundledEngine(
+        app.isPackaged ? process.resourcesPath : path.join(import.meta.dirname, "build-engine"),
+      )
+    : undefined;
 const deviceComputerEndpoint = () =>
-  app.isPackaged && process.platform === "darwin"
+  app.isPackaged && features.computerControl
     ? computerEndpoint({ resourcesPath: process.resourcesPath, guildRoot: devicePaths().root })
     : undefined;
 
@@ -399,7 +406,13 @@ async function resume() {
     showWelcome("ready");
     // An upgraded installation may have left a cloud-configured process running.
     // Apply the local config and retire that process while the welcome screen is open.
-    if (managed && refreshEngineSetup(paths, { computerEndpoint: deviceComputerEndpoint() })) {
+    if (
+      managed &&
+      refreshEngineSetup(paths, {
+        computerEndpoint: deviceComputerEndpoint(),
+        macVoice: features.macVoice,
+      })
+    ) {
       deviceRetirement = stopEngine(paths).catch((error) => {
         stage("previous desktop engine did not stop", { code: error?.code });
         throw error;
@@ -486,6 +499,7 @@ async function installDeviceEngine() {
     await installEngine(bundle, paths, {
       pointerFile: pointerFile(),
       computerEndpoint: deviceComputerEndpoint(),
+      macVoice: features.macVoice,
     });
     if (state === "upgrade") {
       const partition = localPartition();
@@ -1331,7 +1345,7 @@ async function prepareComputerControl(pointer) {
   const endpoint = deviceComputerEndpoint();
   let changed = false;
   try {
-    changed = refreshEngineSetup(paths, { computerEndpoint: endpoint });
+    changed = refreshEngineSetup(paths, { computerEndpoint: endpoint, macVoice: features.macVoice });
   } catch (error) {
     stage("computer control setup failed", { reason: error?.message });
   }
@@ -1376,7 +1390,7 @@ async function stopComputerControl() {
 }
 
 function computerPermissions() {
-  if (process.platform !== "darwin") return { screen: false, accessibility: false };
+  if (!features.computerControl) return { screen: false, accessibility: false };
   let screen = false;
   let accessibility = false;
   try {
@@ -1624,7 +1638,7 @@ ipcMain.on("guild-app:update-restart", (event) => {
 });
 
 function setupUpdates() {
-  if (!feedUrl || !app.isPackaged || !app.getAppPath().startsWith("/Applications/")) return;
+  if (!feedUrl || !canInstallUpdates({ appPath: app.getAppPath(), packaged: app.isPackaged })) return;
   try {
     autoUpdater.setFeedURL({ url: feedUrl, serverType: "json" });
   } catch (error) {
@@ -1751,12 +1765,47 @@ function buildMenu() {
   );
 }
 
+/**
+ * The CI smoke test (smoke-test.mjs) sets GUILD_SMOKE_RESULT to an absolute file path: Guild
+ * starts as usual, waits for its first screen to load, writes what it saw there and quits.
+ */
+async function reportSmokeTest(file) {
+  const loaded = new Promise((resolve) => {
+    const contents = welcome?.webContents;
+    if (!contents) return resolve(false);
+    if (!contents.isLoading()) return resolve(true);
+    contents.once("did-finish-load", () => resolve(true));
+    contents.once("did-fail-load", () => resolve(false));
+  });
+  const timeout = new Promise((resolve) => setTimeout(() => resolve(false), 60_000).unref?.());
+  const welcomeLoaded = await Promise.race([loaded, timeout]);
+  const carried = readBundledEngine(
+    app.isPackaged ? process.resourcesPath : path.join(import.meta.dirname, "build-engine"),
+  );
+  const result = {
+    ok: welcomeLoaded && currentView !== "failed",
+    platform: process.platform,
+    arch: process.arch,
+    version: app.getVersion(),
+    packaged: app.isPackaged,
+    view: currentView,
+    welcomeLoaded,
+    features,
+    engine: carried?.version ?? null,
+    computerDriver: Boolean(app.isPackaged && bundledDriver(process.resourcesPath)),
+  };
+  writeFileSync(file, JSON.stringify(result, null, 2) + "\n");
+  app.exit(result.ok ? 0 : 1);
+}
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on("second-instance", () => (workspace ?? welcome)?.show());
   app.on("window-all-closed", () => {
-    // Stay in the Dock. Clicking the icon reopens the workspace.
+    // On a Mac, stay in the Dock: clicking the icon reopens the workspace. Elsewhere an app
+    // with no windows has no way back, so it quits.
+    if (!features.stayOpenWithoutWindows) app.quit();
   });
   app.on("before-quit", () => {
     scheduleKeeper?.stop();
@@ -1772,5 +1821,8 @@ if (!app.requestSingleInstanceLock()) {
     buildMenu();
     setupUpdates();
     return resume();
+  }).then(() => {
+    const smokeResult = process.env.GUILD_SMOKE_RESULT;
+    if (smokeResult && path.isAbsolute(smokeResult)) return reportSmokeTest(smokeResult);
   });
 }

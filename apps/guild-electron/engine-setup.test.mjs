@@ -706,6 +706,7 @@ test("Guild listens on this Mac when whisper.cpp and a model are installed", () 
   const files = new Set(["/opt/homebrew/bin/whisper-cli"]);
   const local = localTranscription({
     env: {},
+    platform: "darwin",
     exists: (file) => files.has(file),
     list: (dir) => (dir === "/opt/homebrew/share/whisper-cpp" ? ["ggml-tiny.en.bin", "ggml-small.en.bin", "notes.txt"] : []),
   });
@@ -717,6 +718,8 @@ test("Guild listens on this Mac when whisper.cpp and a model are installed", () 
   });
   assert.equal(localTranscription({ env: { GUILD_LOCAL_TRANSCRIPTION: "off" }, exists: () => true, list: () => ["ggml-small.en.bin"] }), undefined);
   assert.equal(localTranscription({ env: {}, exists: () => false, list: () => [] }), undefined);
+  // whisper.cpp from Homebrew is looked for on macOS only.
+  assert.equal(localTranscription({ env: {}, platform: "win32", exists: () => true, list: () => ["ggml-small.en.bin"] }), undefined);
 
   // Guild's cloud default becomes local; someone's own list stays.
   const cloud = { tools: { media: { models: VOICE_DEFAULTS.tools.media.models } } };
@@ -746,4 +749,15 @@ test("a browser profile saved under the old 'openclaw' name moves to 'guild'", (
   assert.equal(withRuntimeDefaults({ ...old, browser: { profiles: { openclaw: attach, guild: brave } } }), undefined);
   // No old profile: left alone.
   assert.equal(withRuntimeDefaults({ ...old, browser: { defaultProfile: "brave", profiles: { brave } } }), undefined);
+});
+
+test("without the Mac voice, new and upgraded configs leave Read aloud and Talk to the engine", () => {
+  const config = initialConfig({ port: 19420, token: "t".repeat(43), workspace: "/w", macVoice: false });
+  assert.equal(config.tts, undefined);
+  assert.equal(config.talk, undefined);
+  assert.deepEqual(config.tools.media.models, VOICE_DEFAULTS.tools.media.models);
+  assert.ok(!JSON.stringify(config).includes("/usr/bin/say"));
+  assert.equal(withRuntimeDefaults(config, { local: undefined, macVoice: false }), undefined);
+  // The Mac keeps its voice.
+  assert.equal(initialConfig({ port: 19420, token: "t", workspace: "/w" }).tts.providers["tts-local-cli"].command, "/usr/bin/say");
 });

@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
-// Builds the engine that Guild for Mac carries, for "On your device":
-//   build-engine/engine/node/bin/node        an official Node.js runtime for darwin-arm64
+// Builds the engine that Guild carries, for "On your device":
+//   build-engine/engine/node/bin/node        an official Node.js runtime for the target
+//                                            (node/node.exe for Windows)
 //   build-engine/engine/app/node_modules/... a production install of the `openclaw` package
 //   build-engine/engine/version.json         which engine this is
 //
@@ -10,7 +11,11 @@ import { execFileSync } from "node:child_process";
 // guild-release, with `dist/` built) and installed without dev dependencies. Set
 // GUILD_ENGINE_COMMIT to insist on the commit the build was made from.
 //
-//   node build-engine.mjs [--source <built openclaw checkout>]
+//   node build-engine.mjs [--source <built openclaw checkout> | --tarball <packed openclaw .tgz>]
+//
+// The target is Apple Silicon unless GUILD_TARGET_PLATFORM / GUILD_TARGET_ARCH say otherwise
+// (build-target.mjs: darwin-arm64, darwin-x64, win32-x64). Build on the target's own OS: npm
+// picks platform-specific optional packages for the computer it runs on.
 //
 // package-mac.mjs then copies build-engine/engine into Guild.app/Contents/Resources/engine
 // and signs every Mach-O file in it.
@@ -29,12 +34,18 @@ import {
 } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import {
+  buildTarget,
+  DEFAULT_TARGET,
+  engineSuffix,
+  NODE_SHA256,
+  nodeDistribution,
+  prebuildFolderPattern,
+} from "./build-target.mjs";
 import { initialConfig } from "./engine-setup.mjs";
 
 export const NODE_VERSION = "26.13.1";
-// From https://nodejs.org/dist/v26.13.1/SHASUMS256.txt
-export const NODE_DARWIN_ARM64_SHA256 =
-  "aec2514ea1ceb2ba52455e9ec65986f6749a06dd759e5db2a72e6889668c9735";
+export const NODE_DARWIN_ARM64_SHA256 = NODE_SHA256["darwin-arm64"];
 
 const here = import.meta.dirname;
 const args = process.argv.slice(2);
@@ -45,6 +56,7 @@ const flag = (name, fallback) => {
 const source = path.resolve(
   flag("--source", path.join(os.homedir(), "guild-worktrees", "guild-release")),
 );
+const prebuiltTarball = flag("--tarball") && path.resolve(flag("--tarball"));
 const out = path.join(here, "build-engine");
 const cache = path.join(out, "cache");
 const engine = path.join(out, "engine");
@@ -67,35 +79,43 @@ async function download(url, file) {
 }
 
 /** Downloads (or reuses) the pinned Node.js archive and proves it is the official one. */
-async function nodeRuntime() {
+async function nodeRuntime(target) {
   mkdirSync(cache, { recursive: true });
-  const name = `node-v${NODE_VERSION}-darwin-arm64`;
-  const archive = path.join(cache, `${name}.tar.gz`);
-  if (!existsSync(archive))
-    await download(`https://nodejs.org/dist/v${NODE_VERSION}/${name}.tar.gz`, archive);
+  const dist = nodeDistribution(target, NODE_VERSION);
+  const archive = path.join(cache, dist.file);
+  if (!existsSync(archive)) await download(dist.url, archive);
   const sums = await (
     await fetch(`https://nodejs.org/dist/v${NODE_VERSION}/SHASUMS256.txt`)
   ).text();
   const official = sums
     .split("\n")
     .map((line) => line.trim().split(/\s+/))
-    .find(([, file]) => file === `${name}.tar.gz`)?.[0];
+    .find(([, file]) => file === dist.file)?.[0];
   const actual = await sha256(archive);
-  if (official !== NODE_DARWIN_ARM64_SHA256 || actual !== NODE_DARWIN_ARM64_SHA256) {
+  if (official !== dist.sha256 || actual !== dist.sha256) {
     rmSync(archive, { force: true });
     throw new Error(
-      `Node.js ${NODE_VERSION} checksum mismatch (official ${official}, pinned ${NODE_DARWIN_ARM64_SHA256}, file ${actual})`,
+      `Node.js ${NODE_VERSION} checksum mismatch (official ${official}, pinned ${dist.sha256}, file ${actual})`,
     );
   }
-  console.log(`Node.js ${NODE_VERSION} verified (${actual})`);
-  const unpacked = path.join(cache, name);
+  console.log(`Node.js ${NODE_VERSION} for ${target.platform}-${target.arch} verified (${actual})`);
+  const unpacked = path.join(cache, dist.name);
   rmSync(unpacked, { recursive: true, force: true });
-  run("/usr/bin/tar", ["-xzf", archive, "-C", cache]);
-  return unpacked;
+  // Windows' own bsdtar (System32) reads .zip; a Git for Windows tar earlier on PATH does not.
+  const tar =
+    process.platform === "win32"
+      ? path.join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe")
+      : "/usr/bin/tar";
+  run(tar, [dist.file.endsWith(".zip") ? "-xf" : "-xzf", archive, "-C", cache]);
+  return { dir: unpacked, node: path.join(unpacked, dist.node), npmCli: path.join(unpacked, dist.npmCli), dist };
 }
 
 /** Packs the openclaw package from a built checkout, the way the release tarball is made. */
 function packOpenclaw() {
+  if (prebuiltTarball) {
+    if (!existsSync(prebuiltTarball)) throw new Error(`${prebuiltTarball} does not exist`);
+    return { tarball: prebuiltTarball };
+  }
   for (const required of ["dist/entry.js", "dist/control-ui/index.html", "openclaw.mjs"]) {
     if (!existsSync(path.join(source, required)))
       throw new Error(`${source} is not built (${required} missing)`);
@@ -125,20 +145,31 @@ function packOpenclaw() {
     ],
     {
       cwd: source,
-      env: { ...process.env, PATH: `${path.dirname(process.execPath)}:${process.env.PATH}` },
+      env: { ...process.env, PATH: `${path.dirname(process.execPath)}${path.delimiter}${process.env.PATH}` },
     },
   );
   const tarball = path.join(packs, "openclaw-guild.tgz");
   if (!existsSync(tarball)) throw new Error("Packing produced no tarball");
-  const version = JSON.parse(readFileSync(path.join(source, "package.json"), "utf8")).version;
-  return { tarball, version, head };
+  return { tarball };
+}
+
+/** The version and build commit of the installed openclaw package. */
+function installedOpenclaw(packageRoot) {
+  const { version } = JSON.parse(readFileSync(path.join(packageRoot, "package.json"), "utf8"));
+  const built = JSON.parse(readFileSync(path.join(packageRoot, "dist", "build-info.json"), "utf8"));
+  const head = built.commit;
+  if (!/^[0-9a-f]{40}$/.test(head ?? "")) throw new Error("The openclaw package has no build commit");
+  if (process.env.GUILD_ENGINE_COMMIT && process.env.GUILD_ENGINE_COMMIT !== head) {
+    throw new Error(`The openclaw package was built from ${head}, not ${process.env.GUILD_ENGINE_COMMIT}`);
+  }
+  return { version, head };
 }
 
 const buildMetadata = /\.(map|d\.ts|d\.mts|d\.cts|tsbuildinfo)$/i;
 const thirdPartyDocs = /^(README|CHANGELOG|HISTORY)(\.[a-z]+)?$/i;
 const prunableDir = new Set(["__tests__", "test", "tests", ".github", "example", "examples"]);
 
-function prune(dir, preserveMarkdown = false) {
+function prune(dir, preserveMarkdown = false, prebuilds = prebuildFolderPattern(DEFAULT_TARGET)) {
   let removed = 0;
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
@@ -149,14 +180,13 @@ function prune(dir, preserveMarkdown = false) {
         : preserveMarkdown;
       if (
         (!keepDocs && prunableDir.has(entry.name)) ||
-        (path.basename(dir) === "prebuilds" &&
-          !/^darwin-(?:[a-z0-9]+\+)*arm64(?:\+[a-z0-9]+)*$/u.test(entry.name))
+        (path.basename(dir) === "prebuilds" && !prebuilds.test(entry.name))
       ) {
         rmSync(full, { recursive: true, force: true });
         removed++;
         continue;
       }
-      removed += prune(full, keepDocs);
+      removed += prune(full, keepDocs, prebuilds);
     } else if (
       buildMetadata.test(entry.name) ||
       (!preserveMarkdown && thirdPartyDocs.test(entry.name))
@@ -194,13 +224,13 @@ function trimDistInventories(packageRoot) {
 }
 
 /** Trim the private production install after OpenClaw's package lifecycle has completed. */
-export function pruneGuildEngine(packageTree) {
+export function pruneGuildEngine(packageTree, target = DEFAULT_TARGET) {
   const root = path.join(packageTree, "openclaw");
   const docs = path.join(root, "docs");
   const dist = path.join(root, "dist");
   const assets = path.join(dist, "control-ui", "assets");
   // Keep personal providers and integrations configured on existing Macs.
-  let removed = prune(packageTree);
+  let removed = prune(packageTree, false, prebuildFolderPattern(target));
   for (const extensions of [path.join(dist, "extensions"), path.join(root, "dist-runtime", "extensions"), path.join(root, "extensions")]) {
     removed += pruneDirectory(extensions, (entry) => entry.name === "guild-customer");
   }
@@ -227,24 +257,47 @@ export function pruneGuildEngine(packageTree) {
   return removed;
 }
 
-/** Validate Mac onboarding's first config with this package's own config reader. */
+/** The environment the engine's own commands get during the build: a private home and Node on PATH. */
+export function engineCommandEnv(node, home, platform = process.platform, base = process.env) {
+  const env = {
+    HOME: home,
+    PATH: [path.dirname(node), ...(platform === "win32" ? [] : ["/usr/bin", "/bin"])].join(
+      platform === "win32" ? ";" : ":",
+    ),
+    OPENCLAW_STATE_DIR: home,
+    OPENCLAW_CONFIG_PATH: path.join(home, "openclaw.json"),
+    GUILD_DESKTOP: "1",
+  };
+  if (platform === "win32") {
+    // Windows programs need these to start at all; the profile folders point at the private home.
+    Object.assign(env, {
+      USERPROFILE: home,
+      APPDATA: path.join(home, "AppData", "Roaming"),
+      LOCALAPPDATA: path.join(home, "AppData", "Local"),
+      TEMP: base.TEMP,
+      TMP: base.TMP,
+      SystemRoot: base.SystemRoot,
+      ComSpec: base.ComSpec,
+      PATHEXT: base.PATHEXT,
+    });
+    env.PATH += ";" + path.join(base.SystemRoot ?? "C:\\Windows", "System32");
+  }
+  for (const key of Object.keys(env)) if (env[key] === undefined) delete env[key];
+  return env;
+}
+
+/** Validate onboarding's first config with this package's own config reader. */
 export function verifyPackagedWorkspaceConfig(node, entry) {
   const home = mkdtempSync(path.join(os.tmpdir(), "guild-workspace-check-"));
   try {
-    const file = path.join(home, "openclaw.json");
+    const env = engineCommandEnv(node, home);
     const config = initialConfig({ port: 18789, token: "guild-package-check", workspace: path.join(home, "workspace") });
-    writeFileSync(file, JSON.stringify(config), { mode: 0o600 });
+    writeFileSync(env.OPENCLAW_CONFIG_PATH, JSON.stringify(config), { mode: 0o600 });
     const report = execFileSync(node, [entry, "config", "validate", "--json"], {
       cwd: home,
       encoding: "utf8",
       timeout: 90_000,
-      env: {
-        HOME: home,
-        PATH: path.dirname(node) + ":/usr/bin:/bin",
-        OPENCLAW_STATE_DIR: home,
-        OPENCLAW_CONFIG_PATH: file,
-        GUILD_DESKTOP: "1",
-      },
+      env,
     });
     if (JSON.parse(report).valid !== true) throw new Error("Packaged engine rejected Guild's local workspace config");
   } finally {
@@ -252,20 +305,53 @@ export function verifyPackagedWorkspaceConfig(node, entry) {
   }
 }
 
+/** Every path under `dir` (depth first), without following links. */
+function* walk(dir) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    yield { full, entry };
+    if (entry.isDirectory()) yield* walk(full);
+  }
+}
+
+/**
+ * node_modules/.bin holds links for package scripts, everywhere in the tree. The engine never
+ * runs its own, and codesign refuses symlinks like these inside an app bundle.
+ */
+export function removeBinFolders(dir) {
+  const found = [];
+  for (const { full, entry } of walk(dir)) {
+    if (entry.isDirectory() && entry.name === ".bin" && path.basename(path.dirname(full)) === "node_modules") {
+      found.push(full);
+    }
+  }
+  for (const folder of found) rmSync(folder, { recursive: true, force: true });
+  return found.length;
+}
+
+export function symlinksIn(dir) {
+  return [...walk(dir)].filter(({ entry }) => entry.isSymbolicLink()).map(({ full }) => full);
+}
+
 function sizeOf(dir) {
-  return (
-    Number(execFileSync("/usr/bin/du", ["-sk", dir], { encoding: "utf8" }).split(/\s+/)[0]) * 1024
-  );
+  let bytes = 0;
+  for (const { full, entry } of walk(dir)) if (entry.isFile()) bytes += statSync(full).size;
+  return bytes;
 }
 
 async function main() {
-  const nodeDir = await nodeRuntime();
-  const { tarball, version, head } = packOpenclaw();
+  const target = buildTarget();
+  if (target.platform !== process.platform) {
+    throw new Error(`Build the ${target.platform} engine on ${target.platform} (this is ${process.platform})`);
+  }
+  const runtime = await nodeRuntime(target);
+  const { tarball } = packOpenclaw();
 
   rmSync(engine, { recursive: true, force: true });
-  mkdirSync(path.join(engine, "node", "bin"), { recursive: true });
-  cpSync(path.join(nodeDir, "bin", "node"), path.join(engine, "node", "bin", "node"));
-  cpSync(path.join(nodeDir, "LICENSE"), path.join(engine, "node", "LICENSE"));
+  const engineNode = path.join(engine, ...runtime.dist.enginePath.split("/"));
+  mkdirSync(path.dirname(engineNode), { recursive: true });
+  cpSync(runtime.node, engineNode);
+  cpSync(path.join(runtime.dir, "LICENSE"), path.join(engine, "node", "LICENSE"));
 
   // A production install with the shipped runtime's own npm, so native addons match its ABI.
   const app = path.join(engine, "app");
@@ -274,18 +360,22 @@ async function main() {
     path.join(app, "package.json"),
     JSON.stringify({ name: "guild-engine", private: true }, null, 2) + "\n",
   );
-  const nodeBin = path.join(nodeDir, "bin");
+  const nodeBin = path.dirname(runtime.node);
+  const buildPath =
+    process.platform === "win32"
+      ? `${nodeBin};${process.env.PATH}`
+      : `${nodeBin}:/usr/bin:/bin:/usr/sbin:/sbin`;
   run(
-    path.join(nodeBin, "node"),
+    runtime.node,
     [
-      path.join(nodeDir, "lib", "node_modules", "npm", "bin", "npm-cli.js"),
+      runtime.npmCli,
       "install",
       "--omit=dev",
       "--no-audit",
       "--no-fund",
       "--no-package-lock",
       "--install-strategy=hoisted",
-      // Native parts come prebuilt for darwin-arm64. Run only OpenClaw's own
+      // Native parts come prebuilt for the target. Run only OpenClaw's own
       // package finalizer below.
       "--ignore-scripts",
       tarball,
@@ -294,7 +384,7 @@ async function main() {
       cwd: app,
       env: {
         ...process.env,
-        PATH: `${nodeBin}:/usr/bin:/bin:/usr/sbin:/sbin`,
+        PATH: buildPath,
         npm_config_update_notifier: "false",
       },
     },
@@ -302,43 +392,24 @@ async function main() {
   const entry = path.join(app, "node_modules", "openclaw", "openclaw.mjs");
   if (!existsSync(entry)) throw new Error("openclaw did not install");
   const packageRoot = path.dirname(entry);
+  const { version, head } = installedOpenclaw(packageRoot);
   if (existsSync(path.join(packageRoot, ".openclaw-lifecycle-pending"))) {
     // Complete the trusted package's own postinstall before changing its inventory
     // or signing the app. Dependency lifecycle scripts stay disabled.
-    run(
-      path.join(nodeBin, "node"),
-      [path.join(packageRoot, "scripts", "postinstall-bundled-plugins.mjs")],
-      {
-        cwd: packageRoot,
-        env: { ...process.env, PATH: `${nodeBin}:/usr/bin:/bin:/usr/sbin:/sbin` },
-      },
-    );
+    run(runtime.node, [path.join(packageRoot, "scripts", "postinstall-bundled-plugins.mjs")], {
+      cwd: packageRoot,
+      env: { ...process.env, PATH: buildPath },
+    });
   }
   rmSync(path.join(app, "package.json"));
-  // node_modules/.bin holds symlinks for package scripts, everywhere in the tree. The engine
-  // never runs its own, and codesign refuses symlinks like these inside an app bundle.
-  execFileSync("/usr/bin/find", [
-    app,
-    "-type",
-    "d",
-    "-name",
-    ".bin",
-    "-path",
-    "*/node_modules/.bin",
-    "-prune",
-    "-exec",
-    "rm",
-    "-rf",
-    "{}",
-    "+",
-  ]);
-  const removed = pruneGuildEngine(path.join(app, "node_modules"));
-  verifyPackagedWorkspaceConfig(path.join(engine, "node", "bin", "node"), entry);
-  const links = execFileSync("/usr/bin/find", [engine, "-type", "l"], { encoding: "utf8" }).trim();
-  if (links) throw new Error("Symlinks left in the engine (codesign refuses them):\n" + links);
+  removeBinFolders(app);
+  const removed = pruneGuildEngine(path.join(app, "node_modules"), target);
+  verifyPackagedWorkspaceConfig(engineNode, entry);
+  const links = symlinksIn(engine);
+  if (links.length) throw new Error("Symlinks left in the engine (codesign refuses them):\n" + links.join("\n"));
 
   // Guild replaces the installed engine by version, including packaging-only changes.
-  const engineVersion = `${version}-${head.slice(0, 10)}-mac1`;
+  const engineVersion = `${version}-${head.slice(0, 10)}-${engineSuffix(target)}`;
   writeFileSync(
     path.join(engine, "version.json"),
     JSON.stringify(
@@ -347,8 +418,10 @@ async function main() {
         openclaw: version,
         commit: head,
         node: NODE_VERSION,
+        platform: target.platform,
+        arch: target.arch,
         entry: "app/node_modules/openclaw/openclaw.mjs",
-        nodePath: "node/bin/node",
+        nodePath: runtime.dist.enginePath,
       },
       null,
       2,
@@ -358,7 +431,7 @@ async function main() {
     `Engine ${engineVersion}: ${(sizeOf(engine) / 1e6).toFixed(0)} MB (${removed} unused files and folders pruned)`,
   );
   console.log(
-    `  node ${(statSync(path.join(engine, "node", "bin", "node")).size / 1e6).toFixed(0)} MB, packages ${(sizeOf(path.join(app, "node_modules")) / 1e6).toFixed(0)} MB`,
+    `  node ${(statSync(engineNode).size / 1e6).toFixed(0)} MB, packages ${(sizeOf(path.join(app, "node_modules")) / 1e6).toFixed(0)} MB`,
   );
 }
 
