@@ -1,6 +1,6 @@
 {
   "name": "guild-desktop",
-  "version": "0.7.3",
+  "version": "0.7.4",
   "private": true,
   "description": "Guild for Mac.",
   "main": "desktop-main.mjs",

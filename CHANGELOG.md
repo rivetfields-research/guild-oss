@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.4
 
 - Switching the Chief's model no longer leaves the chat list stuck on "prepared model runtime owner is stale after config publication". A worker that was still starting when the new model setup arrived now waits for it and finishes starting, and if a message is still needed it says Guild is reloading the model setup instead of telling you to repair the agent database (#60).
 - Accounts and Models has a new "Google (Gmail, Calendar, Drive)" section. It shows whether gog is installed (with the `brew install gogcli` command and a Copy button) and which Google accounts are connected. A step-by-step guide links to each Google Cloud page you need, checks the OAuth client file you download, and signs you in with Google from inside Guild (the guide publishes your own Google Cloud app for personal use, so the sign-in doesn’t expire every 7 days), so the Chief of Staff can read your inbox. Tokens stay in your Mac's Keychain (part of #8).
