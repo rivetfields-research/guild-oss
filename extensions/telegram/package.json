@@ -2,7 +2,7 @@
   "name": "@openclaw/telegram",
   "version": "2026.11.3",
   "private": true,
-  "description": "OpenClaw Telegram channel plugin",
+  "description": "Chat with your agents from a Telegram bot",
   "type": "module",
   "dependencies": {
     "@grammyjs/transformer-throttler": "1.2.1",

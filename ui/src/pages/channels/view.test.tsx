@@ -111,7 +111,7 @@ describe("channels plugin presentation metadata", () => {
     const row = container.querySelector(".channels-item");
     expect(row?.querySelector(".settings-row__title")?.textContent).toBe("Slack");
     expect(row?.querySelector(".settings-row__desc")?.textContent).toBe(
-      "OpenClaw Slack channel plugin for channels, DMs, commands, and app events.",
+      "Guided step-by-step setup",
     );
     expect(row?.querySelector("img")?.getAttribute("src")).toBe("blob:slack-plugin-icon");
     const detailIcon = container.querySelector(
@@ -123,14 +123,17 @@ describe("channels plugin presentation metadata", () => {
       "blob:slack-plugin-icon",
     );
     expect(container.textContent).not.toContain("Legacy channel subtitle");
-    for (const selector of [".channels-item", ".channels-detail__header", ".channels-wizard"]) {
-      const icon = container.querySelector(`${selector} img`)!;
-      icon.dispatchEvent(new Event("error"));
-      expect(container.querySelector(`${selector} img`)).toBeNull();
+    // The other recommended cards carry bundled marks too, so look inside the Slack card only.
+    const slackCard = () => container.querySelector(".channels-item")!;
+    for (const scope of [
+      slackCard,
+      () => container.querySelector(".channels-detail__header")!,
+      () => container.querySelector(".channels-wizard")!,
+    ]) {
+      scope().querySelector("img")!.dispatchEvent(new Event("error"));
+      expect(scope().querySelector("img")).toBeNull();
       expect(
-        container.querySelector(
-          `${selector} .channels-tile--fallback, ${selector} .channels-cover--fallback`,
-        )?.textContent,
+        scope().querySelector(".channels-tile--fallback, .channels-cover--fallback")?.textContent,
       ).toContain("SL");
     }
     Object.assign(props.presentation, { pluginIconUrls: {} });
@@ -141,7 +144,10 @@ describe("channels plugin presentation metadata", () => {
       },
     });
     renderChannelView(ChannelsView, props, container);
-    expect(container.querySelector(".channels-item img")).toBeNull();
+    // Without a package icon the card falls back to the bundled Slack mark.
+    expect(container.querySelector(".channels-item img")?.getAttribute("src")).toContain(
+      "channel-icons/slack.png",
+    );
   });
 });
 
@@ -165,13 +171,13 @@ describe("channels setup access", () => {
       (node) => node.textContent?.trim(),
     );
     expect(availableLabels).toEqual([
-      "whatsapp",
-      "telegram",
-      "discord",
-      "googlechat",
-      "signal",
-      "imessage",
-      "nostr",
+      "WhatsApp",
+      "Telegram",
+      "Discord",
+      "Google Chat",
+      "Signal",
+      "iMessage",
+      "Nostr",
     ]);
   });
 
@@ -201,6 +207,63 @@ describe("channels setup access", () => {
   });
 });
 
+describe("channel cards", () => {
+  it("shows service names and marks, and hands Telegram's setup to the Chief", () => {
+    const onAskChief = vi.fn();
+    const onStartSetup = vi.fn();
+    const props = createProps({
+      ts: Date.now(),
+      channelOrder: ["telegram", "googlechat"],
+      channelLabels: { telegram: "telegram", googlechat: "googlechat" },
+      channels: { telegram: { configured: false }, googlechat: { configured: false } },
+      channelAccounts: {},
+      channelDefaultAccountId: {},
+    });
+    Object.assign(props.presentation, {
+      pluginCatalog: {
+        plugins: [
+          createChannelPlugin({
+            id: "telegram",
+            name: "Telegram",
+            description: "OpenClaw Telegram channel plugin.",
+          }),
+        ],
+        diagnostics: [],
+        mutationAllowed: true,
+      },
+    });
+    props.onAskChief = onAskChief;
+    props.onStartSetup = onStartSetup;
+    const container = document.createElement("div");
+    renderChannelView(ChannelsView, props, container);
+
+    const rows = Array.from(container.querySelectorAll<HTMLElement>(".channels-item"));
+    const row = (name: string) =>
+      rows.find((element) => element.querySelector(".settings-row__title")?.textContent === name)!;
+    const telegram = row("Telegram");
+    expect(telegram.querySelector(".settings-row__desc")?.textContent).toBe(
+      "Your Chief of Staff sets it up for you in the browser",
+    );
+    expect(container.textContent).not.toContain("OpenClaw");
+    expect(telegram.querySelector("img")?.getAttribute("src")).toContain(
+      "channel-icons/telegram.png",
+    );
+    expect(row("Google Chat").querySelector("img")?.getAttribute("src")).toContain(
+      "channel-icons/googlechat.png",
+    );
+    expect(row("WhatsApp").querySelector(".settings-row__desc")?.textContent).toBe(
+      "Scan a QR code with your phone",
+    );
+
+    const setUp = telegram.querySelector<HTMLButtonElement>(".btn")!;
+    expect(setUp.textContent?.trim()).toBe("Set up for me");
+    setUp.click();
+    expect(onAskChief).toHaveBeenCalledExactlyOnceWith("telegram");
+    row("Google Chat").querySelector<HTMLButtonElement>(".btn")!.click();
+    expect(onStartSetup).toHaveBeenCalledExactlyOnceWith("googlechat");
+  });
+});
+
 describe("channel row actions", () => {
   it.each([
     { list: "connected", action: "details", update: "reorder" },
@@ -223,7 +286,9 @@ describe("channel row actions", () => {
       const props = createProps(snapshot);
       const onAction = vi.fn();
       if (action === "setup") {
+        // Telegram's setup goes to the Chief; the others open the guided wizard.
         props.onStartSetup = onAction;
+        props.onAskChief = onAction;
       } else {
         props.onShowDetail = onAction;
       }

@@ -362,6 +362,9 @@ export const en: TranslationMap & {
       stateAttention: "Needs attention",
       setUp: "Set up",
       guidedSetup: "Guided step-by-step setup",
+      chiefSetup: "Your Chief of Staff sets it up for you in the browser",
+      qrSetup: "Scan a QR code with your phone",
+      setUpForMe: "Set up for me",
       openDetails: "Open details",
       lastMessageAgo: "Last message {ago}",
       browseAllTitle: "More channels…",
@@ -2264,6 +2267,10 @@ export const en: TranslationMap & {
     newAgent: "New agent",
     hatchDraft: "Wake up, my friend!",
     newWorkerDraft: "Set up a new worker for me: ",
+    connectTelegramDraft:
+      "Connect Telegram to {brand} for me, so I can message you from my phone. Do the setup yourself in the browser: open web.telegram.org (stop and let me sign in if it asks), message @BotFather, create a new bot called {brand} with a free username ending in \"bot\", and copy its token. Save the token with config_set_ref at channels.telegram.botToken and never show it in the chat. Turn the Telegram channel on, then send me the bot's t.me link. When I message the bot, approve my request so only I can use it. Ask me only when you're blocked.",
+    connectGoogleDraft:
+      'Connect my Google account (Gmail, Calendar and Drive) to {brand}. Do the Google Cloud setup yourself in the browser at console.cloud.google.com (stop and let me sign in if it asks): create a project called {brand}; enable the Gmail, Calendar, Drive, People, Docs and Sheets APIs; set up the sign-in screen (External, app name {brand}, my email); publish the app; then create an OAuth client of type Desktop app and download its JSON. Never paste the client secret in the chat. When the file is downloaded, tell me to open {brand} > Accounts and Models and click "Choose the downloaded file…", then "Sign in with Google". Ask me only when you\'re blocked.',
     placeholder: "Message your Chief of Staff…",
     sensitivePlaceholder: "Enter sensitive value…",
     sensitiveReply: "Sensitive reply sent",

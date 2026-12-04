@@ -30,6 +30,8 @@ export type ChannelsProps = {
   onShowDetail: (channelId: string) => void;
   onCloseDetail: () => void;
   onStartSetup: (channelId: string | null) => void;
+  /** Hands a channel's setup to the Chief, which does it in its own browser. */
+  onAskChief: (channelId: string) => void;
   onRefresh: (probe: boolean) => void;
   onPairingRefresh: () => void;
   onPairingFilterChange: (channel: string | null, accountId: string | null) => void;

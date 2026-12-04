@@ -1,15 +1,16 @@
 import { createMemo, For, Show } from "solid-js";
 import type { ChannelsStatusSnapshot } from "../../api/types.ts";
 import "../../styles/channels.css";
+import { inferControlUiPublicAssetPath } from "../../app/public-assets.ts";
 import { renderChannelIcon } from "../../components/channel-icon.ts";
 import { Icon } from "../../components/solid/icon.tsx";
+import "../../components/openclaw-mascot.ts";
 import {
   SettingsEmpty,
   SettingsPage,
   SettingsSection,
   SettingsStatus,
 } from "../../components/solid/settings-ui.tsx";
-import "../../components/openclaw-mascot.ts";
 import { channelSnapshotEntryIsActive, resolveChannelAccounts } from "../../lib/channels/index.ts";
 import { formatUiExternalText } from "../../lib/format-error.ts";
 import { formatRelativeTimestamp } from "../../lib/format.ts";
@@ -38,6 +39,52 @@ const RECOMMENDED_CHANNEL_ORDER: string[] = [
   "imessage",
   "nostr",
 ];
+
+/**
+ * Display names for the recommended channels. Most of their plugins are not installed until
+ * setup, so the snapshot and plugin catalog only know their ids ("googlechat").
+ */
+const CHANNEL_NAMES: Record<string, string> = {
+  whatsapp: "WhatsApp",
+  telegram: "Telegram",
+  discord: "Discord",
+  googlechat: "Google Chat",
+  slack: "Slack",
+  signal: "Signal",
+  imessage: "iMessage",
+  nostr: "Nostr",
+};
+
+/** Channels whose setup the Chief does itself; "Set up" opens the Chief with that request. */
+export const CHIEF_SETUP_CHANNELS: ReadonlySet<string> = new Set(["telegram"]);
+
+/** The service's own mark, bundled in public/channel-icons, until the plugin brings its own. */
+function channelIconUrl(props: ChannelsProps, key: string): string | undefined {
+  return (
+    props.presentation.pluginIconUrls[key] ??
+    (Object.hasOwn(CHANNEL_NAMES, key)
+      ? inferControlUiPublicAssetPath(`channel-icons/${key}.png`)
+      : undefined)
+  );
+}
+
+function availableLine(props: ChannelsProps, key: string): string {
+  if (CHIEF_SETUP_CHANNELS.has(key)) {
+    return t("channels.hub.chiefSetup");
+  }
+  if (key === "whatsapp") {
+    return t("channels.hub.qrSetup");
+  }
+  if (Object.hasOwn(CHANNEL_NAMES, key)) {
+    // Their plugin descriptions are package blurbs ("OpenClaw Slack channel plugin…").
+    return t("channels.hub.guidedSetup");
+  }
+  return (
+    resolveChannelPlugin(props, key)?.description ??
+    resolveChannelDetailLabel(props, key) ??
+    t("channels.hub.guidedSetup")
+  );
+}
 
 export function ChannelsView(props: ChannelsProps) {
   const snapshot = createMemo(() => props.channels.channelsSnapshot);
@@ -176,6 +223,7 @@ function resolveChannelLabel(props: ChannelsProps, key: string): string {
   const snapshot = props.channels.channelsSnapshot;
   const labels = snapshot?.channelLabels;
   return (
+    (Object.hasOwn(CHANNEL_NAMES, key) ? CHANNEL_NAMES[key] : undefined) ??
     resolveChannelPlugin(props, key)?.name ??
     snapshot?.channelMeta?.find((entry) => entry.id === key)?.label ??
     (labels && Object.hasOwn(labels, key) ? labels[key] : undefined) ??
@@ -248,7 +296,7 @@ function ConnectedRow(params: { channelId: string; props: ChannelsProps }) {
       <LitContent
         render={() =>
           renderChannelIcon(params.channelId, label(), "tile", {
-            pluginIconUrl: params.props.presentation.pluginIconUrls[params.channelId],
+            pluginIconUrl: channelIconUrl(params.props, params.channelId),
           })
         }
       />
@@ -267,14 +315,9 @@ function ConnectedRow(params: { channelId: string; props: ChannelsProps }) {
 }
 
 function AvailableRow(params: { channelId: string; props: ChannelsProps }) {
-  const plugin = createMemo(() => resolveChannelPlugin(params.props, params.channelId));
   const label = createMemo(() => resolveChannelLabel(params.props, params.channelId));
-  const description = createMemo(
-    () =>
-      plugin()?.description ??
-      resolveChannelDetailLabel(params.props, params.channelId) ??
-      t("channels.hub.guidedSetup"),
-  );
+  const description = createMemo(() => availableLine(params.props, params.channelId));
+  const byChief = () => CHIEF_SETUP_CHANNELS.has(params.channelId);
   return (
     <div class="settings-row channels-item">
       <button
@@ -286,7 +329,7 @@ function AvailableRow(params: { channelId: string; props: ChannelsProps }) {
         <LitContent
           render={() =>
             renderChannelIcon(params.channelId, label(), "tile", {
-              pluginIconUrl: params.props.presentation.pluginIconUrls[params.channelId],
+              pluginIconUrl: channelIconUrl(params.props, params.channelId),
             })
           }
         />
@@ -299,9 +342,13 @@ function AvailableRow(params: { channelId: string; props: ChannelsProps }) {
         <button
           type="button"
           class="btn btn--sm"
-          onClick={() => params.props.onStartSetup(params.channelId)}
+          onClick={() =>
+            byChief()
+              ? params.props.onAskChief(params.channelId)
+              : params.props.onStartSetup(params.channelId)
+          }
         >
-          {t("channels.hub.setUp")}
+          {byChief() ? t("channels.hub.setUpForMe") : t("channels.hub.setUp")}
         </button>
       </div>
     </div>

@@ -81,6 +81,20 @@ describe("custodian route in Guild builds (one Chief)", () => {
     expect(new URLSearchParams(target.search).get("draft")).toBe("Set up a new worker for me: ");
   });
 
+  it("opens Telegram and Google setup in the main chat with a request for the Chief", () => {
+    const telegram = redirectTarget("?intent=connect-telegram");
+    expect(telegram.pathname).toBe("/chat/main");
+    const telegramDraft = new URLSearchParams(telegram.search).get("draft") ?? "";
+    expect(telegramDraft).toContain("@BotFather");
+    expect(telegramDraft).toContain("config_set_ref at channels.telegram.botToken");
+    expect(telegramDraft).not.toContain("{brand}");
+    const google = redirectTarget("?intent=connect-google");
+    expect(google.pathname).toBe("/chat/main");
+    const googleDraft = new URLSearchParams(google.search).get("draft") ?? "";
+    expect(googleDraft).toContain("Desktop app");
+    expect(googleDraft).toContain("Choose the downloaded file");
+  });
+
   it("keeps first-run setup and the browser check on the system-agent screen", () => {
     expect(loadRoute("?onboarding=1", guildContext())).toEqual({ onboarding: true, intent: null });
     expect(loadRoute("?chief=1&browserCheck=1", guildContext())).toEqual({
@@ -102,6 +116,11 @@ describe("custodian route", () => {
     expect(loadRoute("")).toEqual({ onboarding: false, intent: null });
     expect(loadRoute("?onboarding=1")).toEqual({ onboarding: true, intent: null });
     expect(loadRoute("?intent=new-agent")).toEqual({ onboarding: false, intent: "new-agent" });
+    expect(loadRoute("?intent=connect-google")).toEqual({
+      onboarding: false,
+      intent: "connect-google",
+    });
+    expect(loadRoute("?intent=connect-fax")).toEqual({ onboarding: false, intent: null });
     expect(loadRoute("?prototype=chief-of-staff")).toEqual({
       onboarding: false,
       intent: null,

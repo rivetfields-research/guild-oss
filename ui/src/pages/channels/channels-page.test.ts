@@ -416,7 +416,7 @@ describe("ChannelsPage lifecycle", () => {
     await waitForSolid(() => {
       expect(page.querySelector(".settings-row__title")?.textContent).toBe("Slack");
       expect(page.querySelector(".settings-row__desc")?.textContent).toBe(
-        "OpenClaw Slack channel plugin.",
+        "Guided step-by-step setup",
       );
       expect(page.querySelector(".channels-item img")?.getAttribute("src")).toBe(
         "blob:slack-plugin-icon",

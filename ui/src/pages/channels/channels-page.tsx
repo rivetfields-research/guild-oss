@@ -632,6 +632,11 @@ class ChannelsPageController {
           this.wizardHost.startSetup(channelId);
         }
       },
+      onAskChief: (channelId) => {
+        context.navigate("custodian", {
+          search: `?${new URLSearchParams({ intent: `connect-${channelId}` }).toString()}`,
+        });
+      },
       onRefresh: (probe) => void context.channels.refresh(probe),
       onPairingRefresh: () => void context.channels.refreshPairing(),
       onPairingFilterChange: (channel, accountId) => this.setPairingFilter(channel, accountId),

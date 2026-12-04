@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Settings > Channels: Telegram's "Set up for me" button opens the Chief of Staff with a ready-made request. The Chief creates the bot with @BotFather in its own browser, saves the token to Guild's secret store after you approve, turns the channel on and sends you the bot's link. You only sign in to Telegram and press send.
+- Accounts and Models: the Google guide has a "Set it up for me" button. The Chief does the five Google Cloud steps in its own browser, and you sign in to Google, then choose the downloaded file and sign in with Google as before.
+- Settings > Channels shows each service's real name and logo (WhatsApp, Discord, Google Chat, Slack, Signal, iMessage, Nostr) instead of ids like "googlechat" and letter tiles, and no longer says "OpenClaw Telegram channel plugin" (#64).
+
 ## 0.7.4
 
 - Switching the Chief's model no longer leaves the chat list stuck on "prepared model runtime owner is stale after config publication". A worker that was still starting when the new model setup arrived now waits for it and finishes starting, and if a message is still needed it says Guild is reloading the model setup instead of telling you to repair the agent database (#60).
