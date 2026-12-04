@@ -394,9 +394,9 @@ test("a fresh Mac starts offline, connects several keys, gets a default model an
               ? "claude"
               : specifier === "./platform.mjs" && context.parentURL?.endsWith("/desktop-main.mjs")
                 ? "platform"
-              : specifier === "./google-connect.mjs"
-                ? "google"
-                : undefined;
+                : specifier === "./google-connect.mjs"
+                  ? "google"
+                  : undefined;
       if (!name) return next(specifier, context);
       const source = modules[name]
         .map((key) => `export const ${key} = globalThis.guildDesktopFixture.${name}.${key};`)
