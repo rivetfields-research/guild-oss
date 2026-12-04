@@ -23,6 +23,7 @@ import { parseCatalogSessionKey } from "../../lib/sessions/catalog-key.ts";
 import { GitHubPublicationController } from "../../lib/sessions/github-publication-controller.ts";
 import { scopedAgentParamsForSession } from "../../lib/sessions/index.ts";
 import { resolveUiConfiguredMainKey } from "../../lib/sessions/session-key.ts";
+import { TALK_REALTIME_SECTION_ID } from "../config/talk-schema.ts";
 import { navigateToModelProvider } from "../model-providers/navigation.ts";
 import { isChatBubbleMode } from "./chat-bubble-mode.ts";
 import { chatGoalRecovery, mutateChatGoal, submitChatGoalDraft } from "./chat-goals.ts";
@@ -506,7 +507,8 @@ export class ChatPaneRuntime extends ChatPaneLayoutRender {
       onComposerHoldToRecordChange: (enabled) => {
         state.settings = patchSettings({ composerHoldToRecord: enabled });
       },
-      onOpenTalkSettings: () => this.context.navigate("talk"),
+      onOpenTalkSettings: () =>
+        this.context.navigate("talk", { hash: `#${TALK_REALTIME_SECTION_ID}` }),
       onOpenDictationSettings: () => this.context.navigate("model-setup"),
       suggestionComposer: suggestionViewer,
       typingActors: multiIdentity ? this.typingActorViews() : [],

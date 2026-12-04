@@ -26,7 +26,13 @@ import { registerSettingsEnglish } from "../../i18n/locales/en-settings.ts";
 import { t, registerEnglishCatalog } from "../../lib/reactive/i18n.ts";
 import { SettingsSelectRow } from "./settings-select-row.tsx";
 import { DeviceTalk, VoiceWakeEditor, type VoiceWakeEditorState } from "./talk-device.tsx";
-import { isTalkGptLiveModel, type TalkRealtimeSelection } from "./talk-schema.ts";
+import { TalkProviderKeys } from "./talk-provider-keys.tsx";
+import type { TalkProviderKeySaveResult } from "./talk-provider-keys.tsx";
+import {
+  isTalkGptLiveModel,
+  TALK_REALTIME_SECTION_ID,
+  type TalkRealtimeSelection,
+} from "./talk-schema.ts";
 
 registerEnglishCatalog(registerSettingsEnglish);
 
@@ -60,6 +66,13 @@ type TalkViewProps = {
   onProviderChange: (providerId: string | null) => void;
   onModelChange: (model: string | null) => void;
   onVoiceChange: (voice: string | null) => void;
+  /** Raw config, read only to tell whether a provider already has a saved key. */
+  configObject?: Record<string, unknown>;
+  /** Saves a provider API key through the secret store; absent when keys cannot be saved. */
+  onSaveProviderKey?: (
+    provider: TalkRealtimeProviderOption,
+    key: string,
+  ) => Promise<TalkProviderKeySaveResult>;
   /** Embedded schema editor for the full `talk` section. */
   editor: JSX.Element;
 };
@@ -378,26 +391,42 @@ export function Talk(props: TalkViewProps) {
             onRetry={props.voiceWake.onRetry}
           />
         )}
-        <SettingsSection
-          title={t(
-            props.usesMacSpeech ? "talkPage.voiceSection.macTitle" : "talkPage.voiceSection.title",
-          )}
-          description={t(
-            props.usesMacSpeech
-              ? "talkPage.voiceSection.macDescription"
-              : "talkPage.voiceSection.description",
-          )}
-        >
-          <StatusRow {...props} />
-          {!props.usesMacSpeech && (
-            <>
-              <ProviderRow {...props} />
-              <ModelRow {...props} />
-              <VoiceRow {...props} />
-              <GptLiveRow {...props} />
-            </>
-          )}
-        </SettingsSection>
+        <div id={TALK_REALTIME_SECTION_ID} class="talk-page__realtime">
+          <SettingsSection
+            title={t(
+              props.usesMacSpeech
+                ? "talkPage.voiceSection.macTitle"
+                : "talkPage.voiceSection.title",
+            )}
+            description={t(
+              props.usesMacSpeech
+                ? "talkPage.voiceSection.macDescription"
+                : "talkPage.voiceSection.description",
+            )}
+          >
+            <StatusRow {...props} />
+            {!props.usesMacSpeech && (
+              <>
+                <ProviderRow {...props} />
+                <ModelRow {...props} />
+                <VoiceRow {...props} />
+                <GptLiveRow {...props} />
+              </>
+            )}
+            {props.catalog.kind === "ready" && (
+              <TalkProviderKeys
+                providers={props.catalog.kind === "ready" ? props.catalog.providers : []}
+                configObject={props.configObject ?? {}}
+                transport={props.selection.transport}
+                disabled={props.configBusy || !props.onSaveProviderKey}
+                onSave={(provider, key) =>
+                  props.onSaveProviderKey?.(provider, key) ??
+                  Promise.resolve({ ok: false, error: t("talkPage.keys.unavailable") })
+                }
+              />
+            )}
+          </SettingsSection>
+        </div>
       </SettingsPage>
       {!props.usesMacSpeech && props.editor}
     </section>

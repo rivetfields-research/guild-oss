@@ -4,6 +4,12 @@
 import { asOptionalRecord as readRecord } from "@openclaw/normalization-core/record-coerce";
 import { normalizeNullableString as readTrimmedString } from "@openclaw/normalization-core/string-coerce";
 
+/**
+ * Element id of the Realtime voice section; the chat composer's Tap to talk
+ * "Configure" link navigates to Settings > Voice with this as the hash.
+ */
+export const TALK_REALTIME_SECTION_ID = "talk-realtime-voice";
+
 /** Normalized model/voice pair from one `talk.realtime.providers.<id>` entry. */
 type TalkProviderEntryValues = {
   model: string | null;

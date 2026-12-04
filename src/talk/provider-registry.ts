@@ -4,6 +4,10 @@ import {
   resolvePluginCapabilityProviders,
 } from "../plugins/capability-provider-runtime.js";
 import {
+  listAvailableManifestContractPlugins,
+  loadManifestContractSnapshot,
+} from "../plugins/manifest-contract-eligibility.js";
+import {
   buildCapabilityProviderIndex,
   normalizeCapabilityProviderId as normalizeRealtimeVoiceProviderId,
 } from "../plugins/provider-registry-shared.js";
@@ -23,6 +27,31 @@ export function listRealtimeVoiceProviders(
     additionalProviderIds,
   });
   return [...buildCapabilityProviderIndex(providers, "canonical").values()];
+}
+
+/**
+ * Canonical ids of bundled realtime voice providers that plugin policy allows.
+ * Owners such as Google only activate once their model provider is configured,
+ * so the Talk catalog requests them by id to list them before any key exists.
+ */
+export function listBundledRealtimeVoiceProviderIds(cfg?: OpenClawConfig): string[] {
+  if (cfg?.plugins?.enabled === false) {
+    return [];
+  }
+  try {
+    const plugins = listAvailableManifestContractPlugins({
+      snapshot: loadManifestContractSnapshot({ config: cfg }),
+      contract: "realtimeVoiceProviders",
+      config: cfg,
+    });
+    return plugins.flatMap((plugin) => {
+      const id = plugin.origin === "bundled" ? plugin.contracts?.realtimeVoiceProviders?.[0] : "";
+      return id ? [id] : [];
+    });
+  } catch {
+    // Discovery is best effort; the active registry still supplies providers.
+    return [];
+  }
 }
 
 export function getRealtimeVoiceProvider(

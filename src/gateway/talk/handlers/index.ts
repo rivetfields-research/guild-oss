@@ -61,6 +61,7 @@ import {
 import {
   canonicalizeRealtimeVoiceProviderId,
   getRealtimeVoiceProvider,
+  listBundledRealtimeVoiceProviderIds,
   listRealtimeVoiceProviders,
 } from "../../../talk/provider-registry.js";
 import {
@@ -391,6 +392,9 @@ async function buildTalkCatalog(
   const realtimeProviderIds = [
     ...(requestedProvider ? [requestedProvider] : []),
     ...Object.keys(realtimeConfig.providers),
+    // Bundled providers whose plugin is not active yet (Google until it is
+    // configured) are still listed, so the Voice page can offer to add a key.
+    ...listBundledRealtimeVoiceProviderIds(config),
   ];
   const realtimeSurface =
     realtimeConfig.transport === "gateway-relay" ? "gateway-relay" : "browser-session";

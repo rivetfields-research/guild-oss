@@ -2504,6 +2504,16 @@ async function createChatPickerScenario(
               supportsBrowserSession: true,
             },
             {
+              id: "google",
+              label: "Google Live Voice",
+              configured: false,
+              defaultModel: "gemini-live-2.5-flash-preview",
+              transports: ["provider-websocket", "gateway-relay"],
+              modes: ["realtime"],
+              brains: ["agent-consult"],
+              supportsBrowserSession: true,
+            },
+            {
               id: "xai",
               label: "xAI Grok Voice",
               configured: false,

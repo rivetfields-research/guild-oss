@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Removing workers through the Chief of Staff now reports what actually happened. A worker that left the roster is reported as removed, even when cleaning up its saved chats is still pending (Guild finishes that the next time it starts); before, the Chief said "That did not go through" and "status is unconfirmed" for workers that were already gone. If an approval can't be used because its access ended before the change ran, the Chief says the worker is still there, nothing changed, and asks you to approve again in the same chat (#69).
+- Settings > Voice lists each realtime voice provider (OpenAI Realtime and GPT-Live, Google Gemini Live, xAI Grok Voice) with what it needs, for example "Needs a Gemini API key", and an Add key field that saves the key in Guild's secret store. Saved keys are never shown again; paste a new one to replace it. Gemini Live is now listed before Google is set up, and its row mentions the Gemini API free tier. Tap to talk > Configure in the chat opens straight to this section. Dictation and spoken replies on the Mac still work without a key (#68).
 
 ## 0.7.5
 
