@@ -306,6 +306,34 @@ describe("Talk device and voice wake settings", () => {
     expect(page.querySelector("openclaw-select-picker")).toBeNull();
   });
 
+  it("shows whether speech-to-text on this Mac is set up, and offers the model download", async () => {
+    const download = vi.fn();
+    vi.stubGlobal("guildApp", {
+      speech: {
+        state: async () => ({
+          ready: false,
+          whisper: true,
+          model: false,
+          installCommand: "brew install whisper-cpp",
+          downloadSize: 487_614_201,
+          download: { state: "idle" },
+        }),
+        download,
+        cancel: vi.fn(),
+        onChange: () => () => {},
+      },
+    });
+    const { page } = createTalkMutationHarness();
+    await waitForSolid(() => expect(page.textContent).toContain("Speech-to-text on this Mac"));
+    await waitForSolid(() => expect(page.textContent).toContain("It needs a speech model."));
+    expect(download).not.toHaveBeenCalled();
+    const button = [...page.querySelectorAll("button")].find(
+      (item) => item.textContent?.trim() === "Download 488 MB",
+    );
+    button?.click();
+    expect(download).toHaveBeenCalledOnce();
+  });
+
   it.each([true])(
     "renders only published iOS voice controls and routes edits to native owners (minimal: %s)",
     async (minimal) => {

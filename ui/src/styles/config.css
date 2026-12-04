@@ -1047,3 +1047,22 @@
     align-items: stretch;
   }
 }
+
+/* Settings → Voice: speech-to-text on this Mac (features/guild-speech). */
+.local-speech__command,
+.local-speech__progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.local-speech__command code {
+  font-family: var(--mono);
+  user-select: all;
+}
+
+.local-speech__progress progress {
+  flex: 1 1 160px;
+  min-width: 0;
+}

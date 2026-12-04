@@ -31,6 +31,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { platformFeatures } from "./platform.mjs";
+import { findWhisperCli, guildSpeechDir, HOMEBREW_MODEL_DIRS, MODEL_FILE } from "./local-speech.mjs";
 
 const versionShape = /^[A-Za-z0-9._-]{1,80}$/;
 
@@ -227,25 +228,26 @@ const MAC_VOICE = {
 const OPENAI_TRANSCRIPTION = { provider: "openai", model: "gpt-4o-transcribe", capabilities: ["audio"] };
 
 /**
- * Listening on this Mac: whisper.cpp from Homebrew plus a ggml model in its share folder.
+ * Listening on this Mac: whisper.cpp (Homebrew's, or any on PATH) plus a ggml model, either in
+ * Homebrew's share folder or the one Guild downloads from Settings > Voice (local-speech.mjs).
  * When both are there, Guild transcribes Dictation and Talk on the Mac instead of sending
  * audio to a cloud provider. The engine turns non-WAV audio into WAV for whisper-cli itself.
  */
-const WHISPER_CLI = ["/opt/homebrew/bin/whisper-cli", "/usr/local/bin/whisper-cli"];
-const WHISPER_MODEL_DIRS = ["/opt/homebrew/share/whisper-cpp", "/usr/local/share/whisper-cpp"];
 const WHISPER_MODEL_ORDER = ["large-v3-turbo", "medium.en", "small.en", "medium", "small", "base.en", "base"];
 
-export function localTranscription({ exists = existsSync, list = readdirSync, env = process.env, platform = process.platform } = {}) {
+export function localTranscription({ exists = existsSync, list = readdirSync, env = process.env, home, platform = process.platform } = {}) {
   // Tests (and anyone who wants cloud transcription back) turn local detection off.
   if (env.GUILD_LOCAL_TRANSCRIPTION === "off") return undefined;
   // The Homebrew paths below are macOS's.
   if (!platformFeatures(platform).localWhisper) return undefined;
-  const command = WHISPER_CLI.find((file) => exists(file));
+  const command = findWhisperCli({ exists, env });
   if (!command) return undefined;
-  for (const dir of WHISPER_MODEL_DIRS) {
+  // Homebrew's folders first (someone may have a bigger model there), then Guild's own.
+  for (const dir of [...HOMEBREW_MODEL_DIRS, guildSpeechDir({ env, home })]) {
     let names;
     try {
-      names = list(dir).filter((name) => /^ggml-[\w.-]+\.bin$/.test(name));
+      // Guild's folder can hold an unfinished `.part` download; the pattern leaves it out.
+      names = list(dir).filter((name) => MODEL_FILE.test(name));
     } catch {
       continue;
     }

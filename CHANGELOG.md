@@ -21,6 +21,8 @@
 - Intel Mac and Windows builds: `GUILD_TARGET_PLATFORM` and `GUILD_TARGET_ARCH` pick the target for the engine and packaging scripts (Apple Silicon stays the default), `package-win.mjs` makes a zipped Windows app, and a new "Build platforms" workflow builds and smoke-tests unsigned Intel Mac and Windows x64 zips on GitHub's runners. Neither has been tried on real hardware yet (#4, #5).
 - Off macOS, the desktop app starts with the Mac-only parts turned off: computer control, the engine Guild sets up itself, the Mac voice, whisper.cpp from Homebrew and installing updates. Closing the last window quits.
 - Schedules: a run that starts more than 3 hours late still delivers its result instead of silently dropping it (#49).
+- Settings > Voice shows whether speech-to-text on this Mac is ready. If the speech model is missing, one click (after you see the size) downloads whisper.cpp's `small.en` model (488 MB) from Hugging Face into Guild's own folder, checks it against a pinned SHA-256, and shows progress with a Cancel button. Nothing downloads until you click (#7).
+- If whisper.cpp itself is missing, Settings > Voice shows the command to install it (`brew install whisper-cpp`) with a Copy button and a Check again button. Guild now also finds `whisper-cli` on PATH, and reads models from its own folder as well as Homebrew's (#7).
 
 ## 0.7.3 (first open-source release)
 
