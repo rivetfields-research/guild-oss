@@ -618,7 +618,8 @@ it.for(["agent removal", "database move"] as const)(
   },
 );
 
-const staleAfterConfigPublication = "prepared model runtime owner is stale after config publication";
+const staleAfterConfigPublication =
+  "prepared model runtime owner is stale after config publication";
 
 it("recovers admission after a config publication makes the model owner stale", async ({
   signal,
