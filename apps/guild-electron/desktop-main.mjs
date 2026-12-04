@@ -388,6 +388,8 @@ function openLocalWorkspace({ origin: localOrigin, configPath }) {
       .loadURL(localOrigin + route + (token ? "#token=" + encodeURIComponent(token) : ""))
       .catch(showFailure);
   win.openModelSettings = () => open("/settings/model-providers?connect=1");
+  // Opens the Chief's chat with a setup it does for the owner (see the UI's custodian route).
+  win.openChiefSetup = (intent) => open("/custodian?intent=" + encodeURIComponent(intent));
   // The Gateway keeps one quietly approved device per kind. Another browser profile signing in
   // (or a Gateway restart) can leave this window on the Gateway's own token screen. The owner
   // should never see that here: when it shows, hand the token over again.
@@ -925,6 +927,13 @@ function googleAction(action) {
   }
   if (action === "google-cancel") return void google.abort?.abort();
   if (google.working) return;
+  if (action === "google-chief") {
+    // The Chief does the Google Cloud steps in its own browser; the owner signs in and sends.
+    if (!workspace?.openChiefSetup) return;
+    workspace.openChiefSetup("connect-google");
+    closeWelcome();
+    return void workspace.show();
+  }
   if (action === "google-check") {
     google.notice = google.error = undefined;
     return void refreshGoogle(state);

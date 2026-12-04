@@ -640,6 +640,16 @@ test("a fresh Mac starts offline, connects several keys, gets a default model an
     rmSync(folder, { recursive: true, force: true });
   });
 
+  await t.test("Google's \"Set it up for me\" hands the setup to the Chief", async () => {
+    const before = requests.length;
+    fixtures.send(accounts, "action", "google-chief");
+    await until(
+      () => requests.slice(before).find((url) => url.endsWith("/custodian?intent=connect-google")),
+      "the Chief opens with the Google request",
+    );
+    accounts = await openAccountsWindow();
+  });
+
   await t.test("A Gateway read failure displays an Accounts error without stopping the engine", async () => {
     fixtures.send(accounts, "action", "accounts-close");
     failAuthStatus = true;

@@ -226,6 +226,7 @@ function showGoogle(google, busy) {
     googleGuide.open = googleGuideAuto;
   }
   byId("google-choose-file").disabled = busy || working;
+  byId("google-chief").disabled = busy || working;
   byId("google-form").hidden = !installed || !google.clientReady || google.working === "sign-in";
   byId("google-sign-in").disabled = busy || working;
   byId("google-working").hidden = google.working !== "sign-in";
@@ -408,6 +409,7 @@ if (bridge) {
   press("google-check", "google-check");
   press("google-copy-install", "google-copy-install");
   press("google-choose-file", "google-choose-file");
+  press("google-chief", "google-chief");
   press("google-reopen", "google-reopen");
   press("google-cancel", "google-cancel");
   // Once the person opens or closes the guide, it stays as they left it.

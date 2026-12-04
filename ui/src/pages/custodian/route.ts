@@ -18,16 +18,25 @@ import {
 } from "../../lib/sessions/session-key.ts";
 import { newSessionSearch } from "../new-session/location.ts";
 
+/** Setups the Chief does for the person in its own browser, started from Channels or Accounts. */
+export const CHIEF_CONNECT_INTENTS = {
+  "connect-telegram": "custodian.connectTelegramDraft",
+  "connect-google": "custodian.connectGoogleDraft",
+} as const;
+type ChiefConnectIntent = keyof typeof CHIEF_CONNECT_INTENTS;
+
 export type CustodianRouteData = {
   onboarding: boolean;
-  intent: "new-agent" | null;
+  intent: "new-agent" | ChiefConnectIntent | null;
   browserCheck?: true;
 };
 
 /**
  * One Chief (Guild builds). Links that still point at the system-agent screen (the command
  * palette, bookmarks) start a new Chief session, like the header button. A "new worker" link
- * opens the Chief's main chat with a draft instead, since new sessions take no draft.
+ * opens the Chief's main chat with a draft instead, since new sessions take no draft. So do the
+ * connect intents: the draft asks the Chief to do a channel or Google setup itself, and the
+ * person sends it.
  */
 export function chiefLocation(
   context: ApplicationContext,
@@ -38,7 +47,7 @@ export function chiefLocation(
     hello: context.gateway.snapshot.hello,
   };
   const agentId = resolveUiDefaultAgentId(defaults);
-  if (intent !== "new-agent") {
+  if (intent === null) {
     return {
       pathname: pathForRoute("new-session", context.basePath),
       search: newSessionSearch(agentId),
@@ -54,9 +63,18 @@ export function chiefLocation(
   });
   return {
     pathname: target.options.pathname,
-    search: composerDraftSearch(t("custodian.newWorkerDraft")),
+    search: composerDraftSearch(
+      t(intent === "new-agent" ? "custodian.newWorkerDraft" : CHIEF_CONNECT_INTENTS[intent]),
+    ),
     hash: "",
   };
+}
+
+function readIntent(value: string | null): CustodianRouteData["intent"] {
+  if (value === "new-agent") return "new-agent";
+  return value !== null && Object.hasOwn(CHIEF_CONNECT_INTENTS, value)
+    ? (value as ChiefConnectIntent)
+    : null;
 }
 
 export const page = definePage({
@@ -66,7 +84,7 @@ export const page = definePage({
     const search = new URLSearchParams(location.search);
     const data: CustodianRouteData = {
       onboarding: resolveOnboardingMode(location.search),
-      intent: search.get("intent") === "new-agent" ? "new-agent" : null,
+      intent: readIntent(search.get("intent")),
       ...(search.get("browserCheck") === "1" ? { browserCheck: true as const } : {}),
     };
     // First-run setup and the browser check still need the system-agent screen.

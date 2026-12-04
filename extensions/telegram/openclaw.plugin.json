@@ -2,7 +2,7 @@
   "id": "telegram",
   "categories": ["channels"],
   "name": "Telegram",
-  "description": "OpenClaw Telegram channel plugin.",
+  "description": "Chat with your agents from a Telegram bot.",
   "doctorContract": {
     "configRepair": true,
     "stateMigrations": [{ "id": "telegram-update-offsets", "phase": "after-session-repair" }, { "id": "telegram-json-ingress-spool" }]

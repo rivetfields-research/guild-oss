@@ -38,6 +38,7 @@ describe("controlUiPublicAssetPath", () => {
         "file-icons/overlays/pdf.svg",
         "app-art/example.webp",
         "community-art/example.webp",
+        "channel-icons/telegram.png",
       ] as const) {
         expect(controlUiPublicAssetPath(asset, "")).toBe(`/${asset}?v=build-a`);
         expect(controlUiPublicAssetPath(asset, "/control/")).toBe(`/control/${asset}?v=build-a`);

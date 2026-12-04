@@ -76,6 +76,7 @@ export function createChannelsViewProps(
     onShowDetail: () => {},
     onCloseDetail: () => {},
     onStartSetup: () => {},
+    onAskChief: () => {},
     onRefresh: () => {},
     onPairingRefresh: () => {},
     onPairingFilterChange: () => {},
