@@ -507,20 +507,59 @@ export async function executeSystemAgentOperation(
           "Worker removal is unavailable here. Open the Chief of Staff on the Gateway that owns this worker.",
         );
       }
+      const {
+        formatWorkerRemovalAuthorityLapse,
+        isApprovalAuthorityLapse,
+        readSavedWorkerRosterState,
+        SystemAgentApprovedChangeNotAppliedError,
+      } = await import("./worker-removal-outcome.js");
       return await apply("agents.delete", async (ctx) => {
-        const result = await ctx.commit(() =>
-          deleteWorker({
-            agentId,
-            beforePersistentApply: () => {
-              ctx.assertPersistentApply?.();
-              assertWorkerTarget();
-            },
-          }),
-        );
-        if (result.purgeFailed || result.failed?.length) {
-          throw new Error(
-            `Worker ${agentId} was removed from configuration, but deletion cleanup is still pending. Resolve the native Gateway cleanup error before retrying.`,
+        const listedBefore = (await readSavedWorkerRosterState(agentId)) === "listed";
+        let result: Awaited<ReturnType<typeof deleteWorker>>;
+        try {
+          result = await ctx.commit(() =>
+            deleteWorker({
+              agentId,
+              beforePersistentApply: () => {
+                ctx.assertPersistentApply?.();
+                assertWorkerTarget();
+              },
+            }),
           );
+        } catch (error) {
+          // The saved roster, not the error text, says whether this worker is gone (#69).
+          const after = listedBefore ? await readSavedWorkerRosterState(agentId) : "unknown";
+          if (after === "absent") {
+            const reason = error instanceof Error ? error.message : String(error);
+            ctx.runtime.log(
+              `Removed worker ${agentId} from the roster; workspace files were kept. ${PRODUCT_NAME} could not confirm the rest of the removal (${reason}). It finishes any leftover cleanup the next time it starts.`,
+            );
+            return {
+              summary: `Removed worker ${agentId}, keeping workspace files; cleanup unconfirmed`,
+              details: { agentId, deleteFiles: false, cleanupPending: true },
+            };
+          }
+          if (after === "listed" && isApprovalAuthorityLapse(error)) {
+            throw new SystemAgentApprovedChangeNotAppliedError(
+              formatWorkerRemovalAuthorityLapse(agentId),
+            );
+          }
+          throw error;
+        }
+        if (result.purgeFailed || result.failed?.length) {
+          // The roster change is committed; its deletion journal resumes on the next start.
+          ctx.runtime.log(
+            `Removed worker ${agentId}; workspace files were kept. Some cleanup of its saved chats and data did not finish yet; ${PRODUCT_NAME} finishes it automatically the next time it starts.`,
+          );
+          return {
+            summary: `Removed worker ${agentId}, keeping workspace files; cleanup pending`,
+            details: {
+              agentId,
+              deleteFiles: false,
+              removedBindings: result.removedBindings,
+              cleanupPending: true,
+            },
+          };
         }
         ctx.runtime.log(`Removed worker ${agentId}; workspace files were kept.`);
         return {

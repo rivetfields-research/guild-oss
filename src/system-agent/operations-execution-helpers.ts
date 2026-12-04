@@ -144,6 +144,14 @@ export class SystemAgentOperationExitError extends Error {
   }
 }
 
+/**
+ * An approved change did not apply and the saved settings confirm nothing changed.
+ * Its message is the whole outcome; no "status is unconfirmed" warning follows it.
+ */
+export class SystemAgentApprovedChangeNotAppliedError extends Error {
+  override name = "SystemAgentApprovedChangeNotAppliedError";
+}
+
 export function createNoExitRuntime(runtime: RuntimeEnv): RuntimeEnv {
   return {
     ...runtime,

@@ -14,12 +14,18 @@ import {
 } from "./chat-engine.test-support.js";
 import { ChatTurnRouter } from "./chat-turn-router.js";
 import { ChatWizardHost } from "./chat-wizard-host.js";
+import { SystemAgentApprovedChangeNotAppliedError } from "./operations-execution-helpers.js";
 import {
   describeSystemAgentPersistentOperation,
   type SystemAgentCommandDeps,
 } from "./operations.js";
 
-function createRouterHarness(options: ConstructorParameters<typeof ChatTurnRouter>[0]) {
+function createRouterHarness(
+  options: ConstructorParameters<typeof ChatTurnRouter>[0],
+  executeOperation: NonNullable<
+    ConstructorParameters<typeof ChatTurnRouter>[1]["executeOperation"]
+  > = async () => ({ applied: true }),
+) {
   const verifiedInference = expectDefined(
     sharedVerifiedInference,
     "shared verified inference test fixture",
@@ -31,7 +37,7 @@ function createRouterHarness(options: ConstructorParameters<typeof ChatTurnRoute
   };
   return new ChatTurnRouter(
     options,
-    { executeOperation: async () => ({ applied: true }) },
+    { executeOperation },
     session,
     new ChatWizardHost({ beforePersistentApply: async () => {} }),
     {
@@ -229,6 +235,38 @@ describe("SystemAgentChatEngine approval", () => {
       await engine.dispose();
     }
   });
+
+  // Issue #69: a lapsed approval that changed nothing must not read as "status unconfirmed".
+  it.each([
+    {
+      error: new SystemAgentApprovedChangeNotAppliedError(
+        "Worker forge was not removed and is still on the roster. Nothing changed.",
+      ),
+      unconfirmed: false,
+    },
+    { error: new Error("Gateway caller authority is no longer active."), unconfirmed: true },
+  ])(
+    "reports an approved removal that did not apply ($error.name)",
+    async ({ error, unconfirmed }) => {
+      const router = createRouterHarness({ surface: "gateway", operatorApprovalOnly: true }, () =>
+        Promise.reject(error),
+      );
+      router.propose({ kind: "delete-agent", agentId: "forge" });
+      const proposal = expectDefined(router.getPendingOperatorProposal(), "removal proposal");
+
+      const reply = expectDefined(
+        await router.resolveOperatorApproval("allow-once", proposal.hash),
+        "approved removal reply",
+      );
+
+      expect(reply.applied).toBe(false);
+      expect(reply.text).toContain(error.message);
+      expect(reply.text.includes("application status is unconfirmed")).toBe(unconfirmed);
+      expect(reply.unchanged === true).toBe(!unconfirmed);
+      // The same chat can stage the removal again for a fresh approval.
+      expect(router.getPendingOperatorProposal()).toBeNull();
+    },
+  );
 
   it("records the delegated requester before hashing a model-tool proposal", async () => {
     const unrecordedOperation = {

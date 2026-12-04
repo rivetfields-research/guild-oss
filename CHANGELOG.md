@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Removing workers through the Chief of Staff now reports what actually happened. A worker that left the roster is reported as removed, even when cleaning up its saved chats is still pending (Guild finishes that the next time it starts); before, the Chief said "That did not go through" and "status is unconfirmed" for workers that were already gone. If an approval can't be used because its access ended before the change ran, the Chief says the worker is still there, nothing changed, and asks you to approve again in the same chat (#69).
+
 ## 0.7.5
 
 - The "Set up for me" buttons (Telegram, Google) and the "new worker" link now put their request in the Chief's message box. Before, the Chief chat opened with an empty box, because the redirect into an already open chat dropped the draft.

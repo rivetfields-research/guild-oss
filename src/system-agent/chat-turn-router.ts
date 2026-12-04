@@ -28,6 +28,7 @@ import { isSystemAgentNavigationOperation } from "./operation-types.js";
 import {
   getRegularAgentSetupNotice,
   resolveTuiAgentId,
+  SystemAgentApprovedChangeNotAppliedError,
   SystemAgentOperationExitError,
 } from "./operations-execution-helpers.js";
 import {
@@ -225,7 +226,11 @@ export class ChatTurnRouter {
       apply: async (operation) => {
         this.proposalResolution = "approved";
         const reply = await this.applyApprovedPersistentOperation(operation, beforePersistentApply);
-        if (!reply.applied && (operation.kind !== "create-agents" || reply.applied === undefined)) {
+        if (
+          !reply.applied &&
+          !reply.unchanged &&
+          (operation.kind !== "create-agents" || reply.applied === undefined)
+        ) {
           reply.text += ` ${SYSTEM_AGENT_APPROVAL_APPLICATION_UNCONFIRMED_TEXT}`;
         }
         return reply;
@@ -447,7 +452,12 @@ export class ChatTurnRouter {
       };
     }
     const applied = operation.kind === "create-agents" ? result?.applied : result?.applied === true;
-    return { text: baseText, action: "none", applied };
+    return {
+      text: baseText,
+      action: "none",
+      applied,
+      ...(result?.unchanged === true && !applied ? { unchanged: true } : {}),
+    };
   }
 
   async resolveAssistantTurn(
@@ -707,6 +717,10 @@ export class ChatTurnRouter {
     } catch (error) {
       if (isSystemAgentInferenceUnavailableError(error)) {
         throw error;
+      }
+      if (error instanceof SystemAgentApprovedChangeNotAppliedError) {
+        capture.error(error.message);
+        return { applied: false, unchanged: true };
       }
       if (!(error instanceof SystemAgentOperationExitError)) {
         const message = error instanceof Error ? error.message : String(error);
