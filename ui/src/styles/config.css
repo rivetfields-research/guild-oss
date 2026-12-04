@@ -1066,3 +1066,17 @@
   flex: 1 1 160px;
   min-width: 0;
 }
+
+/* Settings > Voice: realtime provider key field (write-only). */
+.talk-provider-key__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.talk-provider-key__form .settings-input {
+  width: min(260px, 100%);
+  text-align: start;
+}

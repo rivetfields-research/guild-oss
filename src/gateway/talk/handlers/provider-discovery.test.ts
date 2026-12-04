@@ -8,7 +8,10 @@ import {
 } from "../../../plugins/loader.test-fixtures.js";
 import { captureGatewayRootWorkReleaseObserver } from "../../../process/gateway-work-admission.js";
 import { createVoiceProviderFixture } from "../../../talk/provider-discovery.test-fixtures.js";
-import { listRealtimeVoiceProviders } from "../../../talk/provider-registry.js";
+import {
+  listBundledRealtimeVoiceProviderIds,
+  listRealtimeVoiceProviders,
+} from "../../../talk/provider-registry.js";
 import { withEnvAsync } from "../../../test-utils/env.js";
 import { callGatewayHandler } from "../../server-methods/skills.test-helpers.js";
 import { talkHandlers } from "./index.js";
@@ -66,6 +69,53 @@ describe("Talk catalog provider discovery", () => {
       expect(registry.realtimeVoiceProviders.map((entry) => entry.provider.id)).toEqual([
         "active-voice",
       ]);
+    });
+  });
+
+  it("lists bundled realtime providers before their plugin is active or configured", async () => {
+    // Mirrors Google Gemini Live: bundled, not loaded until Google is configured.
+    const { cfg, env } = createVoiceProviderFixture();
+    await withEnvAsync(env, async () => {
+      loadOpenClawPlugins({ config: cfg, onlyPluginIds: ["active-voice"] });
+      const context = { getRuntimeConfig: () => cfg };
+      const warm = await callGatewayHandler(talkHandlers, "talk.catalog", {}, { context });
+      const result = warm.ok
+        ? warm
+        : await (async () => {
+            for (let attempt = 0; attempt < 50; attempt += 1) {
+              const next = await callGatewayHandler(talkHandlers, "talk.catalog", {}, { context });
+              if (next.ok) {
+                return next;
+              }
+              await new Promise((resolve) => setTimeout(resolve, 10));
+            }
+            throw new Error("talk.catalog stayed warming");
+          })();
+
+      expect(result).toMatchObject({
+        ok: true,
+        response: {
+          realtime: {
+            providers: expect.arrayContaining([
+              expect.objectContaining({ id: "active-voice", configured: false }),
+              expect.objectContaining({ id: "configured-voice", configured: false }),
+            ]),
+          },
+        },
+      });
+      expect(listBundledRealtimeVoiceProviderIds(cfg).toSorted()).toEqual([
+        "active-voice",
+        "configured-voice",
+      ]);
+    });
+  });
+
+  it("does not list bundled realtime providers that plugin policy blocks", async () => {
+    const { cfg, env } = createVoiceProviderFixture({
+      entries: { "configured-voice": { enabled: false } },
+    });
+    await withEnvAsync(env, async () => {
+      expect(listBundledRealtimeVoiceProviderIds(cfg)).toEqual(["active-voice"]);
     });
   });
 });

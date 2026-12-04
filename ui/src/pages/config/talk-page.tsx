@@ -5,17 +5,29 @@ import type { TalkCatalogResult } from "@openclaw/gateway-protocol";
 import { asOptionalRecord } from "@openclaw/normalization-core/record-coerce";
 import type { JSX } from "@solidjs/web";
 import { onCleanup } from "solid-js";
+import {
+  isSecretRef,
+  resolveDefaultSecretProviderAlias,
+} from "../../../../src/secrets/ref-contract.ts";
 import type { ApplicationContext } from "../../app/context.ts";
 import { isGuildDesktopWorkspace } from "../../app/guild-presentation.ts";
 import { hasOperatorReadAccess } from "../../app/operator-access.ts";
+import { formatUiError } from "../../lib/format-error.ts";
 import { isGatewayMethodAdvertised } from "../../lib/gateway-methods.ts";
 import { projectNativeDeviceSettings } from "../../lib/reactive/application-native.ts";
 import { useApplication } from "../../lib/reactive/context.ts";
 import { projectRuntimeConfig } from "../../lib/reactive/domain-capabilities.ts";
 import { t } from "../../lib/reactive/i18n.ts";
 import { projectSource } from "../../lib/reactive/projection.ts";
+import { generateUUID } from "../../lib/uuid.ts";
 import { defineSolidBridge } from "../../lit/solid-bridge.ts";
 import type { VoiceWakeEditorState } from "./talk-device.tsx";
+import {
+  talkProviderEntryKey,
+  talkProviderSecretName,
+  talkProviderSecretPrefix,
+  type TalkProviderKeySaveResult,
+} from "./talk-provider-keys.tsx";
 import {
   isTalkGptLiveModel,
   resolveTalkRealtimeSelection,
@@ -27,6 +39,7 @@ import {
   selectedTalkProviderOption,
   talkProviderConfigKeys,
   type TalkCatalogState,
+  type TalkRealtimeProviderOption,
 } from "./talk.tsx";
 
 type GatewayClient = NonNullable<ApplicationContext["gateway"]["snapshot"]["client"]>;
@@ -456,6 +469,112 @@ class TalkSettingsController {
   }
 
   /**
+   * Saves a realtime provider API key the same way the Chief's config_set_ref
+   * does: the value goes into the Gateway secret store and
+   * talk.realtime.providers.<id>.apiKey becomes a store SecretRef, which the
+   * Gateway resolves at runtime for every realtime provider. Each save writes
+   * a fresh entry so the config change makes the Gateway re-resolve it; the
+   * entry this page wrote before is then removed. The key is never read back.
+   */
+  async saveProviderKey(
+    provider: TalkRealtimeProviderOption,
+    key: string,
+  ): Promise<TalkProviderKeySaveResult> {
+    const value = key.trim();
+    if (!value) {
+      return { ok: false, error: t("talkPage.keys.empty") };
+    }
+    const connection = this.connection;
+    const client = connection?.client;
+    const runtimeConfig = this.context.runtimeConfig;
+    if (
+      this.props.mutationDisabled ||
+      !client ||
+      !connection.connected ||
+      runtimeConfig.canPatch === false
+    ) {
+      return { ok: false, error: t("talkPage.keys.unavailable") };
+    }
+    const form = runtimeConfig.state.configForm ?? this.props.configObject ?? {};
+    const entryKey = talkProviderEntryKey(form, provider);
+    const previous = asOptionalRecord(
+      asOptionalRecord(asOptionalRecord(asOptionalRecord(form.talk)?.realtime)?.providers)?.[
+        entryKey
+      ],
+    )?.apiKey;
+    const name = talkProviderSecretName(provider.id, generateUUID());
+    const storeProvider = resolveDefaultSecretProviderAlias(form, "store", {
+      preferFirstProviderForSource: true,
+    });
+    try {
+      await client.request("secrets.store.set", {
+        name,
+        value,
+        kind: "secret",
+        allowedHosts: [],
+      });
+    } catch (error) {
+      return { ok: false, error: t("talkPage.keys.saveFailed", { error: formatUiError(error) }) };
+    }
+    let patched = false;
+    let patchError: string | null = null;
+    try {
+      patched = await runtimeConfig.patch({
+        raw: {
+          talk: {
+            realtime: {
+              providers: {
+                [entryKey]: { apiKey: { source: "store", provider: storeProvider, id: name } },
+              },
+            },
+          },
+        },
+        note: `talk: save ${provider.id} realtime voice key`,
+      });
+    } catch (error) {
+      patchError = formatUiError(error);
+    }
+    if (!patched) {
+      // Nothing points at the new entry; do not leave the key behind.
+      await client.request("secrets.store.delete", { name }).catch(() => undefined);
+      return {
+        ok: false,
+        error: t("talkPage.keys.saveFailed", {
+          error: patchError ?? runtimeConfig.state.lastError ?? t("talkPage.keys.unavailable"),
+        }),
+      };
+    }
+    if (
+      isSecretRef(previous) &&
+      previous.source === "store" &&
+      previous.id !== name &&
+      previous.id.startsWith(talkProviderSecretPrefix(provider.id))
+    ) {
+      await client.request("secrets.store.delete", { name: previous.id }).catch(() => undefined);
+    }
+    void this.refreshCatalogUntilConfigured(connection, provider.id);
+    return { ok: true };
+  }
+
+  /** talk.catalog serves its last snapshot while it refreshes; re-read briefly. */
+  private async refreshCatalogUntilConfigured(connection: CatalogConnection, providerId: string) {
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      if (this.connection !== connection || !connection.client) {
+        return;
+      }
+      await this.loadCatalog(connection.client, connection);
+      const catalog = this.catalog;
+      if (
+        catalog.kind === "ready" &&
+        catalog.providers.some((entry) => entry.id === providerId && entry.configured)
+      ) {
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 750));
+    }
+  }
+
+  /**
    * The pickers advertise "Provider default", so a null pick must clear every
    * key that could keep supplying the old value: the top-level override, the
    * legacy speakerVoiceId spelling, and the selected provider's own entry
@@ -654,6 +773,12 @@ function TalkSettingsContent(props: TalkSettingsPageProps) {
       onProviderChange={(providerId) => controller.changeProvider(providerId)}
       onModelChange={(model) => controller.changeModel(model)}
       onVoiceChange={(voice) => controller.changeVoice(voice)}
+      configObject={props.configObject ?? {}}
+      onSaveProviderKey={
+        props.mutationDisabled
+          ? undefined
+          : (provider, key) => controller.saveProviderKey(provider, key)
+      }
       editor={props.buildEditor?.()}
     />
   );

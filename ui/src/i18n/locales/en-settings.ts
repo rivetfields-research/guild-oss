@@ -44,6 +44,37 @@ const enSettings = {
       unsupportedDefault:
         "This saved voice is unavailable for the selected route. Provider default will be used.",
     },
+    keys: {
+      title: "Provider keys",
+      description:
+        "Each realtime voice provider needs its own developer API key. Claude and ChatGPT subscriptions don’t include one. Dictation and spoken replies on this Mac work without a key.",
+      needs: {
+        openai: "Needs an OpenAI API key",
+        google: "Needs a Gemini API key",
+        xai: "Needs an xAI API key",
+        generic: "Needs an API key",
+      },
+      about: {
+        openai:
+          "OpenAI Realtime and GPT-Live. Uses an OpenAI API key from platform.openai.com. GPT-Live tries your ChatGPT sign-in first.",
+        google:
+          "Gemini Live. Uses a Gemini API key from Google AI Studio (aistudio.google.com). Gemini API keys have a free tier, so you can try voice without paying.",
+        xai: "Grok Voice. Uses an xAI API key from console.x.ai.",
+      },
+      cannotRunHere: "Can’t run here",
+      cannotRunHereHint:
+        "It needs the Gateway relay, and Talk is set to {transport}. Picking it above switches Talk to the relay.",
+      addKey: "Add key",
+      replaceKey: "Replace key",
+      placeholder: "Paste API key",
+      save: "Save key",
+      storeHint: "Saved in Guild’s secret store. It won’t be shown again.",
+      savedHint: "A key is saved. Paste a new one to replace it.",
+      saved: "Key saved.",
+      empty: "Paste a key first.",
+      unavailable: "Connect to the Gateway to save a key.",
+      saveFailed: "Couldn’t save the key: {error}",
+    },
     gptLive: {
       title: "GPT-Live",
       hint: "Released browser/Gateway-owned WebRTC tries OAuth first and falls back to a Platform API key. Direct backend sockets and unlisted or private routes require Platform API-key access. Delegated work can be steered while running and requires exact spoken confirmation for high-impact actions.",

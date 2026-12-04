@@ -27,6 +27,7 @@ vi.mock("../../../tts/provider-registry.js", async (importOriginal) => ({
 
 vi.mock("../../../talk/provider-registry.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../talk/provider-registry.js")>()),
+  listBundledRealtimeVoiceProviderIds: () => [],
   listRealtimeVoiceProviders: () => registry.realtime,
   canonicalizeRealtimeVoiceProviderId: (id: string | undefined) => id,
   getRealtimeVoiceProvider: (id: string | undefined) =>

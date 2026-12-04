@@ -190,6 +190,7 @@ vi.mock("../../../talk/provider-registry.js", () => ({
     mocks
       .listRealtimeVoiceProviders()
       .find((provider: { id: string }) => provider.id === providerId),
+  listBundledRealtimeVoiceProviderIds: () => [],
   listRealtimeVoiceProviders: mocks.listRealtimeVoiceProviders,
 }));
 
