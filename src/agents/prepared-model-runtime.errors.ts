@@ -21,6 +21,26 @@ export class PreparedModelRuntimePublicationSupersededError extends PreparedMode
 
 export class PreparedModelRuntimePluginGenerationRetiredError extends Error {}
 
+/**
+ * A newer config or auth publication invalidated this owner. Its replacement is already queued,
+ * so callers should wait for that publication and retry rather than treat this as a failure.
+ */
+export class PreparedModelRuntimeStaleError extends Error {}
+
+/** Staleness and supersession both mean a newer publication owns the runtime; retry after it. */
+export function isPreparedModelRuntimeReplacementError(error: unknown): boolean {
+  for (let current = error, depth = 0; current instanceof Error && depth < 8; depth++) {
+    if (
+      current instanceof PreparedModelRuntimeStaleError ||
+      current instanceof PreparedModelRuntimePublicationSupersededError
+    ) {
+      return true;
+    }
+    current = current.cause;
+  }
+  return false;
+}
+
 export function isPreparedModelRuntimePluginLifecycleFailure(error: unknown): boolean {
   return (
     error instanceof PluginInstanceUnavailableError ||

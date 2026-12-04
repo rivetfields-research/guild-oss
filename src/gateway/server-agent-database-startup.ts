@@ -1,11 +1,16 @@
 import { listAgentIds, resolveAgentDir } from "../agents/agent-scope-config.js";
 import { resolveAuthProfileDatabasePath } from "../agents/auth-profiles/sqlite.js";
+import {
+  isPreparedModelRuntimeReplacementError,
+  PreparedModelRuntimeStaleError,
+} from "../agents/prepared-model-runtime.errors.js";
 import { getRuntimeConfigSourceSnapshot } from "../config/runtime-snapshot.js";
 import {
   isConfiguredAgentDatabaseTarget,
   resolveConfiguredAgentDatabaseTargets,
 } from "../config/sessions/targets.js";
 import type { OpenClawConfig } from "../config/types.openclaw.js";
+import { sleepWithAbort } from "../infra/backoff.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import type { PluginRegistry } from "../plugins/registry-types.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
@@ -15,6 +20,9 @@ import {
   type getAgentDatabaseStartupAdmission,
 } from "../state/agent-database-startup.js";
 import { isSameOpenClawAgentDatabasePath } from "../state/openclaw-agent-db.paths.js";
+
+// A model switch republishes every owner; give that publication time to land before retrying.
+const MODEL_RUNTIME_REPLACEMENT_WAIT_MS = 30_000;
 
 function assertAgentDatabaseConfiguration(
   cfg: OpenClawConfig,
@@ -124,7 +132,11 @@ export function activateGatewayAgentDatabaseStartup(params: {
       runWithSpawnBroker(broker, async () => {
         phase("secrets");
         const [
-          { refreshPreparedModelRuntimeSnapshots, getPreparedModelRuntimeSnapshot },
+          {
+            refreshPreparedModelRuntimeSnapshots,
+            getPreparedModelRuntimeSnapshot,
+            getPendingPreparedModelRuntimeReplacement,
+          },
           { listConfiguredOwnerInputs },
           {
             getActiveSecretsRuntimeSnapshot,
@@ -191,36 +203,70 @@ export function activateGatewayAgentDatabaseStartup(params: {
             throw new AgentDatabaseStartupSupersededError(agentId, "startup");
           }
           if (preparedInput && !getPreparedModelRuntimeSnapshot(preparedInput)) {
-            throw new Error(`Agent ${agentId} model preparation has not published`);
+            throw getPendingPreparedModelRuntimeReplacement()
+              ? new PreparedModelRuntimeStaleError(
+                  `Agent ${agentId} model preparation was replaced before it published`,
+                )
+              : new Error(`Agent ${agentId} model preparation has not published`);
           }
         };
         const agentIds = new Set([agentId]);
         assertPreparationCurrent();
         phase("models");
         const pluginMetadataSnapshot = params.getPluginMetadataSnapshot();
-        await withPluginRuntimeRegistryScope(params.getPluginRegistry(), () =>
-          refreshPreparedModelRuntimeSnapshots(cfg, {
-            agentIds,
-            catalogMode: "static",
-            allowGatewaySubagentBinding: true,
-            ...(pluginMetadataSnapshot ? { pluginMetadataSnapshot } : {}),
-            isPublicationCurrent: () => {
-              try {
-                assertPreparationCurrent();
-                return true;
-              } catch {
-                return false;
-              }
-            },
-          }),
-        );
-        preparedInput = listConfiguredOwnerInputs(cfg, undefined, true).find(
-          (input) => input.agentId === agentId,
-        );
-        if (!preparedInput) {
-          throw new Error(`Agent ${agentId} model preparation is no longer configured`);
+        try {
+          await withPluginRuntimeRegistryScope(params.getPluginRegistry(), () =>
+            refreshPreparedModelRuntimeSnapshots(cfg, {
+              agentIds,
+              catalogMode: "static",
+              allowGatewaySubagentBinding: true,
+              ...(pluginMetadataSnapshot ? { pluginMetadataSnapshot } : {}),
+              isPublicationCurrent: () => {
+                try {
+                  assertPreparationCurrent();
+                  return true;
+                } catch {
+                  return false;
+                }
+              },
+            }),
+          );
+          preparedInput = listConfiguredOwnerInputs(cfg, undefined, true).find(
+            (input) => input.agentId === agentId,
+          );
+          if (!preparedInput) {
+            throw new Error(`Agent ${agentId} model preparation is no longer configured`);
+          }
+          assertPreparationCurrent();
+        } catch (error) {
+          // A config publication (such as a model switch) can invalidate this agent's owner while
+          // it builds. That newer publication rebuilds the owner, so wait for it and retry instead
+          // of recording a permanent admission failure for a healthy database.
+          if (!isPreparedModelRuntimeReplacementError(error)) {
+            throw error;
+          }
+          const replacement = getPendingPreparedModelRuntimeReplacement();
+          if (replacement) {
+            // Bounded so a replacement that itself waits on this agent cannot stall startup.
+            const waited = new AbortController();
+            try {
+              await Promise.race([
+                replacement.then(
+                  () => undefined,
+                  () => undefined,
+                ),
+                sleepWithAbort(
+                  MODEL_RUNTIME_REPLACEMENT_WAIT_MS,
+                  AbortSignal.any([signal, waited.signal]),
+                ).catch(() => undefined),
+              ]);
+            } finally {
+              waited.abort();
+            }
+            signal.throwIfAborted();
+          }
+          throw new AgentDatabaseStartupSupersededError(agentId, "startup", { cause: error });
         }
-        assertPreparationCurrent();
       }),
   });
 }

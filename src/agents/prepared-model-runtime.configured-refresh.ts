@@ -11,7 +11,10 @@ import {
   type RemoteCatalogPublicationResult,
 } from "../model-catalog/remote-overlay.js";
 import { prepareSharedAuthStoreOwnership } from "./auth-profiles/path-resolve.js";
-import { PreparedModelRuntimePublicationSupersededError } from "./prepared-model-runtime.errors.js";
+import {
+  PreparedModelRuntimePublicationSupersededError,
+  PreparedModelRuntimeStaleError,
+} from "./prepared-model-runtime.errors.js";
 import { retirePreparedModelRuntimeGeneration } from "./prepared-model-runtime.lifecycle.js";
 import {
   advancePreparedModelRuntimeOwnerConfig,
@@ -188,7 +191,9 @@ export async function refreshPreparedModelRuntimeSnapshotsNow(
   const { owners, agentBuildCompletions, gatewayLifecycleActive, isPublicationCurrent, progress } =
     context;
   const catalogMode = options.catalogMode ?? "live";
-  const staleError = new Error("prepared model runtime owner is stale after config publication");
+  const staleError = new PreparedModelRuntimeStaleError(
+    "prepared model runtime owner is stale after config publication",
+  );
   const inventories = collectPreparedModelRuntimeInventories(owners.values());
   updateOwnersForScopedRefresh(owners, options.agentIds, staleError, {
     retainedConfig: config,

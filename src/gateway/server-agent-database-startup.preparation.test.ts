@@ -3,6 +3,7 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
+import { PreparedModelRuntimeStaleError } from "../agents/prepared-model-runtime.errors.js";
 import type { OpenClawConfig } from "../config/types.openclaw.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
@@ -20,6 +21,7 @@ const mocks = vi.hoisted(() => ({
   opened: vi.fn(),
   refreshSecrets: vi.fn(),
   refreshModels: vi.fn(),
+  pendingReplacement: vi.fn(),
   snapshot: vi.fn(),
   revision: vi.fn(),
   info: vi.fn(),
@@ -56,6 +58,7 @@ vi.mock("./server-startup-session-migration.js", () => ({
 vi.mock("../agents/prepared-model-runtime.js", () => ({
   refreshPreparedModelRuntimeSnapshots: mocks.refreshModels,
   getPreparedModelRuntimeSnapshot: () => ({}),
+  getPendingPreparedModelRuntimeReplacement: () => mocks.pendingReplacement(),
 }));
 // mock-isolation: Configured model inputs are not the behavior under test.
 vi.mock("../agents/prepared-model-runtime.configured.js", () => ({
@@ -614,3 +617,63 @@ it.for(["agent removal", "database move"] as const)(
     });
   },
 );
+
+const staleAfterConfigPublication = "prepared model runtime owner is stale after config publication";
+
+it("recovers admission after a config publication makes the model owner stale", async ({
+  signal,
+}) => {
+  // Issue #60: switching the Chief's model publishes config while a fleet agent prepares.
+  const fleet = createFleet(["large"]);
+  const staleEntered = createDeferredCore();
+  const replacement = fleet.hold();
+  mocks.pendingReplacement.mockImplementation(() => replacement.promise);
+  mocks.refreshModels.mockImplementationOnce(async () => {
+    staleEntered.resolve();
+    throw new PreparedModelRuntimeStaleError(staleAfterConfigPublication);
+  });
+  await fleet.run(async (admission) => {
+    fleet.inspect(0);
+    await withinTest(staleEntered.promise, signal);
+    await vi.advanceTimersByTimeAsync(0);
+    // The stale owner is not database damage; admission waits for the newer publication.
+    expect(readAgentDatabaseAdmissionRefusal("large", fleet)?.code).toBe(
+      "agent-database-inspection-pending",
+    );
+    expect(mocks.refreshModels).toHaveBeenCalledTimes(1);
+    mocks.pendingReplacement.mockReturnValue(undefined);
+    replacement.resolve();
+    await withinTest(admission.waitForAgentPreparation("large", fleet)!, signal);
+    expect(readAgentDatabaseAdmissionRefusal("large", fleet)).toBeUndefined();
+    expect(mocks.refreshModels).toHaveBeenCalledTimes(2);
+    expect(mocks.warn).toHaveBeenCalledWith(
+      supersededRetryMessage,
+      expect.objectContaining({ agentId: "large", attempt: 1 }),
+    );
+    expect(mocks.warn).not.toHaveBeenCalledWith(
+      "agent database remains degraded",
+      expect.anything(),
+    );
+    expect(mocks.info).toHaveBeenCalledWith(
+      recoveredMessage,
+      expect.objectContaining({ agentId: "large" }),
+    );
+  });
+});
+
+it("does not send a reloading model setup to database repair", async ({ signal }) => {
+  const fleet = createFleet(["large"]);
+  mocks.refreshModels.mockRejectedValue(
+    new PreparedModelRuntimeStaleError(staleAfterConfigPublication),
+  );
+  await fleet.run(async (admission) => {
+    fleet.inspect(0);
+    await withinTest(admission.waitForAgentPreparation("large", fleet)!, signal);
+    const refusal = readAgentDatabaseAdmissionRefusal("large", fleet);
+    expect(refusal?.code).toBe("agent-database-inspection-failed");
+    expect(mocks.refreshModels).toHaveBeenCalledTimes(4);
+    expect(refusal?.reason).not.toContain("prepared model runtime");
+    expect(refusal?.repairHint).toContain("Guild is reloading the model setup; try again");
+    expect(refusal?.repairHint).not.toContain("doctor");
+  });
+});

@@ -97,6 +97,8 @@ export function createAgentDatabaseInspectionRefusal(params: {
   reason: string;
   pending?: boolean;
   cause?: unknown;
+  /** The model setup was replaced during preparation; the database itself is healthy. */
+  modelSetupReloading?: boolean;
 }): AgentDatabaseAdmissionRefusal {
   // The worker retains these native codes when flattening its snapshot error.
   const candidateSnapshotCapacity =
@@ -104,14 +106,21 @@ export function createAgentDatabaseInspectionRefusal(params: {
     params.reason.includes("creating its private snapshot:") &&
     /(?:code=(?:ENOSPC|EDQUOT)\b|errcode=13\b)/u.test(params.reason);
   const locked = !params.pending && isSqliteLockError(params.cause);
+  const reloading = !params.pending && !locked && params.modelSetupReloading === true;
   const refusal: AgentDatabaseAdmissionRefusal = {
     agentId: params.agentId,
     paths: params.paths,
     code: params.pending ? "agent-database-inspection-pending" : "agent-database-inspection-failed",
-    reason: locked ? "database locked by another process" : params.reason,
+    reason: locked
+      ? "database locked by another process"
+      : reloading
+        ? "The model setup changed while this agent was starting."
+        : params.reason,
     repairHint: locked
       ? "Close other processes accessing this database, then restart the Gateway to retry admission. Lock contention does not require database repair."
-      : candidateSnapshotCapacity
+      : reloading
+        ? "Guild is reloading the model setup; try again in a moment. If this does not clear, restart Guild. The agent database does not need repair."
+        : candidateSnapshotCapacity
         ? "Free space in the reported snapshot cache, then retry the update. This candidate snapshot failure does not require repairing the serving database."
         : params.pending
           ? 'Sessions remain unavailable until background inspection and preparation finish. If they cannot complete, stop the Gateway, run "openclaw doctor --fix", and restart.'
@@ -340,7 +349,7 @@ export async function preparePendingAgentDatabase(
 export function failPendingAgentDatabase(
   refusal: AgentDatabaseAdmissionRefusal,
   cause: unknown,
-  options: AdmissionOptions,
+  options: AdmissionOptions & { modelSetupReloading?: boolean },
 ): void {
   const key = stateKey(options);
   const current = refusalsByState.get(key);
@@ -350,7 +359,12 @@ export function failPendingAgentDatabase(
   const refusals = new Map(current.refusals);
   refusals.set(
     refusal.agentId,
-    createAgentDatabaseInspectionRefusal({ ...refusal, reason: formatErrorMessage(cause), cause }),
+    createAgentDatabaseInspectionRefusal({
+      ...refusal,
+      reason: formatErrorMessage(cause),
+      cause,
+      modelSetupReloading: options.modelSetupReloading,
+    }),
   );
   current.refusals = refusals;
 }
