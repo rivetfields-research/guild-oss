@@ -90,3 +90,53 @@ test("the welcome bridge only forwards bounded setup inputs", () => {
     ["guild-welcome:secret", { form: "key", provider: "microsoft-foundry", value: "fixture-azure" }],
   ]);
 });
+
+test("the welcome bridge sends only a typed email for Google sign-in, on its own channel", () => {
+  const { bridge, sent } = preload();
+  bridge.googleSignIn(" member@example.test ");
+  bridge.googleSignIn("member");
+  bridge.googleSignIn("a b@example.test");
+  bridge.googleSignIn("x".repeat(320) + "@example.test");
+  bridge.googleSignIn({ email: "member@example.test" });
+  bridge.googleSignIn(undefined);
+  // Guide steps, Copy, Check again and the file picker are plain actions the app checks.
+  for (const action of [
+    "google-open-project",
+    "google-open-apis",
+    "google-open-consent",
+    "google-open-audience",
+    "google-open-client",
+    "google-copy-install",
+    "google-check",
+    "google-choose-file",
+    "google-reopen",
+    "google-cancel",
+  ]) {
+    bridge.action(action);
+  }
+  bridge.action("google-open-https://evil.test");
+  assert.deepEqual(sent, [
+    ["guild-welcome:google-sign-in", "member@example.test"],
+    ...[
+      "google-open-project",
+      "google-open-apis",
+      "google-open-consent",
+      "google-open-audience",
+      "google-open-client",
+      "google-copy-install",
+      "google-check",
+      "google-choose-file",
+      "google-reopen",
+      "google-cancel",
+    ].map((action) => ["guild-welcome:action", action]),
+  ]);
+  assert.deepEqual(Object.keys(bridge).sort(), [
+    "action",
+    "googleSignIn",
+    "model",
+    "onView",
+    "ready",
+    "removeAccount",
+    "secret",
+  ]);
+});

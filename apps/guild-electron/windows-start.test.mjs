@@ -66,6 +66,8 @@ test("on Windows Guild starts to setup with the Mac-only parts off, and quits wi
     Menu: { buildFromTemplate: (template) => template, setApplicationMenu: (value) => (menu = value) },
     session: { fromPartition: () => ({}) },
     shell: { openExternal: async (url) => opened.push(url) },
+    // Google connect copies the gog install command.
+    clipboard: { writeText() {} },
   };
   const platform = { platformFeatures: () => platformFeatures("win32", "x64"), canInstallUpdates: () => false };
   globalThis.guildWindowsFixture = { electron, platform };

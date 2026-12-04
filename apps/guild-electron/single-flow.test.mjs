@@ -13,6 +13,8 @@ function electronFixture(dataRoot, requests) {
   const confirmations = [];
   const responses = [];
   const loginItems = [];
+  const copied = [];
+  const openDialogs = [];
   let menu;
   const directories = { appData: dataRoot, home: dataRoot, userData: dataRoot };
   const app = Object.assign(new EventEmitter(), {
@@ -68,7 +70,14 @@ function electronFixture(dataRoot, requests) {
     BrowserWindow,
     ipcMain,
     desktopCapturer: {},
+    clipboard: { writeText: (text) => copied.push(text) },
     dialog: {
+      async showOpenDialog(_window, options) {
+        const filePaths = openDialogs.shift();
+        assert.ok(filePaths, "unexpected open dialog");
+        assert.deepEqual(options.filters, [{ name: "JSON", extensions: ["json"] }]);
+        return { canceled: filePaths.length === 0, filePaths };
+      },
       async showMessageBox(_window, options) {
         confirmations.push(options);
         const response = options.buttons.indexOf(responses.shift());
@@ -96,6 +105,8 @@ function electronFixture(dataRoot, requests) {
     confirmations,
     responses,
     loginItems,
+    copied,
+    openDialogs,
     menu: () => menu,
     send(window, channel, value) {
       ipcMain.emit(
@@ -124,10 +135,11 @@ test("a fresh Mac starts offline, connects several keys, gets a default model an
   const dataRoot = mkdtempSync(path.join(os.tmpdir(), "guild-start-"));
   const requests = [];
   const fixtures = electronFixture(dataRoot, requests);
-  const [realEngine, realClaude, realPlatform] = await Promise.all([
+  const [realEngine, realClaude, realPlatform, realGoogle] = await Promise.all([
     import("./engine-setup.mjs"),
     import("./claude-code.mjs"),
     import("./platform.mjs"),
+    import("./google-connect.mjs"),
   ]);
   const paths = realEngine.managedPaths(dataRoot);
   const calls = [];
@@ -335,12 +347,41 @@ test("a fresh Mac starts offline, connects several keys, gets a default model an
     platformFeatures: () => realPlatform.platformFeatures("darwin", "arm64"),
     canInstallUpdates: (options) => realPlatform.canInstallUpdates({ ...options, platform: "darwin", arch: "arm64" }),
   };
-  globalThis.guildDesktopFixture = { electron: fixtures.electron, engine: overrides, claude, platform };
+    // A pretend gog: nothing here runs the real one or reaches a Google account.
+  const gog = { installed: false, accounts: [], clients: [], runs: [], signIns: [], failSignIn: false };
+  const google = {
+    ...realGoogle,
+    findGog: () => (gog.installed ? "/opt/homebrew/bin/gog" : undefined),
+    async runGog(file, args, options = {}) {
+      gog.runs.push({ file, args, input: options.input });
+      if (args.join(" ") === "auth list --json --no-input") {
+        return { code: 0, stdout: JSON.stringify({ accounts: gog.accounts.map((email) => ({ email })) }), stderr: "" };
+      }
+      if (args.join(" ") === "auth credentials list --json --no-input") {
+        return { code: 0, stdout: JSON.stringify({ clients: gog.clients }), stderr: "" };
+      }
+      if (args.join(" ") === "auth credentials set - --no-input") {
+        gog.clients = [{ client: "default" }];
+        return { code: 0, stdout: "client\tdefault\n", stderr: "" };
+      }
+      assert.fail("Unexpected gog command " + args.join(" "));
+    },
+    async startGogSignIn(file, email, { onOutput }) {
+      gog.signIns.push({ file, args: realGoogle.gogCommands.signIn(email) });
+      onOutput("Opening browser for authorization…\nhttps://accounts.google.com/o/oauth2/auth?state=fixture\n");
+      await setImmediate();
+      if (gog.failSignIn) return { code: 1, output: "Error: oauth2: access_denied", cancelled: false };
+      gog.accounts.push(email);
+      return { code: 0, output: "email\t" + email + "\n", cancelled: false };
+    },
+  };
+  globalThis.guildDesktopFixture = { electron: fixtures.electron, engine: overrides, claude, platform, google };
   const modules = {
     electron: Object.keys(fixtures.electron),
     engine: Object.keys(overrides),
     claude: Object.keys(claude),
     platform: Object.keys(platform),
+    google: Object.keys(google),
   };
   const hook = registerHooks({
     resolve(specifier, context, next) {
@@ -353,7 +394,9 @@ test("a fresh Mac starts offline, connects several keys, gets a default model an
               ? "claude"
               : specifier === "./platform.mjs" && context.parentURL?.endsWith("/desktop-main.mjs")
                 ? "platform"
-                : undefined;
+                : specifier === "./google-connect.mjs"
+                  ? "google"
+                  : undefined;
       if (!name) return next(specifier, context);
       const source = modules[name]
         .map((key) => `export const ${key} = globalThis.guildDesktopFixture.${name}.${key};`)
@@ -521,6 +564,80 @@ test("a fresh Mac starts offline, connects several keys, gets a default model an
   await t.test("Opening Accounts keeps the engine running", async () => {
     await until(() => accountRow("Google Gemini"), "the saved accounts load");
     assert.equal(engineStops, stopsBeforeAccounts);
+  });
+
+  await t.test("Accounts shows Google, guides the setup and signs in through gog", async () => {
+    const googleView = () => currentAccounts()?.google;
+    await until(() => googleView()?.installed === false, "gog is reported missing");
+    assert.equal(googleView().installCommand, "brew install gogcli");
+    assert.equal(gog.runs.length, 0);
+    fixtures.send(accounts, "action", "google-copy-install");
+    assert.deepEqual(fixtures.copied, ["brew install gogcli"]);
+
+    gog.installed = true;
+    fixtures.send(accounts, "action", "google-check");
+    await until(() => googleView()?.installed === true && !googleView().checking, "gog status loads");
+    assert.deepEqual(googleView().accounts, []);
+    assert.equal(googleView().clientReady, false);
+    assert.equal(JSON.stringify(googleView()).includes("https://"), false);
+
+    const opened = requests.length;
+    for (const step of ["project", "apis", "consent", "audience", "client"]) {
+      fixtures.send(accounts, "action", "google-open-" + step);
+    }
+    fixtures.send(accounts, "action", "google-open-elsewhere");
+    await setImmediate();
+    assert.deepEqual(
+      requests.slice(opened),
+      realGoogle.GOOGLE_STEPS.map(({ url }) => url),
+    );
+
+    // A file that isn't a Desktop app client never reaches gog.
+    const folder = mkdtempSync(path.join(os.tmpdir(), "guild-google-"));
+    const webClient = path.join(folder, "web.json");
+    writeFileSync(webClient, JSON.stringify({ web: { client_id: "1-a.apps.googleusercontent.com", client_secret: "fixture" } }));
+    fixtures.openDialogs.push([webClient]);
+    fixtures.send(accounts, "action", "google-choose-file");
+    await until(() => googleView()?.error, "the wrong file is refused");
+    assert.match(googleView().error, /Desktop app/);
+    assert.equal(gog.runs.some(({ args }) => args.includes("set")), false);
+
+    const clientText = JSON.stringify({
+      installed: { client_id: "1-a.apps.googleusercontent.com", client_secret: "GOCSPX-fixture" },
+    });
+    const desktopClient = path.join(folder, "client_secret_fixture.json");
+    writeFileSync(desktopClient, clientText);
+    fixtures.openDialogs.push([desktopClient]);
+    fixtures.send(accounts, "action", "google-choose-file");
+    await until(() => googleView()?.clientReady && !googleView().working, "the client is saved");
+    const saved = gog.runs.find(({ args }) => args.includes("set"));
+    assert.deepEqual(saved.args, ["auth", "credentials", "set", "-", "--no-input"]);
+    assert.equal(saved.input, clientText);
+    assert.equal(JSON.stringify(accounts.view).includes("GOCSPX-fixture"), false);
+
+    fixtures.send(accounts, "google-sign-in", "not an email");
+    assert.match(googleView().error, /Gmail address/);
+    assert.equal(gog.signIns.length, 0);
+
+    gog.failSignIn = true;
+    fixtures.send(accounts, "google-sign-in", "member@example.test");
+    await until(() => !googleView()?.working && googleView()?.error, "a refused sign-in is explained");
+    assert.match(googleView().error, /published/);
+    gog.failSignIn = false;
+
+    fixtures.send(accounts, "google-sign-in", "member@example.test");
+    await until(() => googleView()?.accounts.includes("member@example.test"), "Google is connected");
+    assert.match(googleView().notice, /summarise your inbox/);
+    assert.deepEqual(gog.signIns.at(-1).args, [
+      "auth", "add", "member@example.test", "--services", "gmail,calendar,drive,contacts,docs,sheets", "--timeout", "5m",
+    ]);
+    // Another window's page cannot start a sign-in.
+    const other = new fixtures.electron.BrowserWindow({});
+    fixtures.send(other, "google-sign-in", "member@example.test");
+    await setImmediate();
+    assert.equal(gog.signIns.length, 2);
+    other.destroy();
+    rmSync(folder, { recursive: true, force: true });
   });
 
   await t.test("A Gateway read failure displays an Accounts error without stopping the engine", async () => {

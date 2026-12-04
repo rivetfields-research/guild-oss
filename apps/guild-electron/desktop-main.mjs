@@ -1,11 +1,12 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
   app,
   autoUpdater,
   BrowserWindow,
+  clipboard,
   desktopCapturer,
   dialog,
   ipcMain,
@@ -68,6 +69,23 @@ import {
   useManagedPointer,
 } from "./engine-setup.mjs";
 import { externalLink } from "./external-link.mjs";
+import {
+  checkClientFile,
+  checkEmail,
+  CLIENT_FILE_MAX_BYTES,
+  findGog,
+  gogCommands,
+  gogError,
+  googleView,
+  INSTALL_COMMAND,
+  parseGogAccounts,
+  parseGogClients,
+  runGog,
+  signInStage,
+  signInURL,
+  startGogSignIn,
+  stepURL,
+} from "./google-connect.mjs";
 import { guildMenuItems } from "./guild-menu.mjs";
 import {
   claimLocalWorkspace,
@@ -235,6 +253,7 @@ function showWelcome(name, payload) {
   });
   win.on("closed", () => {
     if (welcome === win) welcome = undefined;
+    accounts?.google?.abort?.abort();
     accounts = undefined;
     if (setupPending && !setupPending.finishing) setupPending = undefined;
     abortSignIns();
@@ -651,6 +670,7 @@ function accountsView(state) {
       removable,
     })),
     defaultModel: state.snapshot?.defaultModel,
+    google: googleView(state.google),
     notice: state.notice,
     error: state.error,
     busy: state.busy,
@@ -659,6 +679,7 @@ function accountsView(state) {
 }
 
 async function refreshAccounts(state) {
+  void refreshGoogle(state);
   state.loading = true;
   state.notice = state.error = undefined;
   showWelcome("accounts", accountsView(state));
@@ -827,6 +848,7 @@ function accountsAction(action) {
     closeWelcome();
     return void workspace?.show();
   }
+  if (action.startsWith("google-")) return googleAction(action);
   if (accounts.busy || accounts.loading) return;
   if (action === "accounts-connect") return beginConnect({ later: true, fromAccounts: true });
   if (action === "accounts-sign-out-all") return void confirmAccountRemoval();
@@ -839,6 +861,165 @@ function accountsAction(action) {
     };
     void showModels();
   }
+}
+
+// ---- Google (Gmail, Calendar, Drive) through gog; see google-connect.mjs ----
+
+function showGoogle(state) {
+  if (accounts === state && currentView === "accounts") setView("accounts", accountsView(state));
+}
+
+/** Reads gog's saved accounts and OAuth client. Read-only: never signs in or changes gog. */
+async function refreshGoogle(state) {
+  const google = (state.google ??= {});
+  if (google.working || google.checking) return;
+  const gog = findGog();
+  google.installed = Boolean(gog);
+  if (!gog) {
+    google.accounts = [];
+    google.clientReady = false;
+    return showGoogle(state);
+  }
+  google.checking = true;
+  showGoogle(state);
+  const [listed, clients] = await Promise.all([
+    runGog(gog, gogCommands.accounts()),
+    runGog(gog, gogCommands.clients()),
+  ]);
+  try {
+    google.accounts = parseGogAccounts(listed.stdout);
+  } catch {
+    google.accounts = [];
+    google.error = "Guild couldn’t read gog’s Google accounts. Click Check again.";
+  }
+  try {
+    google.clientReady = parseGogClients(clients.stdout);
+  } catch {
+    google.clientReady = false;
+  }
+  stage("google status", { code: listed.code, accounts: google.accounts.length });
+  google.checking = false;
+  showGoogle(state);
+}
+
+function googleAction(action) {
+  const state = accounts;
+  const google = state?.google;
+  if (!google || state.busy) return;
+  const url = stepURL(action);
+  if (url) return void shell.openExternal(url).catch(() => {});
+  if (action === "google-copy-install") {
+    clipboard.writeText(INSTALL_COMMAND);
+    google.error = undefined;
+    google.notice = "Copied. Paste it in Terminal, press Return, then click Check again.";
+    return showGoogle(state);
+  }
+  if (action === "google-reopen" && google.url) {
+    return void shell.openExternal(google.url).catch(() => {});
+  }
+  if (action === "google-cancel") return void google.abort?.abort();
+  if (google.working) return;
+  if (action === "google-check") {
+    google.notice = google.error = undefined;
+    return void refreshGoogle(state);
+  }
+  if (action === "google-choose-file") return void chooseGoogleClient(state);
+}
+
+/** "Choose the downloaded file…": checks it is a Desktop app client, then gives it to gog. */
+async function chooseGoogleClient(state) {
+  const google = state.google;
+  const gog = findGog();
+  if (!gog || google.working) return;
+  google.working = "client";
+  google.notice = google.error = undefined;
+  showGoogle(state);
+  try {
+    const { canceled, filePaths } = await dialog.showOpenDialog(welcome, {
+      title: "Choose the downloaded OAuth client",
+      buttonLabel: "Use This File",
+      properties: ["openFile"],
+      filters: [{ name: "JSON", extensions: ["json"] }],
+    });
+    const file = filePaths?.[0];
+    if (canceled || typeof file !== "string") return;
+    if (path.extname(file).toLowerCase() !== ".json") {
+      google.error = "Choose the .json file you downloaded from Google Cloud.";
+      return;
+    }
+    if (statSync(file).size > CLIENT_FILE_MAX_BYTES) {
+      google.error = "That file is too large to be a Google OAuth client.";
+      return;
+    }
+    const checked = checkClientFile(readFileSync(file, "utf8"));
+    if (checked.error) {
+      google.error = checked.error;
+      return;
+    }
+    // The checked text goes to gog on stdin, so gog saves exactly what Guild checked.
+    const result = await runGog(gog, gogCommands.saveClient(), { input: checked.text });
+    stage("google client saved", { code: result.code });
+    if (result.code !== 0) {
+      google.error = gogError(result.stderr + "\n" + result.stdout, { kind: "client" });
+      return;
+    }
+    google.clientReady = true;
+    google.notice = "OAuth client saved. Now type your Gmail address and sign in.";
+  } catch {
+    google.error = "Guild couldn’t read that file. Choose it again.";
+  } finally {
+    google.working = undefined;
+    showGoogle(state);
+  }
+}
+
+const googleStageNotices = {
+  starting: "Starting sign-in…",
+  browser:
+    "Approve Guild in your browser. If Google says it hasn’t verified this app, click Continue: the app is your own project.",
+  finishing: "Approved. Finishing…",
+};
+
+/** "Sign in with Google": gog opens the browser itself and saves the token in the Keychain. */
+async function signInGoogle(state, email) {
+  const google = state.google;
+  const gog = findGog();
+  if (!gog || google.working || !google.clientReady) return;
+  const abort = new AbortController();
+  google.abort = abort;
+  google.working = "sign-in";
+  google.error = undefined;
+  google.notice = googleStageNotices.starting;
+  showGoogle(state);
+  let result;
+  try {
+    result = await startGogSignIn(gog, email, {
+      signal: abort.signal,
+      onOutput(output) {
+        if (abort.signal.aborted) return;
+        google.url ??= signInURL(output);
+        const notice = googleStageNotices[signInStage(output)];
+        if (notice && notice !== google.notice) {
+          google.notice = notice;
+          showGoogle(state);
+        }
+      },
+    });
+  } catch (error) {
+    stage("google sign-in failed", { code: error?.code });
+  }
+  google.abort = google.url = google.working = undefined;
+  stage("google sign-in finished", { code: result?.code ?? -1, cancelled: Boolean(result?.cancelled) });
+  if (result?.cancelled) {
+    google.notice = "Sign-in cancelled.";
+  } else if (result?.code === 0) {
+    google.notice = `Connected ${email}. Ask your Chief of Staff to summarise your inbox.`;
+    app.focus({ steal: true });
+  } else {
+    google.notice = undefined;
+    google.error = result ? gogError(result.output) : "Guild couldn’t start gog. Click Check again.";
+  }
+  await refreshGoogle(state);
 }
 
 async function browserSignIn(row, { run }) {
@@ -1539,6 +1720,17 @@ ipcMain.on("guild-welcome:account-remove", (event, id) => {
   if (!fromWelcome(event) || currentView !== "accounts" || typeof id !== "string") return;
   const account = accounts?.snapshot?.rows.find((row) => row.id === id);
   if (account) void confirmAccountRemoval(account);
+});
+
+ipcMain.on("guild-welcome:google-sign-in", (event, raw) => {
+  if (!fromWelcome(event) || currentView !== "accounts" || !accounts?.google || accounts.busy) return;
+  const email = checkEmail(raw);
+  if (!email) {
+    accounts.google.notice = undefined;
+    accounts.google.error = "Type the Gmail address you want to connect.";
+    return showGoogle(accounts);
+  }
+  void signInGoogle(accounts, email);
 });
 
 ipcMain.on("guild-welcome:secret", (event, form) => {

@@ -61,6 +61,44 @@
         </div>
       </div>
     </section>
+    <section id="google" class="connect-group" aria-labelledby="google-title">
+      <h2 id="google-title">Google (Gmail, Calendar, Drive)</h2>
+      <div class="options">
+        <div class="provider provider-top">
+          <span class="words">
+            <span class="name">Google</span>
+            <span id="google-status" class="text" role="status"></span>
+          </span>
+          <button id="google-check" type="button" class="row-button quiet-button">Check again</button>
+        </div>
+        <div id="google-install" class="provider" hidden>
+          <span class="text">Guild uses gog for Gmail, Calendar and Drive. Install it with Homebrew in Terminal, then click Check again.</span>
+          <div class="command-row">
+            <code id="google-install-command" class="device-code"></code>
+            <button id="google-copy-install" type="button" class="row-button quiet-button" aria-label="Copy the install command">Copy</button>
+          </div>
+        </div>
+        <details id="google-guide" class="provider" hidden>
+          <summary>Set up Google Cloud (about 5 minutes, once)</summary>
+          <ol id="google-steps" class="guide"></ol>
+          <div class="guide-file">
+            <span class="text">Then give Guild the file you downloaded. Guild checks it and stores it with gog, on this Mac.</span>
+            <button id="google-choose-file" type="button" class="row-button">Choose the downloaded file…</button>
+          </div>
+        </details>
+        <form id="google-form" class="provider row-form" autocomplete="off" hidden>
+          <label for="google-email" class="visually-hidden">Gmail address</label>
+          <input id="google-email" type="email" placeholder="you@gmail.com" spellcheck="false" autocapitalize="off" maxlength="320">
+          <button id="google-sign-in" type="submit" class="go">Sign in with Google</button>
+        </form>
+        <div id="google-working" class="provider" hidden>
+          <button id="google-reopen" type="button" class="inline-link" hidden>Open the Google sign-in page again</button>
+          <button id="google-cancel" type="button" class="inline-link">Cancel sign-in</button>
+        </div>
+      </div>
+      <p id="google-notice" class="note" role="status"></p>
+      <p id="google-error" class="error" role="alert" hidden></p>
+    </section>
     <div class="setup-nav">
       <button id="accounts-close" type="button" class="quiet">Done</button>
       <button id="accounts-connect" type="button" class="go">Connect another…</button>
