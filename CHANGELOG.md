@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Accounts and Models has a new "Google (Gmail, Calendar, Drive)" section. It shows whether gog is installed (with the `brew install gogcli` command and a Copy button) and which Google accounts are connected. A step-by-step guide links to each Google Cloud page you need, checks the OAuth client file you download, and signs you in with Google from inside Guild (the guide publishes your own Google Cloud app for personal use, so the sign-in doesn’t expire every 7 days), so the Chief of Staff can read your inbox. Tokens stay in your Mac's Keychain (part of #8).
+- Morning catch-up: ask the Chief "what did I miss" or "catch me up" and it answers in one short message: what each worker finished, what failed or started late and why, what's waiting on you (approvals and questions), and which schedules run later today, each item linked. The first time, it offers to send this every morning at 8:00 AM, which you can change or turn off under Automations (#35).
+- New read-only `catch_up` tool for the Chief that gathers that digest from worker sessions, schedule history, pending approvals and questions. Sources it isn't allowed to read are listed as unchecked, never guessed (#35).
 - Guild updates itself: release builds check this repository's GitHub Releases and offer to restart into the new version.
 - Briefings and research answers link every item to its source, mark unverified items on the item itself, and keep their links when sent by email or another channel. Scheduled runs get the same rule (#34).
 - New built-in `guild-help` skill: the Chief knows where Guild's settings, accounts, workers, schedules, approvals, logs and computer-control permissions are, and reads the actual error or log before suggesting a fix instead of guessing (#36).

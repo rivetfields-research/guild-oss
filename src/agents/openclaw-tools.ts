@@ -58,6 +58,7 @@ import {
 import { resolveToolLoopDetectionConfig } from "./tool-loop-detection-config.js";
 import { createAgentsListTool } from "./tools/agents-list-tool.js";
 import { createAskUserTool } from "./tools/ask-user-tool.js";
+import { createCatchUpTool } from "./tools/catch-up-tool.js";
 import type { AnyAgentTool } from "./tools/common.js";
 import { createComputerTool } from "./tools/computer-tool.js";
 import { createCronTool } from "./tools/cron-tool.js";
@@ -609,6 +610,7 @@ function* createOpenClawToolsSteps(
       ? []
       : [
           ...createHostedConversationTools(options, sessionAgentId),
+          createCatchUpTool({ ...sessionLookupToolOptions, agentId: sessionAgentId }),
           // Keep the in-process caller so materialized agent roots retain their creation stamp.
           createSessionsSendTool({
             ...options,
