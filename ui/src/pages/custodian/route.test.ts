@@ -65,6 +65,15 @@ describe("custodian route in Guild builds (one Chief)", () => {
     return result.location;
   }
 
+  // Draft intents hand the chat location to the page, which navigates there itself: a loader
+  // redirect into an already loaded chat drops the draft.
+  function chiefChat(search: string) {
+    const result = loadRoute(search, guildContext()) as { chiefChat?: RouteLocation };
+    expect(result).not.toHaveProperty("type");
+    expect(result.chiefChat).toBeDefined();
+    return result.chiefChat ?? { pathname: "", search: "", hash: "" };
+  }
+
   it("is on by default", () => {
     expect(guildPresentation.oneChief()).toBe(true);
   });
@@ -76,23 +85,37 @@ describe("custodian route in Guild builds (one Chief)", () => {
   });
 
   it("opens a new-worker intent in the main chat with a draft", () => {
-    const target = redirectTarget("?intent=new-agent");
+    const target = chiefChat("?intent=new-agent");
     expect(target.pathname).toBe("/chat/main");
     expect(new URLSearchParams(target.search).get("draft")).toBe("Set up a new worker for me: ");
   });
 
   it("opens Telegram and Google setup in the main chat with a request for the Chief", () => {
-    const telegram = redirectTarget("?intent=connect-telegram");
+    const telegram = chiefChat("?intent=connect-telegram");
     expect(telegram.pathname).toBe("/chat/main");
     const telegramDraft = new URLSearchParams(telegram.search).get("draft") ?? "";
     expect(telegramDraft).toContain("@BotFather");
     expect(telegramDraft).toContain("config_set_ref at channels.telegram.botToken");
     expect(telegramDraft).not.toContain("{brand}");
-    const google = redirectTarget("?intent=connect-google");
+    const google = chiefChat("?intent=connect-google");
     expect(google.pathname).toBe("/chat/main");
     const googleDraft = new URLSearchParams(google.search).get("draft") ?? "";
     expect(googleDraft).toContain("Desktop app");
     expect(googleDraft).toContain("Choose the downloaded file");
+  });
+
+  it("opens the Chief chat with its draft through a normal navigation", async () => {
+    const context = guildContext();
+    const replace = vi.spyOn(context, "replace").mockImplementation(() => {});
+    const provider = createSolidApplicationContextProvider(context);
+    const data = loadRoute("?intent=connect-telegram", context);
+    const { container } = mountSolid(() => createComponent(CustodianRoute, { data }), {
+      wrapper: provider.wrapper,
+    });
+    flush();
+    await Promise.resolve();
+    expect(container.querySelector("openclaw-custodian-page")).toBeNull();
+    expect(replace).toHaveBeenCalledExactlyOnceWith("chat", data.chiefChat);
   });
 
   it("keeps first-run setup and the browser check on the system-agent screen", () => {
