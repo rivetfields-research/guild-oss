@@ -17,7 +17,7 @@ Guild is a Chief of Staff on your Mac that runs AI workers, schedules and channe
 ## Requirements
 
 - A Mac with Apple Silicon (M1 or later).
-- macOS 13 Ventura or later.
+- macOS 13.5 (Ventura) or later.
 - One way to reach a model:
   - a ChatGPT or Claude subscription you already pay for (you sign in from Guild), or
   - a model running on your Mac with [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai), or

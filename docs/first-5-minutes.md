@@ -7,7 +7,7 @@ title: "Your first 5 minutes with Guild"
 
 # Your first 5 minutes with Guild
 
-This guide takes you from download to a useful answer. You need an Apple Silicon Mac with macOS 13 Ventura or later.
+This guide takes you from download to a useful answer. You need an Apple Silicon Mac with macOS 13.5 (Ventura) or later.
 
 ## 1. Install
 
