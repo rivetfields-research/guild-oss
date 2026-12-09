@@ -14,6 +14,7 @@ import {
 import { channelSnapshotEntryIsActive, resolveChannelAccounts } from "../../lib/channels/index.ts";
 import { formatUiExternalText } from "../../lib/format-error.ts";
 import { formatRelativeTimestamp } from "../../lib/format.ts";
+import { presentPluginText } from "../../lib/plugins/plugin-description.ts";
 import { t } from "../../lib/reactive/i18n.ts";
 import { LitContent } from "../../lit/solid-bridge.ts";
 import { renderChannelDetail as ChannelDetail } from "./view.detail.tsx";
@@ -80,7 +81,7 @@ function availableLine(props: ChannelsProps, key: string): string {
     return t("channels.hub.guidedSetup");
   }
   return (
-    resolveChannelPlugin(props, key)?.description ??
+    presentPluginText(resolveChannelPlugin(props, key)?.description) ??
     resolveChannelDetailLabel(props, key) ??
     t("channels.hub.guidedSetup")
   );

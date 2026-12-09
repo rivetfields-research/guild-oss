@@ -8,6 +8,7 @@ import type { GatewayInstallationReplacement } from "../../gateway/stale-install
 import { formatErrorMessage } from "../../infra/errors.js";
 import type { GatewayBootLifecycleCompletion } from "../../infra/gateway-boot-lifecycle.js";
 import { acquireGatewayLock } from "../../infra/gateway-lock.js";
+import { resolveGatewayProcessTitle } from "../../infra/gateway-process-title.js";
 import { consumeGatewaySuspendHandoff } from "../../infra/gateway-suspend-coordinator.js";
 import type { GatewayRestartIntent } from "../../infra/restart-intent.js";
 import { findStartupMaintenanceRequiredError } from "../../infra/startup-maintenance-required.js";
@@ -76,8 +77,9 @@ export async function runGatewayLoop(params: {
 }): Promise<number> {
   // macOS/BSD process inspection reports process.title instead of the original
   // argv. Give the long-running Gateway a verifiable identity for lock readers.
+  // Inside the Guild app it shows as "guild-engine"; lock readers recognize both titles.
   if (process.title === "openclaw") {
-    process.title = "openclaw-gateway";
+    process.title = resolveGatewayProcessTitle();
   }
   let startupStartedAt: number;
   const initial = await prepareGatewayRunLoop(params, gatewayLog);

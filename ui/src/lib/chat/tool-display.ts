@@ -10,6 +10,7 @@ import {
 } from "../../../../src/agents/tool-display-common.js";
 import type { ToolDetailMode } from "../../../../src/agents/tool-display-exec.js";
 import type { ControlUiEmbedSandboxMode } from "../../../../src/gateway/control-ui-bootstrap-contract.js";
+import { PRODUCT_NAME } from "../../../../src/shared/product-name.js";
 import { resolveToolDisplayIcon } from "./tool-display-icon.ts";
 
 const A2UI_PATH = "/__openclaw__/a2ui";
@@ -45,7 +46,9 @@ export function resolveToolDisplay(params: {
   const key = normalizeLowercaseStringOrEmpty(name);
   const spec = TOOL_MAP[key];
   const icon = resolveToolDisplayIcon(name);
-  const label = spec?.label ?? spec?.title ?? defaultTitle(name);
+  // The `openclaw` delegate tool is the product itself; show the product name (Guild in Guild builds).
+  const label =
+    key === "openclaw" ? PRODUCT_NAME : (spec?.label ?? spec?.title ?? defaultTitle(name));
   let { detail } = resolveToolVerbAndDetailForArgs({
     toolKey: key,
     args: call.args,

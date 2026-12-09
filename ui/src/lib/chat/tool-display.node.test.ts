@@ -5,6 +5,10 @@ import { resolveToolDisplayIcon } from "./tool-display-icon.ts";
 import { formatToolDetail, resolveEmbedSandbox, resolveToolDisplay } from "./tool-display.ts";
 
 describe("tool display", () => {
+  it("labels the product delegate tool with the product name, not the engine (#81)", () => {
+    expect(resolveToolDisplay({ name: "openclaw" }).label).toBe("Guild");
+  });
+
   it("shares semantic icons across compact and full tool displays", () => {
     for (const { name, icon } of [
       { name: " EXEC ", icon: "squareTerminal" },

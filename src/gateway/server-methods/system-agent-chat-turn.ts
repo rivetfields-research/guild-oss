@@ -2,6 +2,7 @@ import type {
   SystemAgentChatParams,
   SystemAgentChatResult,
 } from "../../../packages/gateway-protocol/src/index.js";
+import { toGuildUserText } from "../../infra/guild-user-wording.js";
 import type { SystemAgentChatEngine } from "../../system-agent/chat-engine.js";
 import type { createSystemAgentTranscriptStore } from "../../system-agent/transcript-store.js";
 import type { GatewaySystemAgentSession } from "./shared-types.js";
@@ -102,11 +103,14 @@ export function buildSystemAgentChatResult(params: {
         : params.reply.action;
   return {
     sessionId: params.sessionId,
-    reply:
+    // The reply reaches people directly or through the Chief; in Guild it must not ask them to
+    // run engine commands.
+    reply: toGuildUserText(
       params.reply.text ||
-      (action === "open-agent"
-        ? "Setup here is done — continue with your agent."
-        : "Nothing to change."),
+        (action === "open-agent"
+          ? "Setup here is done — continue with your agent."
+          : "Nothing to change."),
+    ),
     action,
     ...(params.reply.handoff?.kind === "model-accounts"
       ? { handoff: { kind: "model-accounts" as const } }

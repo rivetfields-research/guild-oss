@@ -38,6 +38,10 @@ it("classifies executable identities and the requested command, excluding argume
     [["C:\\bin\\openclaw.cmd", "gateway"], "gateway", "openclaw"],
     [["/usr/local/bin/openclaw-gateway"], "gateway", "openclaw"],
     [["C:\\bin\\openclaw-gateway.EXE"], "gateway", "openclaw"],
+    // The Guild app's Gateway title (#63) is the same Gateway for lock readers.
+    [["guild-engine"], "gateway", "openclaw"],
+    [["guild-engine"], undefined, "openclaw"],
+    [["guild-engine"], "doctor", "other"],
     [["openclaw-doctor"], "gateway", "other"],
     [["openclaw", "agent", "--message", "gateway"], "gateway", "other"],
     [["openclaw", "--profile", "gateway", "status"], "gateway", "other"],

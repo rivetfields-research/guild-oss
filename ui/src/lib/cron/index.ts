@@ -6,6 +6,7 @@ import {
 } from "@openclaw/normalization-core/string-coerce";
 import { resolveCronTriggerMinIntervalMs } from "../../../../src/config/cron-limits.js";
 import { createDeferredCore, type Deferred } from "../../../../src/shared/deferred.js";
+import { PRODUCT_NAME } from "../../../../src/shared/product-name.js";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import type { CronJob, CronRunResult, CronStatus } from "../../api/types.ts";
 import { formatUiError } from "../format-error.ts";
@@ -163,7 +164,11 @@ export function validateCronForm(form: CronFormState): CronFieldErrors {
     }
   }
   if (!form.deliveryMode) {
-    errors.deliveryMode = "cron.errors.deliveryModeRequired";
+    // Guild users cannot run the engine's repair command.
+    errors.deliveryMode =
+      PRODUCT_NAME === "Guild"
+        ? "cron.errors.deliveryModeRequiredGuild"
+        : "cron.errors.deliveryModeRequired";
   }
   if (form.deliveryMode === "webhook") {
     const error = resolveCronWebhookDeliveryError(form.deliveryTo);

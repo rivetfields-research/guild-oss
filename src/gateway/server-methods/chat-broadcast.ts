@@ -1,6 +1,7 @@
 import { getReplyPayloadMetadata, type ReplyPayload } from "../../auto-reply/reply-payload.js";
 import type { OpenClawConfig } from "../../config/types.openclaw.js";
 import { getAgentRunContext } from "../../infra/agent-run-registry.js";
+import { toGuildUserText } from "../../infra/guild-user-wording.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-key.js";
 import { markChatAbortTerminalOutcome } from "../chat-abort-lifecycle-internal.js";
 import type { ChatAbortControllerEntry } from "../chat-abort.types.js";
@@ -148,7 +149,9 @@ function broadcastChatFrame(
           }
         : {
             state: params.state,
-            errorMessage: params.errorMessage,
+            // Shown in the chat; in Guild it must not ask people to run engine commands.
+            errorMessage:
+              params.errorMessage === undefined ? undefined : toGuildUserText(params.errorMessage),
             ...(params.stopReason ? { stopReason: params.stopReason } : {}),
             ...(params.errorKind ? { errorKind: params.errorKind } : {}),
           };

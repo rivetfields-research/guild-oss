@@ -383,6 +383,8 @@ const enPluginManagement = {
     installSaved: "Installation of {name} was saved. {error}",
     installSavedNotApplied:
       "Installation of {name} was saved, but the Gateway has not applied it. {error} Fix the reported problem, then run openclaw plugins reload {name}.",
+    installSavedNotAppliedGuild:
+      "Installation of {name} was saved, but {brand} has not applied it yet. {error} Quit and reopen {brand} to apply it.",
     runtimeFailurePhase: "Runtime phase: {phase}.",
     enableAction: "Enable",
     working: "Working…",

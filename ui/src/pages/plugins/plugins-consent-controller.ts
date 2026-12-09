@@ -2,6 +2,7 @@ import { isGatewayProtocolResponseError } from "@openclaw/gateway-client/browser
 import { asOptionalRecord } from "@openclaw/normalization-core/record-coerce";
 import type { CapabilityConsentErrorDetails } from "../../../../packages/gateway-protocol/src/capability-consent-error-details.js";
 import type { PluginsSetEnabledParams } from "../../../../packages/gateway-protocol/src/schema/plugins.js";
+import { PRODUCT_NAME } from "../../../../src/shared/product-name.js";
 import { GatewayRequestError, type GatewayBrowserClient } from "../../api/gateway.ts";
 import type { ApplicationContext } from "../../app/context.ts";
 import { t } from "../../i18n/index.ts";
@@ -400,7 +401,9 @@ export class PluginsConsentController {
               details,
               t(
                 runtime?.committed === false
-                  ? "pluginsPage.installSavedNotApplied"
+                  ? PRODUCT_NAME === "Guild"
+                    ? "pluginsPage.installSavedNotAppliedGuild"
+                    : "pluginsPage.installSavedNotApplied"
                   : "pluginsPage.installSaved",
                 {
                   name: pluginId,

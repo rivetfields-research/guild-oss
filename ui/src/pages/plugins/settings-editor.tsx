@@ -23,6 +23,7 @@ import { Icon } from "../../components/solid/icon.tsx";
 import { Menu } from "../../components/solid/menu.tsx";
 import { SettingsLoadingSkeleton } from "../../components/solid/settings-ui.tsx";
 import { registerPluginManagementEnglish } from "../../i18n/locales/en-plugin-management.ts";
+import { presentPluginText } from "../../lib/plugins/plugin-description.ts";
 import { t } from "../../lib/reactive/i18n.ts";
 import { resolveScrollBehavior } from "../../lib/scroll-behavior.ts";
 import { defineSolidBridge } from "../../lit/solid-bridge.ts";
@@ -164,7 +165,9 @@ function PluginSettingsRow(props: FieldProps) {
       </div>
       <div class="plugin-editor__copy">
         <span class="plugin-editor__title">{props.field.label}</span>
-        {props.field.help ? <p id={descriptionId()}>{props.field.help}</p> : null}
+        {props.field.help ? (
+          <p id={descriptionId()}>{presentPluginText(props.field.help)}</p>
+        ) : null}
       </div>
       <div class="plugin-editor__control">
         {credential() ? (

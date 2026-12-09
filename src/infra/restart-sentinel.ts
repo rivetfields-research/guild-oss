@@ -12,6 +12,7 @@ import {
 } from "../state/openclaw-state-worker-store.js";
 import { resolveRuntimeServiceCommit, resolveRuntimeServiceVersion } from "../version.js";
 import { formatErrorMessage } from "./errors.js";
+import { GUILD_REPAIR_HINT, isGuildDesktop } from "./guild-user-wording.js";
 import { resolveOpenClawPackageRoot } from "./openclaw-root.js";
 import type {
   RestartSentinel,
@@ -521,10 +522,16 @@ export async function hasRestartSentinel(env: NodeJS.ProcessEnv = process.env): 
   );
 }
 
-export function formatRestartSentinelMessage(payload: RestartSentinelPayload): string {
+export function formatRestartSentinelMessage(
+  payload: RestartSentinelPayload,
+  env: NodeJS.ProcessEnv = process.env,
+): string {
   const message = payload.message?.trim();
   if (message && (!payload.stats || payload.kind === "config-auto-recovery")) {
     return message;
+  }
+  if (isGuildDesktop(env)) {
+    return formatGuildRestartSentinelMessage(payload, message);
   }
   const lines: string[] = [summarizeRestartSentinel(payload)];
   if (message) {
@@ -538,6 +545,43 @@ export function formatRestartSentinelMessage(payload: RestartSentinelPayload): s
     lines.push(payload.doctorHint.trim());
   }
   return lines.join("\n");
+}
+
+/**
+ * The same notice in the Guild app's words. Guild users never see the engine's "Gateway" or its
+ * `openclaw doctor` follow-up; they get what happened and, after a failure, what to do next.
+ */
+function formatGuildRestartSentinelMessage(
+  payload: RestartSentinelPayload,
+  message: string | undefined,
+): string {
+  const lines: string[] = [summarizeGuildRestartSentinel(payload)];
+  if (message) {
+    lines.push(message);
+  }
+  if (payload.status === "error") {
+    lines.push(GUILD_REPAIR_HINT);
+  }
+  return lines.join("\n");
+}
+
+function summarizeGuildRestartSentinel(payload: RestartSentinelPayload): string {
+  const configWrite = payload.kind === "config-apply" || payload.kind === "config-patch";
+  if (payload.kind === "config-auto-recovery") {
+    return "Guild restored your last working settings after a change failed.";
+  }
+  if (payload.status === "ok") {
+    if (configWrite) {
+      return payload.stats?.requiresRestart === true
+        ? "Settings saved. Quit and reopen Guild to apply them."
+        : "Settings saved and Guild reloaded.";
+    }
+    return payload.kind === "update" ? "Guild updated and reloaded." : "Guild reloaded.";
+  }
+  if (payload.status === "skipped") {
+    return configWrite ? "Settings saved." : "Guild did not reload.";
+  }
+  return configWrite ? "Guild couldn't apply your settings." : "Guild couldn't reload.";
 }
 
 export function summarizeRestartSentinel(payload: RestartSentinelPayload): string {

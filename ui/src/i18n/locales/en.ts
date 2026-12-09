@@ -4844,6 +4844,7 @@ export const en: TranslationMap & {
       timeoutInvalid: "If set, timeout must be 0 or greater (0 disables this timeout).",
       deliveryModeRequired:
         "Choose a delivery mode explicitly, or run openclaw doctor --fix to repair legacy settings.",
+      deliveryModeRequiredGuild: "Choose a delivery mode.",
       webhookUrlRequired: "Webhook URL is required.",
       webhookUrlInvalid: "Webhook URL must be a valid http(s):// URL without embedded credentials.",
       invalidRunTime: "Invalid run time.",

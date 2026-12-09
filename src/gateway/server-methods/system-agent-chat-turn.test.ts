@@ -156,4 +156,21 @@ describe("system-agent chat input", () => {
       handoff: { kind: "model-accounts" },
     });
   });
+
+  it("words engine commands in Guild terms inside the Guild app (#81)", () => {
+    vi.stubEnv("GUILD_DESKTOP", "1");
+    try {
+      const result = buildSystemAgentChatResult({
+        sessionId: "s1",
+        reply: {
+          text: "Doctor repairs run with Guild stopped: `openclaw doctor --fix` on the machine running it.",
+          action: "none",
+        },
+      });
+      expect(result.reply).not.toMatch(/openclaw/iu);
+      expect(result.reply).toContain("Quit and reopen Guild");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });
