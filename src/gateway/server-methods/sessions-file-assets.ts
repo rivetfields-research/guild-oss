@@ -97,8 +97,8 @@ async function readAsset(
     path.resolve(documentDirectory, relativePath),
   );
   params.assertCurrent?.();
-  if (!target || target === "outside_session_boundary") {
-    return target ?? "not_found";
+  if (!target || target === "outside_session_boundary" || "unavailable" in target) {
+    return target === "outside_session_boundary" ? target : "not_found";
   }
   const stat = await statWorkspacePath(target.root, target.path, params.assertCurrent);
   params.assertCurrent?.();

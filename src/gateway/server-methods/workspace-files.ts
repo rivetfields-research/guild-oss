@@ -9,12 +9,18 @@ import type {
   SessionFileRelevance,
 } from "../../../packages/gateway-protocol/src/index.js";
 import { resolveToCwd as resolveSessionToolPathToCwd } from "../../agents/sessions/tools/path-utils.js";
+import { getAgentWorkspaceAccess } from "../../agents/workspace-access.js";
 import { insideGitCheckout } from "../../agents/worktrees/git.js";
 import { FsSafeError } from "../../infra/fs-safe.js";
 import { isPathInside } from "../../infra/path-guards.js";
 import { BROWSER_IMAGE_MIME_TYPES } from "../../shared/browser-image-mime-types.js";
 import { WORKSPACE_PREVIEW_MAX_BYTES } from "../workspace-file-limits.js";
-import { resolveSessionFileReadTarget, type SessionFileReadBoundary } from "./session-file-read.js";
+import {
+  classifyUnavailableLocalPath,
+  resolveSessionFileReadTarget,
+  type SessionFileReadBoundary,
+  type SessionFileUnavailableReason,
+} from "./session-file-read.js";
 import {
   decodeUtf8Strict,
   listWorkspacePath,
@@ -165,7 +171,7 @@ async function toSessionFileEntry(
     workspaceRoot?: WorkspaceRoot;
     assertCurrent?: () => void;
     authorizeHostRead?: () => Promise<boolean>;
-    onOutsideBoundary?: () => void;
+    onUnavailable?: (reason: SessionFileUnavailableReason) => void;
   } = {},
 ): Promise<SessionFileEntry | undefined> {
   const target = await resolveSessionFileReadTarget(
@@ -177,20 +183,39 @@ async function toSessionFileEntry(
     name: displayNameForPath(touched.path),
     kind: touched.kind,
   } satisfies Pick<SessionFileEntry, "path" | "name" | "kind">;
-  if (!target || target === "outside_session_boundary") {
-    if (target === "outside_session_boundary") {
-      opts.onOutsideBoundary?.();
-    }
+  if (!target || target === "outside_session_boundary" || "unavailable" in target) {
+    opts.onUnavailable?.(
+      !target
+        ? "no_workspace"
+        : target === "outside_session_boundary"
+          ? target
+          : target.unavailable,
+    );
     return { ...base, missing: true };
   }
   const browserPath = target.path;
   const readRoot = target.outside ? target.root : (opts.workspaceRoot ?? target.root);
+  // Remote owners report through their own bridge; only local paths are classified here.
+  const explainUnavailable = async () =>
+    opts.onUnavailable?.(
+      !target.outside && getAgentWorkspaceAccess(target.root as string)
+        ? "missing"
+        : await classifyUnavailableLocalPath(
+            target.absolutePath,
+            target.outside ? undefined : (target.root as string),
+          ),
+    );
   const stat = await statWorkspacePath(readRoot, browserPath, opts.assertCurrent);
   // Confirmed directories belong to the browser, not file-only activity.
   if (stat?.isDirectory && !opts.includeContent) {
     return undefined;
   }
   if (!stat?.isFile) {
+    if (stat?.isDirectory) {
+      opts.onUnavailable?.("not_a_file");
+    } else {
+      await explainUnavailable();
+    }
     return { ...base, missing: true };
   }
   const entry: SessionFileEntry = {
@@ -209,6 +234,7 @@ async function toSessionFileEntry(
     ? await readWorkspaceFile(readRoot, browserPath, { assertCurrent: opts.assertCurrent })
     : await readWorkspaceFilePrefix(readRoot, browserPath, MIME_SNIFF_PREFIX_BYTES);
   if (!read) {
+    await explainUnavailable();
     return { ...base, missing: true };
   }
   if (read === "too-large" || read === "unsupported") {
@@ -416,20 +442,20 @@ export async function listSessionWorkspaceFiles(
 
 export async function getSessionWorkspaceFile(
   params: LoadedSessionFiles & { path: string; assertCurrent?: () => void },
-): Promise<{ root?: string; file?: SessionFileEntry; reason?: "outside_session_boundary" }> {
-  let outsideBoundary = false;
+): Promise<{ root?: string; file?: SessionFileEntry; reason?: SessionFileUnavailableReason }> {
+  let reason: SessionFileUnavailableReason | undefined;
   const options = {
     includeContent: true,
     assertCurrent: params.assertCurrent,
     authorizeHostRead: params.authorizeHostRead,
-    onOutsideBoundary: () => {
-      outsideBoundary = true;
+    onUnavailable: (next: SessionFileUnavailableReason) => {
+      reason = next;
     },
   };
   let touched = params.files.find((file) => file.path === params.path);
   if (!touched) {
     if (!params.root) {
-      return {};
+      return { reason: "no_workspace" };
     }
     // Any in-root file is previewable; fs-safe enforces containment and read bounds.
     const candidates = resolveSessionFileCandidates({
@@ -462,7 +488,7 @@ export async function getSessionWorkspaceFile(
           return { root: params.root, file };
         }
       }
-      return { root: params.root };
+      return { root: params.root, reason: reason ?? "missing" };
     }
     touched = { path: params.path, kind: "read" };
   }
@@ -470,7 +496,7 @@ export async function getSessionWorkspaceFile(
   return {
     ...(params.root ? { root: params.root } : {}),
     file,
-    ...(outsideBoundary ? { reason: "outside_session_boundary" as const } : {}),
+    ...(reason && (!file || file.missing) ? { reason } : {}),
   };
 }
 

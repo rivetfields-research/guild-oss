@@ -6,6 +6,7 @@
 - The README now starts with what Guild is, a download link, what your Mac needs and what Guild can do. New guides: "Your first 5 minutes with Guild" (`docs/first-5-minutes.md`) and "Privacy" (`docs/privacy.md`), which lists what stays on your Mac and everything that leaves it (#83).
 - Guild no longer shows the engine's name "openclaw" or tells you to run `openclaw` commands. After the Chief changes a setting, the chat says "Settings saved and Guild reloaded." instead of "Gateway restart config-patch ok … run openclaw doctor". Error messages in chats, Chief replies and the "Sessions remain unavailable" notice now say what to do in Guild (quit and reopen Guild, or open Settings). Plugin and channel descriptions drop the leading "OpenClaw", and the Chief's settings tool shows as "Guild" (#81).
 - The background engine now shows as `guild-engine` in Activity Monitor and `ps` instead of `openclaw-gateway` (#63).
+- Clicking a file in a chat's file list no longer just says "session file not found". If the file can't be opened, the panel now says why in plain words: it no longer exists (for example a file in another git worktree that was deleted or switched branches after the chat), it's outside the chat's workspace, it's a folder, it's a link Guild won't follow, or the chat has no workspace. Files that still exist in another worktree keep opening as before when the chat is allowed to read outside its workspace. The Gateway log now shows the reason too (`errorReason=missing`) (#73).
 
 ## 0.7.6
 

@@ -96,7 +96,15 @@ const resultSchemas = {
   get: Type.Object(
     {
       ...Type.Partial(Type.Omit(SessionsFilesGetResultSchema, ["sessionKey"])).properties,
-      reason: Type.Optional(Type.Literal("outside_session_boundary")),
+      reason: Type.Optional(
+        Type.Union([
+          Type.Literal("outside_session_boundary"),
+          Type.Literal("missing"),
+          Type.Literal("not_a_file"),
+          Type.Literal("unreadable"),
+          Type.Literal("no_workspace"),
+        ]),
+      ),
     },
     { additionalProperties: false },
   ),

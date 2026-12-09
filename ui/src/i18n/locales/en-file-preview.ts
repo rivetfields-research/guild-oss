@@ -12,6 +12,12 @@ const catalog = {
       showInFiles: "Show in Files",
       unavailable: "Unable to open",
       outsideSessionBoundary: "This file is outside {session}'s workspace, and you can't open it.",
+      fileMissing:
+        "This file no longer exists. It may have been moved, deleted, or left behind when a branch or worktree changed.",
+      fileNotAFile: "This path is a folder, not a file.",
+      fileUnreadable:
+        "This file can't be opened safely here. It may be a link to another folder or a special file.",
+      fileNoWorkspace: "This chat has no workspace folder to open files from.",
       assetsUnavailable: "Some assets couldn't be loaded ({count})",
       previousMatch: "Previous match",
       nextMatch: "Next match",
