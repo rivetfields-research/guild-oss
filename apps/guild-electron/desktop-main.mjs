@@ -791,7 +791,8 @@ async function removeAccounts(paths, account) {
   try {
     const catalog = parseEngineJSON(await runAccountCommand(paths, commands.catalog()));
     const providers = remaining.map(({ provider }) => provider);
-    const [next] = modelChoices(catalog, providers, snapshot.connections);
+    // Same affordable automatic pick as setup; never an Opus-class model (#76).
+    const next = pickDefaultModel(modelChoices(catalog, providers, snapshot.connections));
     if (!next) throw new Error("No connected model available");
     await runAccountCommand(paths, commands.model(next.id));
     snapshot.defaultModel = { id: next.id, label: next.label };
@@ -1336,7 +1337,7 @@ function modelView(extra = {}) {
 
 const AUTO_PICK_VIEW = {
   title: "Setting up Guild",
-  lead: "Guild picks a strong default model. You can change it any time in Accounts and Models.",
+  lead: "Guild picks an everyday default model. You can change it any time in Accounts and Models.",
 };
 
 async function showModels({ autoPick = false } = {}) {
@@ -1497,7 +1498,7 @@ function deviceAction(action) {
     if (!device.providers.size) return;
     abortSignIns();
     resetWaitingRows();
-    // No "choose a model" step: Guild starts with a strong default (changeable in Accounts and Models).
+    // No "choose a model" step: Guild starts with an everyday default (changeable in Accounts and Models).
     return void showModels({ autoPick: true });
   }
   if (action === "choose-key") {

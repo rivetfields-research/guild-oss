@@ -406,7 +406,15 @@ function resolveFallbackCandidatesUncached(
     addCandidate(resolved.ref, "configured-fallback", "resolved");
   }
 
-  if (params.fallbacksOverride === undefined && primary?.provider && primary.model) {
+  // The configured primary is the last hop of a fallback ladder the user set up. With no
+  // fallbacks configured, a failing requested model must fail visibly instead of being
+  // answered quietly by the default model (#76).
+  if (
+    params.fallbacksOverride === undefined &&
+    modelFallbacks.length > 0 &&
+    primary?.provider &&
+    primary.model
+  ) {
     // Primary resolution owns static normalization; refine only through its runtime hook.
     let model = primary.model;
     if (
