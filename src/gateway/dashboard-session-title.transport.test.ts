@@ -490,7 +490,8 @@ describe("generated titles over the real OpenAI-compatible transport", () => {
         const messages = requests[0]!.body.messages as Array<{ role: string; content: string }>;
         const sourceMessage = messages.findLast((message) => message.role === "user");
         expect(JSON.parse(sourceMessage!.content)).toEqual({ conversationLabelSource: source });
-        const expected = title ?? expect.stringMatching(/^[a-z]+-[a-z]+$/);
+        // Without a usable model title, plain chats are named from the first message.
+        const expected = title ?? "Help me follow up on the…";
         expect(persisted?.displayName).toEqual(expected);
         expect(deriveSessionTitle(persisted)).toEqual(expected);
         const branchName = slugifyWorktreeTitle(persisted!.displayName!);

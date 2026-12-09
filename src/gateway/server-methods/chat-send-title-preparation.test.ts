@@ -123,7 +123,7 @@ it("falls back after one label attempt without an overlapping turn", async () =>
     label.reject(new Error("conversation label generation failed (primary fallback)"));
     await title;
     expect(generate).toHaveBeenCalledOnce();
-    expect(loadSessionEntry(scope)?.displayName).toMatch(/^[a-z]+-[a-z]+$/);
+    expect(loadSessionEntry(scope)?.displayName).toBe("Plan the release");
   });
 });
 

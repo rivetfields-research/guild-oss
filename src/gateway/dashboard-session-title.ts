@@ -25,6 +25,7 @@ import { parseAgentSessionKey } from "../sessions/session-key-utils.js";
 import { runWithAsyncWorkResources } from "../shared/async-work-resources.js";
 import { getAsyncWorkSignal, trackAsyncWork } from "../shared/async-work-scope.js";
 import type { ChatAttachment } from "./chat-attachments.js";
+import { deriveGoalSessionTitle } from "./derive-goal-session-title.js";
 import { resolveStoredSessionKeyForAgentStore } from "./session-store-key.js";
 import {
   hasExplicitSessionName,
@@ -46,6 +47,7 @@ type DashboardSessionTitleModelEntry = Pick<
 >;
 
 const DASHBOARD_SESSION_TITLE_MAX_CHARS = 60;
+const DASHBOARD_SESSION_FALLBACK_TITLE_MAX_WORDS = 6;
 const DASHBOARD_SESSION_TITLE_SOURCE_MAX_CHARS = 1_000;
 const WORKTREE_SESSION_TITLE_WAIT_MS = 30_000;
 const DASHBOARD_SESSION_TITLE_PROMPT =
@@ -102,6 +104,25 @@ export function buildDashboardSessionTitleSource(params: {
   return truncateUtf16Safe(source.trim(), DASHBOARD_SESSION_TITLE_SOURCE_MAX_CHARS);
 }
 
+/**
+ * Deterministic chat title from the first user message, used when no title model
+ * answers so the sidebar never keeps an untitled "New session" row.
+ */
+export function buildFallbackDashboardSessionTitle(message: string): string | null {
+  const goal = deriveGoalSessionTitle(message, DASHBOARD_SESSION_TITLE_SOURCE_MAX_CHARS);
+  if (!goal) {
+    return null;
+  }
+  const words = goal.replace(/…$/u, "").split(/\s+/).filter(Boolean);
+  const kept = words.slice(0, DASHBOARD_SESSION_FALLBACK_TITLE_MAX_WORDS).join(" ");
+  const title = kept.replace(/[\s,.;:!?…-]+$/u, "");
+  if (!title) {
+    return null;
+  }
+  const shortened = words.length > DASHBOARD_SESSION_FALLBACK_TITLE_MAX_WORDS;
+  return truncateUtf16Safe(shortened ? `${title}…` : title, DASHBOARD_SESSION_TITLE_MAX_CHARS);
+}
+
 type SessionTitleParams = {
   cfg: OpenClawConfig;
   agentId: string;
@@ -118,6 +139,11 @@ type SessionTitleParams = {
   /** Settles with the turn this title overlapped; a failed label retries once after it. */
   retryAfter?: Promise<void>;
   onFallback?: () => void;
+  /**
+   * When every title model fails, name a plain chat from its first message instead
+   * of a random slug. Worktree-bound sessions keep the slug: their title names a branch.
+   */
+  messageFallback?: boolean;
 };
 
 function isAutoTitleSessionKey(sessionKey: string): boolean {
@@ -269,6 +295,7 @@ async function generateDashboardSessionTitle(params: {
   operatorAuthority?: AdmittedRunOperatorAuthority;
   retryAfter?: Promise<void>;
   onFallback?: () => void;
+  messageFallback?: boolean;
 }): Promise<string | null> {
   const sourceText = buildDashboardSessionTitleSource({
     message: params.userMessage,
@@ -276,29 +303,36 @@ async function generateDashboardSessionTitle(params: {
   if (!sourceText || sourceText.startsWith("/")) {
     return null;
   }
-  const regularModel = resolveSessionModelRef(params.cfg, params.entry, params.agentId);
-  const agentHarnessRuntimeOverride = resolveSessionRuntimeOverrideForProvider({
-    provider: regularModel.provider,
-    entry: params.entry,
-    cfg: params.cfg,
-  });
-  const preferredProfile = resolveDashboardTitleAuthProfile({
-    cfg: params.cfg,
-    agentId: params.agentId,
-    entry: params.entry,
-    regularProvider: regularModel.provider,
-  });
-  const regularModelRef = `${regularModel.provider}/${regularModel.model}${
-    preferredProfile ? `@${preferredProfile}` : ""
-  }`;
-  const utilityModelRef = resolveUtilityModelRefForAgent({
-    cfg: params.cfg,
-    agentId: params.agentId,
-    primaryProvider: regularModel.provider,
-    primaryModelRef: regularModelRef,
-  });
+  // Route resolution runs inside the label attempt: a provider or profile the title
+  // route cannot resolve must fall back instead of leaving the chat untitled.
+  const resolveTitleRoute = () => {
+    const regularModel = resolveSessionModelRef(params.cfg, params.entry, params.agentId);
+    const agentHarnessRuntimeOverride = resolveSessionRuntimeOverrideForProvider({
+      provider: regularModel.provider,
+      entry: params.entry,
+      cfg: params.cfg,
+    });
+    const preferredProfile = resolveDashboardTitleAuthProfile({
+      cfg: params.cfg,
+      agentId: params.agentId,
+      entry: params.entry,
+      regularProvider: regularModel.provider,
+    });
+    const regularModelRef = `${regularModel.provider}/${regularModel.model}${
+      preferredProfile ? `@${preferredProfile}` : ""
+    }`;
+    const utilityModelRef = resolveUtilityModelRefForAgent({
+      cfg: params.cfg,
+      agentId: params.agentId,
+      primaryProvider: regularModel.provider,
+      primaryModelRef: regularModelRef,
+    });
+    return { agentHarnessRuntimeOverride, preferredProfile, regularModelRef, utilityModelRef };
+  };
   const generateLabel = async (): Promise<string | null> => {
     try {
+      const { agentHarnessRuntimeOverride, preferredProfile, regularModelRef, utilityModelRef } =
+        resolveTitleRoute();
       const { generateConversationLabelWithFallback } =
         await import("../auto-reply/reply/conversation-label-generator.js");
       params.assertCurrent?.();
@@ -342,9 +376,13 @@ async function generateDashboardSessionTitle(params: {
   if (params.utilityOnly) {
     return null;
   }
-  // Saved titles also name Git branches; never persist raw prompt text as a fallback.
   params.onFallback?.();
-  return createCrustaceanSlug();
+  // Plain chats read as their first message. Saved titles of worktree sessions also
+  // name Git branches, so those never persist prompt text as a fallback.
+  return (
+    (params.messageFallback ? buildFallbackDashboardSessionTitle(sourceText) : null) ??
+    createCrustaceanSlug()
+  );
 }
 
 /** Prepares a creation draft's title without creating or updating a session. */
@@ -411,7 +449,7 @@ export async function maybeGenerateDashboardSessionTitle(
 ): Promise<boolean> {
   return (
     isDashboardSessionTitleCandidate(params) &&
-    (await maybeGenerateSessionTitle({ ...params, retryFailedJoin: true }))
+    (await maybeGenerateSessionTitle({ ...params, retryFailedJoin: true, messageFallback: true }))
   );
 }
 
@@ -498,8 +536,15 @@ export async function maybeGenerateSessionTitle(params: SessionTitleParams): Pro
       sessionKey,
       storePath: params.storePath,
     };
-    const transcriptSource = (await readSessionTitleFieldsFromTranscriptAsync(transcriptScope))
-      .firstUserMessage;
+    let transcriptSource: string | null | undefined;
+    try {
+      transcriptSource = (await readSessionTitleFieldsFromTranscriptAsync(transcriptScope))
+        .firstUserMessage;
+    } catch {
+      // An unreadable transcript must not leave the chat untitled; name it from
+      // the message that triggered this pass instead.
+      transcriptSource = undefined;
+    }
     assertMemoryCurrent();
     const transcriptText = transcriptSource ? stripInboundMetadata(transcriptSource).trim() : "";
     const currentText = params.currentUserMessage?.trim() ?? "";
@@ -524,6 +569,11 @@ export async function maybeGenerateSessionTitle(params: SessionTitleParams): Pro
         ...(abortSignal ? { abortSignal } : {}),
         ...(params.retryAfter ? { retryAfter: params.retryAfter } : {}),
         onFallback: params.onFallback,
+        messageFallback:
+          params.messageFallback === true &&
+          !entry.pendingWorktree &&
+          !entry.worktree &&
+          !Object.hasOwn(entry, "pendingProjectGitUrl"),
         ...(memory ? { assertCurrent: assertMemoryCurrent } : {}),
       });
     const withSource = params.withSource;

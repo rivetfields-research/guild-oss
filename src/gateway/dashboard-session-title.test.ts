@@ -39,6 +39,7 @@ import { createDeferredCore } from "../shared/deferred.js";
 import type { ChatAttachment } from "./chat-attachments.js";
 import {
   buildDashboardSessionTitleSource,
+  buildFallbackDashboardSessionTitle,
   generateWorktreeSessionTitle,
   maybeGenerateDashboardSessionTitle,
   maybeGenerateSessionTitle,
@@ -75,6 +76,23 @@ function mockSessionUpdate(current: SessionEntry): void {
     return result;
   });
 }
+
+describe("buildFallbackDashboardSessionTitle", () => {
+  it.each([
+    ["fix the login bug", "Fix the login bug"],
+    ["  what's   the plan\nfor   tomorrow?  ", "What's the plan for tomorrow"],
+    ["one two three four five six seven eight", "One two three four five six…"],
+    ["/status", null],
+    ["   ", null],
+  ])("builds %j as %j", (message, expected) => {
+    expect(buildFallbackDashboardSessionTitle(message)).toBe(expected);
+  });
+
+  it("stays within the title length cap", () => {
+    const title = buildFallbackDashboardSessionTitle(`${"a".repeat(200)} b`);
+    expect(title?.length).toBeLessThanOrEqual(60);
+  });
+});
 
 describe("maybeGenerateDashboardSessionTitle", () => {
   beforeEach(() => {
@@ -295,7 +313,7 @@ describe("maybeGenerateDashboardSessionTitle", () => {
       }
       await expect(pending).resolves.toBe(outcome !== "renamed");
       if (outcome === "unavailable") {
-        expect(loadSessionEntry().displayName).toMatch(/^[a-z]+-[a-z]+$/);
+        expect(loadSessionEntry().displayName).toBe("Help me plan the release");
         expect(onFallback).toHaveBeenCalledOnce();
       } else {
         expect(loadSessionEntry()).toMatchObject({ label: "My custom name" });
@@ -305,6 +323,57 @@ describe("maybeGenerateDashboardSessionTitle", () => {
       expect(generateConversationLabelWithFallback).toHaveBeenCalledTimes(2);
     },
   );
+
+  it("names a chat from its first message when every title model fails", async () => {
+    generateConversationLabelWithFallback.mockRejectedValue(new Error("model unavailable"));
+    const onFallback = vi.fn();
+
+    await expect(
+      maybeGenerateDashboardSessionTitle({
+        ...titleParams(),
+        userMessage: "can you help me plan the launch checklist for the public release tonight?",
+        onFallback,
+      }),
+    ).resolves.toBe(true);
+
+    expect(loadSessionEntry().displayName).toBe("Can you help me plan the…");
+    expect(onFallback).toHaveBeenCalledOnce();
+  });
+
+  it("names a chat from its first message when the title route cannot resolve", async () => {
+    resolveUtilityModelRefForAgent.mockImplementation(() => {
+      throw new Error("unknown provider");
+    });
+
+    await expect(maybeGenerateDashboardSessionTitle(titleParams())).resolves.toBe(true);
+
+    expect(generateConversationLabelWithFallback).not.toHaveBeenCalled();
+    expect(loadSessionEntry().displayName).toBe("Help me plan the release");
+  });
+
+  it("still titles a chat when its transcript cannot be read", async () => {
+    readSessionTitleFieldsFromTranscript.mockRejectedValue(new Error("transcript worker gone"));
+
+    await expect(maybeGenerateDashboardSessionTitle(titleParams())).resolves.toBe(true);
+
+    expect(generateConversationLabelWithFallback.mock.calls[0]?.[0]?.userMessage).toBe(
+      "Help me plan the release",
+    );
+    expect(loadSessionEntry().displayName).toBe("Release Planning");
+  });
+
+  it("keeps a random slug fallback for worktree sessions whose title names a branch", async () => {
+    const entry: SessionEntry = {
+      ...baseEntry,
+      worktree: { id: "wt-1", branch: "openclaw/wt-1", repoRoot: "/tmp/repo" },
+    };
+    mockSessionUpdate(entry);
+    generateConversationLabelWithFallback.mockRejectedValue(new Error("model unavailable"));
+
+    await expect(maybeGenerateDashboardSessionTitle(titleParams(entry))).resolves.toBe(true);
+
+    expect(loadSessionEntry().displayName).toMatch(/^[a-z]+-[a-z]+$/);
+  });
 
   it("does not write into a reset session generation", async () => {
     mockSessionUpdate({ ...baseEntry, sessionId: "session-2" });
