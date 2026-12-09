@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { guildMenuItems } from "./guild-menu.mjs";
+import { readFileSync } from "node:fs";
+import { guildMenuItems, helpMenuItems, reportProblemURL } from "./guild-menu.mjs";
 
 test("the Guild menu offers Accounts and Models and uses only configured updates", () => {
   const calls = [];
@@ -60,4 +61,34 @@ test("the Guild menu offers Open Guild at Login as a checkbox when the app can s
   const labels = guildMenuItems({ on, openAtLogin: true }).map((item) => item.label ?? item.role ?? item.type);
   assert.ok(labels.indexOf("Open Guild at Login") > labels.indexOf("Sign Out…"));
   assert.ok(labels.indexOf("Open Guild at Login") < labels.indexOf("hide"));
+});
+
+test("Help > Report a Problem… opens a GitHub bug report with the version filled in", () => {
+  const opened = [];
+  const items = helpMenuItems({
+    version: "1.0.0",
+    system: "macOS 26.1 (arm64)",
+    on: { openExternal: (url) => opened.push(url) },
+  });
+  assert.deepEqual(items.map(({ label }) => label), ["Report a Problem…"]);
+  items[0].click();
+  assert.equal(opened.length, 1);
+  const url = new URL(opened[0]);
+  assert.equal(url.origin + url.pathname, "https://github.com/rivetfields-research/guild-oss/issues/new");
+  assert.equal(url.searchParams.get("template"), "bug_report.yml");
+  assert.equal(url.searchParams.get("version"), "1.0.0");
+  assert.equal(url.searchParams.get("os"), "macOS 26.1 (arm64)");
+  // Without a version it still opens the template.
+  assert.equal(
+    reportProblemURL(),
+    "https://github.com/rivetfields-research/guild-oss/issues/new?template=bug_report.yml",
+  );
+});
+
+test("the prefilled fields match the bug report template's field ids", () => {
+  const template = readFileSync(
+    new URL("../../.github/ISSUE_TEMPLATE/bug_report.yml", import.meta.url),
+    "utf8",
+  );
+  for (const id of ["version", "os"]) assert.match(template, new RegExp(`\\bid: ${id}\\n`));
 });

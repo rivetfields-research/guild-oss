@@ -6,21 +6,39 @@
 [![Platform: macOS Apple Silicon](https://img.shields.io/badge/platform-macOS%20Apple%20Silicon-lightgrey)](#download)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-Guild gives you a Chief of Staff that lives on your computer. Tell it what you need, in chat or out loud. It plans the work, hands pieces to workers it sets up for the job, runs things on a schedule, and uses your browser and apps when you allow it. You stay in charge of the decisions that matter.
+Guild is a Chief of Staff on your Mac that runs AI workers, schedules and channels for you. Your chats and files stay on your Mac.
 
-It runs on the models you already have: sign in with a subscription you already pay for, paste an API key, or use a model running on your own machine. Guild has no account and no server of its own. Your conversations, files and keys stay on your computer.
+**[Download Guild for Mac](https://github.com/rivetfields-research/guild-oss/releases/latest)** (Apple Silicon). Open the latest release and download the `.dmg` file under Assets. Guild is free.
 
-<!-- Demo video: when it's ready, upload the .mp4 (drag it into GitHub's editor here), then point the poster link below at the video's URL. -->
-[![Watch the Guild demo](.github/assets/guild-demo-poster.png)](../../releases/latest)
+[![Guild on a Mac](.github/assets/guild-demo-poster.png)](https://github.com/rivetfields-research/guild-oss/releases/latest)
 
-## What it does
+**Coming soon:** Intel Macs ([#4](https://github.com/rivetfields-research/guild-oss/issues/4)), Windows ([#5](https://github.com/rivetfields-research/guild-oss/issues/5)) and Linux ([#86](https://github.com/rivetfields-research/guild-oss/issues/86)).
+
+## Requirements
+
+- A Mac with Apple Silicon (M1 or later).
+- macOS 13 Ventura or later.
+- One way to reach a model:
+  - a ChatGPT or Claude subscription you already pay for (you sign in from Guild), or
+  - a model running on your Mac with [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai), or
+  - an API key from a provider such as OpenAI, Anthropic, Google Gemini or OpenRouter.
+
+There is no Guild account and no Guild server. You don't need Terminal to get started.
+
+## What it can do
 
 - **Chief of Staff.** One agent you talk to. It plans the work and keeps the important decisions with you.
-- **Workers.** The Chief can create workers for a job, each with its own instructions, tools and model.
-- **Schedules.** Run a task once later ("tomorrow at 9") or on a repeat.
-- **Computer and browser control.** On macOS, after you grant Accessibility and Screen Recording, Guild can drive a browser and apps. You can watch the cursor and stop it at any time.
-- **Voice.** Spoken replies use your Mac's built-in voice. With [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and a speech model installed (`brew install whisper-cpp`, plus a `ggml-*.bin` model in `/opt/homebrew/share/whisper-cpp`), dictation and Talk turn your speech into text on your Mac. Signed in with ChatGPT, Talk can also hold a live spoken conversation through OpenAI's GPT-Live.
-- **Local first.** Your workspace, conversations and keys stay on your computer.
+- **Workers.** The Chief sets up workers for a job, each with its own instructions, tools and model.
+- **Schedules.** Run a task once later ("tomorrow at 9") or on a repeat. They show under Automations.
+- **Telegram and other channels.** Message your Chief from your phone. In Settings > Channels, "Set up for me" has the Chief create the Telegram bot for you.
+- **Gmail, Calendar and Drive.** Connect your Google account from Guild > Accounts and Models so the Chief can read your inbox and calendar.
+- **Morning catch-up.** Ask "what did I miss" or "catch me up" for one short message: what workers finished, what failed, what's waiting on you, and what runs later today.
+- **Open loops.** When you say "I'll send the deck Friday", the Chief offers to track it and can remind you before it's due.
+- **Voice.** Hear replies in your Mac's built-in voice. Dictation on the Mac needs [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (`brew install whisper-cpp`); Settings > Voice shows what's missing and can download the speech model. Signed in with ChatGPT, Talk can also hold a live spoken conversation.
+- **Computer and browser control.** After you allow Screen Recording and Accessibility, the Chief can use a browser and apps for you. You can watch it and stop it at any time.
+- **Updates.** Guild checks this repository's releases and offers to restart into a new version.
+
+New here? Read [your first 5 minutes with Guild](docs/first-5-minutes.md). What leaves your Mac, and when, is in [Privacy](docs/privacy.md).
 
 ## Models you can connect
 
@@ -30,23 +48,25 @@ It runs on the models you already have: sign in with a subscription you already 
 | API keys                       | OpenAI, Anthropic, Google Gemini, OpenRouter, Groq, Mistral, DeepSeek, xAI, Azure (AI Foundry), and more |
 | Local models                   | Ollama, LM Studio                                                                                        |
 
-You can connect more than one provider and pick a default. You can change either later in Settings.
+You can connect more than one provider and pick a default. You can change either later in Guild > Accounts and Models.
 
 ## Download
 
-| Platform             | File                            | Status                        |
-| -------------------- | ------------------------------- | ----------------------------- |
-| macOS, Apple Silicon | `Guild-<version>-arm64.dmg`     | Supported                     |
-| macOS, Intel         | Build from source               | Not tested yet                |
-| Windows x64          | Build from source               | Not tested yet                |
-
-Downloads are on the [Releases](../../releases) page.
+| Platform             | File                        | Status                                                                                         |
+| -------------------- | --------------------------- | ---------------------------------------------------------------------------------------------- |
+| macOS, Apple Silicon | `Guild-<version>-arm64.dmg` | Supported. [Latest release](https://github.com/rivetfields-research/guild-oss/releases/latest) |
+| macOS, Intel         | Build from source           | Coming soon ([#4](https://github.com/rivetfields-research/guild-oss/issues/4))                 |
+| Windows x64          | Build from source           | Coming soon ([#5](https://github.com/rivetfields-research/guild-oss/issues/5))                 |
+| Linux                | None yet                    | Coming soon ([#86](https://github.com/rivetfields-research/guild-oss/issues/86))               |
 
 ## First run
 
-1. Open Guild and choose how to connect a model: sign in with a subscription, paste an API key, or use a local model. Guild picks a default model for you; change it any time in Guild > Accounts and Models.
-2. On macOS, grant Accessibility and Screen Recording if you want Guild to control your computer. You can skip this and turn it on later.
-3. Start talking to your Chief of Staff.
+1. Open the `.dmg` and drag Guild to Applications. Open Guild from Applications.
+2. Choose how to connect a model: sign in with a subscription, paste an API key, or use a local model. Guild picks a default model for you; change it any time in Guild > Accounts and Models.
+3. Guild asks for Screen Recording and Accessibility if you want it to control your computer. You can skip this and turn it on later from the Guild menu.
+4. Start talking to your Chief of Staff.
+
+The full walk-through is in [docs/first-5-minutes.md](docs/first-5-minutes.md).
 
 ## Build from source
 
@@ -96,7 +116,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Bug reports and pull requests are welcom
 
 ## Getting help
 
-Questions go in [Discussions](../../discussions); bugs go in [Issues](../../issues). More in [SUPPORT.md](SUPPORT.md).
+Questions go in [Discussions](../../discussions); bugs go in [Issues](../../issues). In the app, Help > Report a Problem… opens a bug report with your Guild version filled in. More in [SUPPORT.md](SUPPORT.md).
 
 ## Security
 

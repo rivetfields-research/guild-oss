@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Help > Report a Problem… opens a new GitHub bug report in your browser with your Guild version and macOS version filled in. Nothing is sent until you submit it (#83).
+- The README now starts with what Guild is, a download link, what your Mac needs and what Guild can do. New guides: "Your first 5 minutes with Guild" (`docs/first-5-minutes.md`) and "Privacy" (`docs/privacy.md`), which lists what stays on your Mac and everything that leaves it (#83).
+
 ## 0.7.6
 
 - Removing workers through the Chief of Staff now reports what actually happened. A worker that left the roster is reported as removed, even when cleaning up its saved chats is still pending (Guild finishes that the next time it starts); before, the Chief said "That did not go through" and "status is unconfirmed" for workers that were already gone. If an approval can't be used because its access ended before the change ran, the Chief says the worker is still there, nothing changed, and asks you to approve again in the same chat (#69).

@@ -441,6 +441,15 @@ test("a fresh Mac starts offline, connects several keys, gets a default model an
     false,
   );
 
+  const help = fixtures.menu().find(({ role }) => role === "help");
+  assert.deepEqual(help.submenu.map(({ label }) => label), ["Report a Problem…"]);
+  help.submenu[0].click();
+  await setImmediate();
+  const report = new URL(requests.pop());
+  assert.equal(report.pathname, "/rivetfields-research/guild-oss/issues/new");
+  assert.equal(report.searchParams.get("version"), "1.0.0");
+  assert.deepEqual(requests, []);
+
   const accountMenu = fixtures.menu()[0].submenu.find(({ label }) => label === "Accounts and Models…");
   assert.ok(accountMenu);
   await t.test("Opening Accounts before onboarding shows setup without preparing the engine", async () => {
