@@ -430,6 +430,13 @@ export type ProviderPlugin = {
    */
   classifyFailoverReason?: (ctx: ProviderFailoverErrorContext) => FailoverReason | null | undefined;
   /**
+   * Provider-owned user-facing copy for a failed model turn.
+   *
+   * Return one short message when the provider recognizes the error (for example a
+   * subscription allowance notice). Return undefined to keep the generic copy.
+   */
+  formatUserFacingError?: (ctx: ProviderFailoverErrorContext) => string | undefined;
+  /**
    * Provider-owned cache TTL eligibility.
    *
    * Use this when a proxy provider supports Anthropic-style prompt caching for

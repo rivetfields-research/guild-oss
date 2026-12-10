@@ -304,6 +304,34 @@ function isRawAssistantErrorPassthrough(params: {
   );
 }
 
+function formatProviderOwnedErrorText(
+  msg: AssistantMessage,
+  opts: AssistantErrorTextOptions | undefined,
+  facts: ClassifiedAssistantErrorFacts,
+): string | undefined {
+  const owner = opts?.providerOwner;
+  const message = msg.errorMessage?.trim();
+  if (facts.storageFailure || msg.stopReason !== "error" || !message || !owner) {
+    return undefined;
+  }
+  try {
+    return (
+      owner
+        .formatUserFacingError?.({
+          provider: owner.id,
+          modelId: msg.model,
+          errorMessage: message,
+          status: facts.status,
+          code: facts.code,
+          errorType: msg.errorType,
+        })
+        ?.trim() || undefined
+    );
+  } catch {
+    return undefined;
+  }
+}
+
 export function formatUserFacingAssistantErrorText(
   msg: AssistantMessage,
   opts?: AssistantErrorTextOptions,
@@ -321,6 +349,10 @@ export function formatUserFacingAssistantErrorText(
     return `⚠️ ${approvalMessage}`;
   }
   const facts = classifyAssistantErrorFacts(msg, opts);
+  const providerText = formatProviderOwnedErrorText(msg, opts, facts);
+  if (providerText) {
+    return providerText;
+  }
   const friendlyError = formatAssistantErrorText(msg, opts, facts);
   const rawPassthrough = isRawAssistantErrorPassthrough({ friendlyError, rawError });
   const schemaFriendlyError =

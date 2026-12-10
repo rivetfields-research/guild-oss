@@ -77,6 +77,11 @@ export { listKnownProviderAuthEnvVarNames } from "./provider-env-vars.js";
 export { omitEnvKeysCaseInsensitive } from "../secrets/provider-env-vars.js";
 export { buildOauthProviderAuthResult } from "./provider-auth-result.js";
 export {
+  ProviderAuthFailure,
+  type ProviderAuthFailureReason,
+  type ProviderAuthRecovery,
+} from "../plugins/provider-auth-failure.js";
+export {
   buildOpenAICodexCredentialExtra,
   decodeOpenAICodexJwtPayload,
   resolveOpenAICodexAccessTokenExpiry,

@@ -134,7 +134,7 @@ describe("google manifest model catalog", () => {
       api: "google-generative-ai",
       baseUrl: "https://generativelanguage.googleapis.com/v1beta",
     });
-    expect(modelIds).toHaveLength(12);
+    expect(modelIds).toHaveLength(16);
     expect(modelIds[0]).toBe("gemini-4-argon");
     expect(
       modelIds.slice(
@@ -157,10 +157,16 @@ describe("google manifest model catalog", () => {
     expect(manifest.modelCatalog?.providers?.["google-vertex"]).toBeUndefined();
   });
 
-  it("offers Google AI Studio API keys without consumer CLI OAuth", () => {
+  it("offers Google sign-in and Google AI Studio API keys without consumer CLI OAuth", () => {
     const choices = loadManifest().providerAuthChoices ?? [];
 
     expect(choices).toEqual([
+      expect.objectContaining({
+        provider: "google",
+        method: "oauth",
+        choiceLabel: "Sign in with Google (AI subscription)",
+        choiceHint: "Use your Google AI subscription",
+      }),
       expect.objectContaining({
         provider: "google",
         method: "api-key",

@@ -3,7 +3,13 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { engineCommandEnv, pruneGuildEngine, removeBinFolders, symlinksIn } from "./build-engine.mjs";
+import {
+  engineCommandEnv,
+  pruneGuildEngine,
+  removeBinFolders,
+  symlinksIn,
+  writeGooglePlanClient,
+} from "./build-engine.mjs";
 import { initialConfig } from "./engine-setup.mjs";
 
 function packageFixture(t, files) {
@@ -148,4 +154,30 @@ test("engine commands on Windows get the variables Windows programs need", () =>
   const mac = engineCommandEnv("/e/node/bin/node", "/t/home", "darwin", {});
   assert.equal(mac.PATH, "/e/node/bin:/usr/bin:/bin");
   assert.equal(mac.USERPROFILE, undefined);
+});
+
+test("the build writes Guild's Google client beside the engine, only from a private file", () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "guild-google-client-"));
+  const engine = path.join(dir, "engine");
+  mkdirSync(engine);
+  const downloaded = path.join(dir, "client_secret_fixture.json");
+  writeFileSync(
+    downloaded,
+    JSON.stringify({ installed: { client_id: " id.apps.googleusercontent.com ", client_secret: "s", project_id: "p" } }),
+  );
+  try {
+    assert.equal(writeGooglePlanClient(engine, {}), false);
+    assert.equal(existsSync(path.join(engine, "google-plan-client.json")), false);
+
+    assert.equal(writeGooglePlanClient(engine, { GUILD_GOOGLE_PLAN_CLIENT_FILE: downloaded }), true);
+    assert.deepEqual(JSON.parse(readFileSync(path.join(engine, "google-plan-client.json"), "utf8")), {
+      client_id: "id.apps.googleusercontent.com",
+      client_secret: "s",
+    });
+
+    writeFileSync(downloaded, JSON.stringify({ web: { client_id: "x" } }));
+    assert.throws(() => writeGooglePlanClient(engine, { GUILD_GOOGLE_PLAN_CLIENT_FILE: downloaded }), /installed\.client_id/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

@@ -82,6 +82,66 @@ describe("google-interactions provider", () => {
     messages: [{ role: "user", content: "Hello", timestamp: 0 }],
   };
 
+  it.each(["direct", "simple"] as const)(
+    "sends a Google AI subscription token as a bearer token without x-goog-api-key (%s)",
+    async (adapter) => {
+      const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
+        sseResponse(completedSse()),
+      );
+      vi.stubGlobal("fetch", fetchMock);
+      const options = { apiKey: "ya29.plan-token", perUserQuota: true };
+      const stream =
+        adapter === "direct"
+          ? streamGoogleInteractions(makeInteractionsModel(), basicContext, options)
+          : streamSimpleGoogleInteractions(makeInteractionsModel(), basicContext, options);
+      const result = await stream.result();
+
+      expect(result.stopReason).toBe("stop");
+      const headers = new Headers(fetchMock.mock.calls[0]?.[1]?.headers);
+      expect(headers.get("authorization")).toBe("Bearer ya29.plan-token");
+      expect(headers.has("x-goog-api-key")).toBe(false);
+    },
+  );
+
+  it.each([
+    { perUserQuota: true, quotaId: "PlanTokensPerMonth", code: "google_plan_allowance_exhausted" },
+    { perUserQuota: true, quotaId: "GenerateRequestsPerMinutePerUser", code: undefined },
+    { perUserQuota: false, quotaId: "PlanTokensPerMonth", code: undefined },
+  ])(
+    "names the monthly subscription allowance only on the per-user quota ($quotaId, plan: $perUserQuota)",
+    async ({ perUserQuota, quotaId, code }) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(
+          async () =>
+            new Response(
+              JSON.stringify({
+                error: {
+                  code: 429,
+                  status: "RESOURCE_EXHAUSTED",
+                  details: [{ violations: [{ quotaId }] }],
+                },
+              }),
+              { status: 429, headers: { "Retry-After": "1051200" } },
+            ),
+        ),
+      );
+      const result = await streamGoogleInteractions(makeInteractionsModel(), basicContext, {
+        apiKey: "ya29.plan-token",
+        perUserQuota,
+      }).result();
+
+      expect(result.stopReason).toBe("error");
+      expect(result.errorMessage).toContain("HTTP 429");
+      if (code) {
+        expect(result.errorCode).toBe(code);
+        expect(result.errorMessage).toMatch(/; Retry-After: 1051200 seconds$/);
+      } else {
+        expect(result.errorCode).not.toBe("google_plan_allowance_exhausted");
+      }
+    },
+  );
+
   it.each(
     (["direct", "simple"] as const).flatMap((adapter) => [
       { adapter, options: {}, processing: undefined },

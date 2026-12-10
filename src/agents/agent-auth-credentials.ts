@@ -10,15 +10,17 @@ import type {
 } from "./agent-auth-credential-modes.js";
 import { isOAuthRefreshFence } from "./auth-profiles/oauth-refresh-marker.js";
 import { resolveAuthProfileOrder } from "./auth-profiles/order.js";
-import type { AuthProfileCredential, AuthProfileStore } from "./auth-profiles/types.js";
+import type {
+  AuthProfileCredential,
+  AuthProfileStore,
+  OAuthCredential,
+} from "./auth-profiles/types.js";
 import type { ApiKeyCredential, AuthStorageData } from "./sessions/auth-storage.js";
 
-type AgentOAuthCredential = {
-  type: "oauth";
-  access: string;
-  refresh: string;
-  expires: number;
-};
+type AgentOAuthCredential = Pick<
+  OAuthCredential,
+  "type" | "access" | "refresh" | "expires" | "dpop" | "refreshExpiresAt" | "clientId"
+>;
 
 /** Credential value shape consumed by agent runtimes after auth-profile normalization. */
 type AgentCredential = ApiKeyCredential | AgentOAuthCredential;
@@ -111,6 +113,10 @@ function convertAuthProfileCredentialToAgent(
       access,
       refresh,
       expires,
+      // Refresh needs the DPoP device key and the client that issued the grant.
+      ...(cred.dpop ? { dpop: cred.dpop } : {}),
+      ...(cred.refreshExpiresAt !== undefined ? { refreshExpiresAt: cred.refreshExpiresAt } : {}),
+      ...(cred.dpop && cred.clientId ? { clientId: cred.clientId } : {}),
     };
   }
 

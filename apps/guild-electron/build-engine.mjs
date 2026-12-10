@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 //                                            (node/node.exe for Windows)
 //   build-engine/engine/app/node_modules/... a production install of the `openclaw` package
 //   build-engine/engine/version.json         which engine this is
+//   build-engine/engine/google-plan-client.json  Guild's Google client (GUILD_GOOGLE_PLAN_CLIENT_FILE)
 //
 // Node.js is downloaded here, at build time, from nodejs.org and checked against both the
 // SHA-256 pinned below and the official SHASUMS256.txt. Nothing is downloaded on a person's
@@ -318,6 +319,31 @@ function* walk(dir) {
  * node_modules/.bin holds links for package scripts, everywhere in the tree. The engine never
  * runs its own, and codesign refuses symlinks like these inside an app bundle.
  */
+/**
+ * Google AI sign-in needs Guild's Google `Desktop app` client. Its ID and secret stay out of the
+ * public source: the build reads Google's downloaded client JSON from GUILD_GOOGLE_PLAN_CLIENT_FILE
+ * and writes engine/google-plan-client.json, which the engine reads at sign-in. Without it the
+ * build still works and the Google AI sign-in says it isn't set up.
+ */
+export function writeGooglePlanClient(engine, env = process.env) {
+  const source = env.GUILD_GOOGLE_PLAN_CLIENT_FILE?.trim();
+  if (!source) {
+    console.warn("GUILD_GOOGLE_PLAN_CLIENT_FILE is not set: Google AI sign-in won't be available in this build.");
+    return false;
+  }
+  const raw = JSON.parse(readFileSync(source, "utf8"));
+  const record = raw?.installed ?? raw;
+  if (typeof record?.client_id !== "string" || !record.client_id.trim()) {
+    throw new Error(`${source} has no installed.client_id (expected Google's Desktop app client JSON).`);
+  }
+  const client = { client_id: record.client_id.trim() };
+  if (typeof record.client_secret === "string" && record.client_secret.trim()) {
+    client.client_secret = record.client_secret.trim();
+  }
+  writeFileSync(path.join(engine, "google-plan-client.json"), JSON.stringify(client) + "\n", { mode: 0o644 });
+  return true;
+}
+
 export function removeBinFolders(dir) {
   const found = [];
   for (const { full, entry } of walk(dir)) {
@@ -427,6 +453,7 @@ async function main() {
       2,
     ) + "\n",
   );
+  writeGooglePlanClient(engine);
   console.log(
     `Engine ${engineVersion}: ${(sizeOf(engine) / 1e6).toFixed(0)} MB (${removed} unused files and folders pruned)`,
   );

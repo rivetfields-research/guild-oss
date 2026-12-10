@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Accounts and Models has a new **Google AI** sign-in. Sign in with your Google AI subscription and Guild's Gemini chats use your plan's monthly allowance instead of a paid API key. Google decides which plans can sign in (Google AI Ultra today, through its pilot ending Jan 9 2027). If Google says your plan isn't eligible, or the allowance runs out, use a Gemini API key, which still works as before (#92).
 - Help > Report a Problem… opens a new GitHub bug report in your browser with your Guild version and macOS version filled in. Nothing is sent until you submit it (#83).
 - The README now starts with what Guild is, a download link, what your Mac needs and what Guild can do. New guides: "Your first 5 minutes with Guild" (`docs/first-5-minutes.md`) and "Privacy" (`docs/privacy.md`), which lists what stays on your Mac and everything that leaves it (#83).
 - Guild no longer shows the engine's name "openclaw" or tells you to run `openclaw` commands. After the Chief changes a setting, the chat says "Settings saved and Guild reloaded." instead of "Gateway restart config-patch ok … run openclaw doctor". Error messages in chats, Chief replies and the "Sessions remain unavailable" notice now say what to do in Guild (quit and reopen Guild, or open Settings). Plugin and channel descriptions drop the leading "OpenClaw", and the Chief's settings tool shows as "Guild" (#81).

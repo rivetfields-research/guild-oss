@@ -23,6 +23,12 @@ export const SUBSCRIPTIONS = {
     label: "OpenRouter",
     text: "Sign in to your OpenRouter account.",
   },
+  google: {
+    provider: "google",
+    method: "oauth",
+    label: "Google AI",
+    text: "Sign in with your Google AI subscription. Google decides which plans it accepts.",
+  },
 };
 
 // Azure requires its resource and deployment in addition to an API key. The remaining
@@ -138,6 +144,7 @@ const signInHosts = {
   chatgpt: new Set(["auth.openai.com", "chatgpt.com", "auth0.openai.com"]),
   copilot: new Set(["github.com"]),
   openrouter: new Set(["openrouter.ai"]),
+  google: new Set(["accounts.google.com"]),
 };
 
 export function findSignInURL(row, line) {
@@ -147,6 +154,7 @@ export function findSignInURL(row, line) {
       continue;
     if (row === "copilot" && url.pathname !== "/login/device") continue;
     if (row === "openrouter" && url.pathname !== "/auth") continue;
+    if (row === "google" && url.pathname !== "/o/oauth2/v2/auth") continue;
     return url.href;
   }
 }
@@ -301,6 +309,7 @@ export function connectedFromStatus(text) {
       ?.profiles?.labels?.some((label) => label.startsWith("openrouter:default="))
       ? ["openrouter"]
       : []),
+    ...(has("google", ["oauth"]) ? ["google"] : []),
   ];
   const providers = entries
     .filter(

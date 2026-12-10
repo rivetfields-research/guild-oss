@@ -13,6 +13,7 @@ export type PreparedProviderFailoverOwner = {
   id: string;
   matchesContextOverflowError?: (ctx: ProviderSpecificErrorContext) => boolean | undefined;
   classifyFailoverReason?: (ctx: ProviderSpecificErrorContext) => FailoverReason | null | undefined;
+  formatUserFacingError?: (ctx: ProviderSpecificErrorContext) => string | undefined;
 };
 
 export function classifyProviderPluginError(

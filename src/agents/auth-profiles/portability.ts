@@ -24,10 +24,13 @@ export function resolveAuthProfilePortability(
     return { portable: false, reason: "credential-opted-out" };
   }
   if (credential.type === "oauth") {
+    // A DPoP-bound sign-in only works on the host that holds its device key.
     const portable =
+      !credential.dpop &&
       [credential.access, credential.refresh].some(
         (value) => typeof value === "string" && value.trim().length > 0,
-      ) && override === true;
+      ) &&
+      override === true;
     return portable
       ? { portable: true, reason: "oauth-provider-opted-in" }
       : { portable: false, reason: "non-portable-oauth-refresh-token" };

@@ -12,11 +12,20 @@ import {
 } from "../agents/auth-profiles/store-runtime.js";
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
 import type { OpenClawConfig } from "../config/config.js";
-import { startOAuthLoopbackCallbackServer } from "../infra/oauth-loopback-callback.js";
+import {
+  startOAuthLoopbackCallbackServer,
+  waitForOAuthRedirect,
+} from "../infra/oauth-loopback-callback.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
 import { renderOAuthPage } from "../shared/oauth-page.js";
 
 export { resolveEnvApiKey } from "../agents/model-auth-env.js";
+export { waitForOAuthRedirect };
+export {
+  ProviderAuthFailure,
+  type ProviderAuthFailureReason,
+  type ProviderAuthRecovery,
+} from "../plugins/provider-auth-failure.js";
 export { removeProviderAuthProfilesWithLock } from "../agents/auth-profiles/profiles.js";
 export { removeAuthProfileConfig } from "../plugins/provider-auth-helpers.js";
 export {
@@ -52,6 +61,8 @@ type ProviderOAuthLoopbackCallbackServer = {
   /** Flushes a deferred browser result, then closes; closed listeners ignore late completion. */
   complete: (response: ProviderOAuthLoopbackRenderedResponse & { status: number }) => Promise<void>;
   close: () => Promise<void>;
+  /** Bound redirect; differs from the requested one only when it asked for port 0. */
+  redirectUrl: string;
 };
 
 type ProviderOAuthLoopbackRenderedResponse = { body: string; contentType: string };

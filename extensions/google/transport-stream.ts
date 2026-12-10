@@ -911,22 +911,28 @@ export function createGoogleInteractionsTransportStreamFn(): StreamFn {
           const bearer = requestApiKey
             ? parseGeminiAuth(requestApiKey).headers.Authorization
             : undefined;
+          // Google AI subscription sign-in: the token runs on the per-user quota, sent as
+          // a bearer token with no x-goog-api-key. Other providers keep the header path.
+          const perUserQuota = model.provider === "google" && bearer !== undefined;
           const requestOptions = {
             ...options,
-            apiKey: requestApiKey,
+            apiKey: perUserQuota && bearer ? bearer.slice("Bearer ".length) : requestApiKey,
             [PROVIDER_MODEL_INPUT]: model.input,
-            ...(bearer
-              ? {
-                  headers: mergeTransportHeaders({ Authorization: bearer }, options?.headers),
-                }
-              : {}),
+            ...(perUserQuota
+              ? { perUserQuota }
+              : bearer
+                ? {
+                    headers: mergeTransportHeaders({ Authorization: bearer }, options?.headers),
+                  }
+                : {}),
           };
           const source = provider.streamSimple(model, context, requestOptions);
           const iterator = source[Symbol.asyncIterator]();
           // The adapter emits start only after the guarded HTTP request succeeds.
-          // Retry opening failures, never an error after streaming has started.
+          // Retry opening failures, never an error after streaming has started. A
+          // subscription error (allowance, eligibility) goes to the user as is.
           const first = await iterator.next();
-          if (!first.done && first.value.type === "error") {
+          if (!first.done && first.value.type === "error" && !perUserQuota) {
             await iterator.return?.();
             throw new Error(first.value.error.errorMessage ?? "Google Interactions request failed");
           }
