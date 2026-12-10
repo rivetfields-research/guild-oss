@@ -374,4 +374,82 @@ describe("sessions.files host read boundary", () => {
     expect(fs.readFileSync(outsidePath, "utf8")).toBe(outsideContent);
     expect(fs.existsSync(escapedPath)).toBe(false);
   });
+
+  // #73: files touched in another git worktree were listed, then every open said
+  // "session file not found" with no reason.
+  it.each([true, false])(
+    "opens every listed file or explains why it can't (host reads allowed: %s)",
+    async (allowHost) => {
+      const otherWorktree = outsideDirs.make("session-files-other-worktree-");
+      fs.writeFileSync(path.join(otherWorktree, "driver.py"), "print('drive')\n", "utf8");
+      fs.writeFileSync(path.join(otherWorktree, "profile.yaml"), "name: h01\n", "utf8");
+      fs.symlinkSync(otherWorktree, path.join(workspaceRoot, "worktree-link"));
+      const fixture = prepareHostFileRead({ permissionMode: "full" });
+      mockVisibleMessages([
+        assistantToolCall("read", { path: path.join(otherWorktree, "driver.py") }),
+        assistantToolCall("edit", {
+          path: path.relative(workspaceRoot, path.join(otherWorktree, "profile.yaml")),
+        }),
+        // The worktree switched branches after the chat, so this file is gone.
+        assistantToolCall("write", { path: path.join(otherWorktree, "profile.selftest.json") }),
+        assistantToolCall("read", { path: "worktree-link/driver.py" }),
+        assistantToolCall("read", { path: "src/readme.md" }),
+        assistantToolCall("read", { path: "deleted.txt" }),
+      ]);
+      const context = allowHost ? fixture.context : {};
+      const options = allowHost ? fixture.options : {};
+
+      const list = expectOkPayload(
+        await invoke("sessions.files.list", { sessionKey }, context, options),
+      );
+      const outcomes: Record<string, string> = {};
+      for (const file of list.files as Array<{ path: string; missing: boolean }>) {
+        const calls = await invoke(
+          "sessions.files.get",
+          { sessionKey, path: file.path },
+          context,
+          options,
+        );
+        const label = path.isAbsolute(file.path) ? path.basename(file.path) : file.path;
+        if (file.missing) {
+          const error = expectError(calls);
+          expect(error.details.type).toBe("session_file_not_found");
+          outcomes[label] = String(error.details.reason);
+        } else {
+          expect(expectOkPayload(calls).file.missing).toBe(false);
+          outcomes[label] = "opened";
+        }
+      }
+
+      expect(outcomes).toEqual({
+        // Without host reads, files outside the workspace are not offered at all.
+        ...(allowHost
+          ? {
+              "driver.py": "opened",
+              "profile.yaml": "opened",
+              "profile.selftest.json": "missing",
+            }
+          : {}),
+        // A link out of the workspace stays closed, but now says why.
+        "worktree-link/driver.py": "unreadable",
+        "src/readme.md": "opened",
+        "deleted.txt": "missing",
+      });
+      const folder = expectError(
+        await invoke("sessions.files.get", { sessionKey, path: "src" }, context, options),
+      );
+      expect(folder.details).toMatchObject({
+        type: "session_file_not_found",
+        reason: "not_a_file",
+      });
+      // Through a link, a missing file and an existing one look the same, so the
+      // reason never reveals what exists outside the workspace.
+      for (const linked of ["worktree-link/driver.py", "worktree-link/absent.txt"]) {
+        const error = expectError(
+          await invoke("sessions.files.get", { sessionKey, path: linked }, context, options),
+        );
+        expect(error.details.reason).toBe("unreadable");
+      }
+    },
+  );
 });

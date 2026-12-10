@@ -1,4 +1,4 @@
-import { isRecord } from "@openclaw/normalization-core/record-coerce";
+import { asOptionalRecord, isRecord } from "@openclaw/normalization-core/record-coerce";
 import { readStringValue } from "@openclaw/normalization-core/string-coerce";
 import { sliceUtf16Safe, truncateUtf16Safe } from "@openclaw/normalization-core/utf16-slice";
 import chalk from "chalk";
@@ -115,6 +115,16 @@ function shortId(value: string): string {
 }
 
 /** Formats and redacts arbitrary values before they are written to gateway logs. */
+/**
+ * Error details may carry a machine-readable `reason` (for example why a session
+ * file could not be read). Only short code-like values are logged so paths and
+ * user text never reach the response log.
+ */
+export function readLoggableErrorReason(details: unknown): string | undefined {
+  const reason = asOptionalRecord(details)?.reason;
+  return typeof reason === "string" && /^[a-z0-9_.-]{1,64}$/i.test(reason) ? reason : undefined;
+}
+
 export function formatForLog(value: unknown): string {
   try {
     if (value instanceof Error) {

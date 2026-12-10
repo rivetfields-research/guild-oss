@@ -48,6 +48,10 @@ import {
 } from "./open-path.js";
 import { createSessionFileReadAuthority } from "./session-file-read-authority.js";
 import {
+  SESSION_FILE_UNAVAILABLE_REASONS,
+  type SessionFileUnavailableReason,
+} from "./session-file-read.js";
+import {
   getRepositoryArtifact,
   listRepositoryArtifacts,
   resolveRepositoryArtifactPath,
@@ -295,13 +299,23 @@ async function loadSessionFiles(
   };
 }
 
-function respondSessionFileNotFound(respond: RespondFn, filePath: string, reason?: string) {
+function readUnavailableReason(result: unknown): SessionFileUnavailableReason | undefined {
+  const reason =
+    result && typeof result === "object" && "reason" in result ? result.reason : undefined;
+  return SESSION_FILE_UNAVAILABLE_REASONS.find((known) => known === reason);
+}
+
+function respondSessionFileNotFound(
+  respond: RespondFn,
+  filePath: string,
+  reason: SessionFileUnavailableReason,
+) {
   respond(
     false,
     undefined,
     sessionFilesError("session_file_not_found", "session file not found", {
       path: filePath,
-      ...(reason ? { reason } : {}),
+      reason,
     }),
   );
 }
@@ -444,9 +458,7 @@ async function handleSessionFilesRead(
               respondSessionFileNotFound(
                 respond,
                 request.params.path,
-                "reason" in fileResult && fileResult.reason === "outside_session_boundary"
-                  ? "outside_session_boundary"
-                  : undefined,
+                readUnavailableReason(fileResult) ?? "missing",
               );
           } else if (typeof file.content !== "string" && file.previewKind !== "unsupported") {
             failure = () => respondSessionFileTooLarge(respond, file, request.params.path);
@@ -532,7 +544,7 @@ export const sessionsFilesHandlers: GatewayRequestHandlers = {
           return;
         }
         if (!loaded.agentId || !loaded.entry?.sessionId) {
-          respondSessionFileNotFound(respond, params.path);
+          respondSessionFileNotFound(respond, params.path, "no_workspace");
           return;
         }
         const authorize = () => {
@@ -557,7 +569,7 @@ export const sessionsFilesHandlers: GatewayRequestHandlers = {
             });
         assertSourceCurrent();
         if (update.status === "missing") {
-          respondSessionFileNotFound(respond, params.path);
+          respondSessionFileNotFound(respond, params.path, "missing");
           return;
         }
         if (update.status !== "updated") {

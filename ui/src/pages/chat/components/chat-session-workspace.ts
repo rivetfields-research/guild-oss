@@ -85,6 +85,31 @@ function unsupportedFileSidebarContent(
   };
 }
 
+/** Plain-words reason for a file the Gateway could not open (#73). */
+export function describeSessionFileError(error: unknown, session: string): string | undefined {
+  if (
+    !(error instanceof GatewayRequestError) ||
+    typeof error.details !== "object" ||
+    error.details === null
+  ) {
+    return undefined;
+  }
+  switch ((error.details as { reason?: unknown }).reason) {
+    case "outside_session_boundary":
+      return t("chat.detailPanel.outsideSessionBoundary", { session });
+    case "missing":
+      return t("chat.detailPanel.fileMissing");
+    case "not_a_file":
+      return t("chat.detailPanel.fileNotAFile");
+    case "unreadable":
+      return t("chat.detailPanel.fileUnreadable");
+    case "no_workspace":
+      return t("chat.detailPanel.fileNoWorkspace");
+    default:
+      return undefined;
+  }
+}
+
 function workspaceBrowserFilePath(root: string | undefined, filePath: string): string {
   if (!root) {
     return filePath;
@@ -347,17 +372,11 @@ function openFile(
           : undefined;
       },
       resolveError: (error) =>
-        error instanceof GatewayRequestError &&
-        typeof error.details === "object" &&
-        error.details !== null &&
-        "reason" in error.details &&
-        error.details.reason === "outside_session_boundary"
-          ? t("chat.detailPanel.outsideSessionBoundary", {
-              session:
-                (viewingSession ? draftContext?.sessionTitle : undefined) ??
-                resolveSessionDisplayName(sessionKey),
-            })
-          : undefined,
+        describeSessionFileError(
+          error,
+          (viewingSession ? draftContext?.sessionTitle : undefined) ??
+            resolveSessionDisplayName(sessionKey),
+        ),
     },
   );
 }

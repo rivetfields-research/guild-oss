@@ -867,6 +867,30 @@ describe("openSessionWorkspaceFile", () => {
       }),
       message: "This file is outside Main Session's workspace, and you can't open it.",
     },
+    ...[
+      {
+        reason: "missing",
+        message:
+          "This file no longer exists. It may have been moved, deleted, or left behind when a branch or worktree changed.",
+      },
+      { reason: "not_a_file", message: "This path is a folder, not a file." },
+      {
+        reason: "unreadable",
+        message:
+          "This file can't be opened safely here. It may be a link to another folder or a special file.",
+      },
+      {
+        reason: "no_workspace",
+        message: "This chat has no workspace folder to open files from.",
+      },
+    ].map(({ reason, message }) => ({
+      error: new GatewayRequestError({
+        code: "INVALID_REQUEST",
+        message: "session file not found",
+        details: { type: "session_file_not_found", reason },
+      }),
+      message,
+    })),
   ])("keeps a rejected file open with its reason: $message", async ({ error, message }) => {
     const handleOpenSidebar = createSidebarContentRecorder();
     const completed = createDeferred();

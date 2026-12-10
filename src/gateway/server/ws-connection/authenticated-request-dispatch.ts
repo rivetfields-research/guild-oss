@@ -37,7 +37,12 @@ import { bindWebSocketRequestMutationAuthority } from "../../server-methods/sess
 import type { GatewayRequestEntry } from "../../server-request-entry.js";
 import { SharedGatewaySessionGenerationState } from "../../server-shared-auth-generation.js";
 import { classifyGatewayStaleInstall } from "../../stale-install.js";
-import { formatForLog, logWs, summarizeSessionListForWsLog } from "../../ws-log.js";
+import {
+  formatForLog,
+  logWs,
+  readLoggableErrorReason,
+  summarizeSessionListForWsLog,
+} from "../../ws-log.js";
 import {
   hasCurrentGatewayPolicyClientSource,
   invalidateGatewayPolicyClient,
@@ -364,6 +369,7 @@ export function createGatewayAuthenticatedRequestDispatcher(params: {
             method: req.method,
             errorCode: responseError?.code,
             errorMessage: responseError?.message,
+            errorReason: readLoggableErrorReason(responseError?.details),
             ...logMeta,
             ...(req.method === "sessions.list" ? summarizeSessionListForWsLog(req.params) : {}),
             bytes: sendResult.kind === "sent" ? sendResult.bytes : undefined,

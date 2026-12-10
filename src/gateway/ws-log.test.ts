@@ -13,6 +13,7 @@ import {
   logWs,
   summarizeAgentEventForWsLog,
   summarizeSessionListForWsLog,
+  readLoggableErrorReason,
 } from "./ws-log.js";
 import { setGatewayWsLogStyle } from "./ws-logging.js";
 
@@ -39,6 +40,17 @@ afterEach(() => {
 });
 
 describe("gateway ws log helpers", () => {
+  test("logs short error reasons but never paths or free text", () => {
+    expect(readLoggableErrorReason({ type: "x", reason: "outside_session_boundary" })).toBe(
+      "outside_session_boundary",
+    );
+    expect(readLoggableErrorReason({ reason: "missing" })).toBe("missing");
+    expect(readLoggableErrorReason({ reason: "/Users/me/secret.txt" })).toBeUndefined();
+    expect(readLoggableErrorReason({ reason: "file was deleted" })).toBeUndefined();
+    expect(readLoggableErrorReason({ reason: 3 })).toBeUndefined();
+    expect(readLoggableErrorReason(undefined)).toBeUndefined();
+  });
+
   test("keeps failures and one-second responses at info while retaining successful traffic at debug", async () => {
     const output = vi.fn();
     loggingState.rawConsole = { log: output, info: output, warn: output, error: output };
