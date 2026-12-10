@@ -65,6 +65,29 @@ describe("resolveModelCandidateChain", () => {
       },
     ]);
   });
+
+  it("does not fall back to the default model when no fallbacks are configured (#76)", () => {
+    const chain = (fallbacks: string[]) =>
+      resolveModelCandidateChain({
+        cfg: {
+          agents: {
+            defaults: { model: { primary: "anthropic/claude-opus-5-5", fallbacks } },
+          },
+        },
+        provider: "microsoft-foundry",
+        model: "harness-gpt61-sol",
+        requestedRouteResolution: "resolved",
+        manifestPlugins: [],
+      }).map(({ provider, model, routeOrigin }) => `${provider}/${model}:${routeOrigin}`);
+
+    expect(chain([])).toEqual(["microsoft-foundry/harness-gpt61-sol:requested"]);
+    // A fallback ladder the user set up still ends with the configured primary.
+    expect(chain(["openai/gpt-6.1-sol"])).toEqual([
+      "microsoft-foundry/harness-gpt61-sol:requested",
+      "openai/gpt-6.1-sol:configured-fallback",
+      "anthropic/claude-opus-5-5:configured-primary",
+    ]);
+  });
 });
 
 describe("resolveImageFallbackCandidates", () => {

@@ -13,6 +13,7 @@ import {
   keyProviders,
   localRows,
   modelChoices,
+  isPremiumModel,
   pickDefaultModel,
 } from "./device-connect.mjs";
 
@@ -230,4 +231,22 @@ test("onboarding starts with a strong default model instead of asking", () => {
   assert.equal(pick("anthropic/claude-haiku-5-5", "anthropic/claude-sonnet-5-5"), "anthropic/claude-sonnet-5-5");
   assert.equal(pick("ollama/llama4", "ollama/qwen3"), "ollama/llama4");
   assert.equal(pickDefaultModel([]), undefined);
+});
+
+test("the automatic default is never an Opus-class or pro model (#76)", () => {
+  const pick = (...ids) => pickDefaultModel(ids.map((id) => ({ id, label: id })))?.id;
+  // Catalog order lists Opus first; a Claude subscription still starts on Sonnet.
+  assert.equal(
+    pick("anthropic/claude-opus-5-5", "anthropic/claude-opus-5", "anthropic/claude-sonnet-5-5"),
+    "anthropic/claude-sonnet-5-5",
+  );
+  assert.equal(pick("anthropic/claude-opus-5-5", "anthropic/claude-sonnet-5"), "anthropic/claude-sonnet-5");
+  assert.equal(pick("anthropic/claude-opus-5-5", "anthropic/claude-haiku-5-5"), "anthropic/claude-haiku-5-5");
+  assert.equal(pick("openai/gpt-6-astra", "openai/gpt-6.1-sol"), "openai/gpt-6.1-sol");
+  assert.equal(pick("github-copilot/claude-opus-5.5", "github-copilot/claude-sonnet-5.5"), "github-copilot/claude-sonnet-5.5");
+  assert.equal(pick("anthropic/claude-opus-5-5", "ollama/qwen3"), "ollama/qwen3");
+  // Only premium models: no automatic pick, the user chooses.
+  assert.equal(pick("anthropic/claude-opus-5-5", "openai/gpt-6-astra", "openai/gpt-5.5-pro"), undefined);
+  assert.equal(isPremiumModel("anthropic/claude-opus-5-5"), true);
+  assert.equal(isPremiumModel("anthropic/claude-sonnet-5-5"), false);
 });

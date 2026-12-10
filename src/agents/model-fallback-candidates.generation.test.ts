@@ -20,8 +20,9 @@ describe("fallback candidates across provider generations", () => {
   afterEach(() => resetPluginRuntimeStateForTest());
 
   it("refreshes native candidates when an agent switches to and from ACP", () => {
+    // The configured primary is appended only behind a configured fallback ladder.
     const agent: NonNullable<NonNullable<OpenClawConfig["agents"]>["entries"]>[string] = {
-      model: "agent/pinned",
+      model: { primary: "agent/pinned", fallbacks: ["native/backup"] },
     };
     const cfg: OpenClawConfig = {
       agents: {
@@ -39,18 +40,22 @@ describe("fallback candidates across provider generations", () => {
         allowPluginNormalization: false,
       }).map(({ provider, model }) => `${provider}/${model}`);
     withPluginRuntimeGenerationScope({ metadataSnapshot }, () => {
-      expect(resolve()).toEqual(["native/primary", "agent/pinned"]);
+      expect(resolve()).toEqual(["native/primary", "native/backup", "agent/pinned"]);
       agent.runtime = { type: "acp" };
       expect(resolve()).toEqual(["native/primary", "native/backup"]);
       agent.runtime = undefined;
-      expect(resolve()).toEqual(["native/primary", "agent/pinned"]);
+      expect(resolve()).toEqual(["native/primary", "native/backup", "agent/pinned"]);
     });
   });
 
   it("refreshes cached primary candidates when agent utility selection or separation changes", () => {
     const provider = "utility-cache-agent";
     const cfg: OpenClawConfig = {
-      agents: { defaults: {}, entries: { worker: {} } },
+      // A fallback ladder (deduplicated with the request) keeps the configured-primary hop.
+      agents: {
+        defaults: { model: { fallbacks: ["ordinary/requested"] } },
+        entries: { worker: {} },
+      },
       models: {
         providers: {
           [provider]: {
@@ -215,7 +220,9 @@ describe("fallback candidates across provider generations", () => {
       const runtimeInput = "release";
       const cfg: OpenClawConfig = createModelFallbackConfig(
         `${provider}/${origin === "configured-primary" ? "latest" : "primary"}`,
-        origin === "configured-primary" ? [] : [`${provider}/latest`],
+        // The configured primary is appended only behind a configured ladder; this one
+        // repeats the requested model so the chain itself is unchanged.
+        origin === "configured-primary" ? [`${provider}/other`] : [`${provider}/latest`],
       );
       const metadataSnapshot = createPluginMetadataSnapshotFixture({
         plugins: [
@@ -314,7 +321,9 @@ describe("fallback candidates across provider generations", () => {
     const provider = "guarded-primary";
     const cfg: OpenClawConfig = {
       plugins: { enabled: true },
-      agents: { defaults: { model: { primary: `${provider}/latest`, fallbacks: [] } } },
+      agents: {
+        defaults: { model: { primary: `${provider}/latest`, fallbacks: [`${provider}/other`] } },
+      },
       models: {
         providers: {
           [provider]: {

@@ -336,23 +336,33 @@ export function modelChoices(catalog, providers, connections = {}) {
   return [...choices.values()];
 }
 
-// The model a new setup starts with, so onboarding needs no "choose a model" step: the
-// strongest everyday model of the connected providers, else the first one offered.
+// The model a new setup starts with, so onboarding needs no "choose a model" step: an
+// affordable everyday model of the connected providers (#76). Guild never picks a top-tier
+// model (Claude Opus, GPT "pro"/Astra) on its own; the user can still choose one.
 const DEFAULT_MODEL_PREFERENCE = [
   /^openai(?:-codex)?\/gpt-6\.1-sol$/u,
   /^openai(?:-codex)?\/gpt-6(?:\.\d+)?(?:-sol)?$/u,
-  /^anthropic\/claude-(?:opus|sonnet)-5/u,
-  /^anthropic\/claude-/u,
-  /^github-copilot\/(?:gpt-6|claude-)/u,
-  /^openrouter\/(?:openai\/gpt-6|anthropic\/claude-)/u,
+  /^anthropic\/claude-sonnet-5-5$/u,
+  /^anthropic\/claude-sonnet-/u,
+  /^anthropic\/claude-haiku-/u,
+  /^github-copilot\/(?:gpt-6(?:\.\d+)?(?:-sol)?$|claude-sonnet-)/u,
+  /^openrouter\/(?:openai\/gpt-6(?:\.\d+)?(?:-sol)?$|anthropic\/claude-sonnet-)/u,
 ];
+
+// Premium models that cost the most and use up a plan's allowance fastest.
+const PREMIUM_MODEL = /(?:^|\/)claude-(?:opus|mythos)|(?:^|\/)gpt-[\d.]+-(?:pro|astra)\b/u;
+
+export function isPremiumModel(id) {
+  return PREMIUM_MODEL.test(String(id ?? ""));
+}
 
 export function pickDefaultModel(choices = []) {
   for (const pattern of DEFAULT_MODEL_PREFERENCE) {
     const match = choices.find(({ id }) => pattern.test(id));
     if (match) return match;
   }
-  return choices[0];
+  // Undefined when only premium models are offered: the user chooses one themselves.
+  return choices.find(({ id }) => !isPremiumModel(id));
 }
 
 const plainEmail = /[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,24}/u;
