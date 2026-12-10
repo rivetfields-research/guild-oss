@@ -4,11 +4,13 @@ import * as dnsPromises from "node:dns/promises";
 import type { Server } from "node:http";
 import { createServer } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createDeferred } from "../../test/helpers/promise.js";
 import { oauthSuccessHtml } from "../plugin-sdk/provider-oauth-runtime.js";
 import { acquireTestPortBlock, type TestPortClaim } from "../test-utils/port-claims.js";
 import { hasErrnoCode } from "./errno.js";
 import {
   startOAuthLoopbackCallbackServer,
+  waitForOAuthRedirect,
   type OAuthLoopbackCallbackServer,
 } from "./oauth-loopback-callback.js";
 
@@ -386,7 +388,6 @@ describe("OAuth loopback callback server", () => {
   );
 
   it.each([
-    { options: { redirectUrl: "http://127.0.0.1:0/oauth/callback" }, error: "valid TCP port" },
     {
       options: { redirectUrl: "http://localhost:8080/oauth/callback", bindOnlyHostname: "0.0.0.0" },
       error: "OAuth callback bind must use",
@@ -407,5 +408,124 @@ describe("OAuth loopback callback server", () => {
         timeoutMs: 5_000,
       }),
     ).rejects.toThrow(error);
+  });
+});
+
+describe("OAuth loopback dynamic port", () => {
+  it("binds a free port for port 0 and reports the bound redirect", async () => {
+    const state = "state-1234567890";
+    const callback = await startOAuthLoopbackCallbackServer({
+      redirectUrl: "http://127.0.0.1:0/oauth/callback",
+      expectedState: state,
+      timeoutMs: 5_000,
+    });
+    openCallbacks.push(callback);
+    const redirect = new URL(callback.redirectUrl);
+    const port = Number(redirect.port);
+    expect(port).toBeGreaterThan(0);
+    expect(redirect.pathname).toBe("/oauth/callback");
+
+    const response = await fetch(callbackUrl("127.0.0.1", port, `?code=right&state=${state}`));
+    await response.text();
+    await expect(callback.waitForCallback()).resolves.toMatchObject({ code: "right" });
+  });
+});
+
+describe("waitForOAuthRedirect", () => {
+  const state = "state-1234567890";
+  const validQuery = `?code=code&state=${state}`;
+
+  async function openCallback(port: number, timeoutMs = 5_000) {
+    const callback = await startOAuthLoopbackCallbackServer({
+      redirectUrl: callbackUrl("127.0.0.1", port),
+      expectedState: state,
+      timeoutMs,
+    });
+    openCallbacks.push(callback);
+    return callback;
+  }
+
+  function pendingPaste() {
+    const answer = createDeferred<string>();
+    let signal: AbortSignal | undefined;
+    const paste = vi.fn((pasteSignal: AbortSignal) => {
+      signal = pasteSignal;
+      pasteSignal.addEventListener("abort", () => answer.reject(new Error("prompt closed")), {
+        once: true,
+      });
+      return answer.promise;
+    });
+    return { answer, paste, signal: () => signal };
+  }
+
+  it("finishes from a pasted address while the listener never hears from the browser", async () => {
+    const port = await getClaimedPort();
+    const server = await openCallback(port);
+    const pasted = pendingPaste();
+    const result = waitForOAuthRedirect({ server, paste: pasted.paste, expectedState: state });
+
+    expect(pasted.paste).toHaveBeenCalledOnce();
+    pasted.answer.resolve(` "${callbackUrl("127.0.0.1", port, `${validQuery}&iss=issuer`)}" `);
+
+    const answer = await result;
+    expect(answer).toMatchObject({ type: "authorization_code", code: "code", state });
+    expect(answer.type === "authorization_code" && answer.parameters.get("iss")).toBe("issuer");
+  });
+
+  it("closes the open paste prompt when the browser returns to the listener", async () => {
+    const port = await getClaimedPort();
+    const server = await openCallback(port);
+    const pasted = pendingPaste();
+    const result = waitForOAuthRedirect({ server, paste: pasted.paste, expectedState: state });
+
+    const response = await fetch(callbackUrl("127.0.0.1", port, validQuery));
+    await response.text();
+
+    await expect(result).resolves.toMatchObject({ type: "authorization_code", code: "code" });
+    expect(pasted.signal()?.aborted).toBe(true);
+  });
+
+  it("keeps the paste answering after the listener fails, and alone without a listener", async () => {
+    const port = await getClaimedPort();
+    const server = await openCallback(port, 1);
+    const afterTimeout = pendingPaste();
+    const result = waitForOAuthRedirect({
+      server,
+      paste: afterTimeout.paste,
+      expectedState: state,
+    });
+    await expect(server.waitForCallback()).rejects.toThrow("OAuth callback timeout");
+    afterTimeout.answer.resolve(`code-1#${state}`);
+    await expect(result).resolves.toMatchObject({ code: "code-1" });
+
+    const alone = pendingPaste();
+    const pasteOnly = waitForOAuthRedirect({
+      server: undefined,
+      paste: alone.paste,
+      expectedState: state,
+    });
+    alone.answer.resolve("code-2");
+    await expect(pasteOnly).resolves.toMatchObject({ code: "code-2" });
+  });
+
+  it("ends the wait when the person cancels the paste prompt or the owner cancels", async () => {
+    const port = await getClaimedPort();
+    const server = await openCallback(port);
+    const cancelled = pendingPaste();
+    const result = waitForOAuthRedirect({ server, paste: cancelled.paste, expectedState: state });
+    cancelled.answer.reject(new Error("Setup cancelled."));
+    await expect(result).rejects.toThrow("Setup cancelled.");
+
+    const owner = new AbortController();
+    const ownerCancelled = pendingPaste();
+    const ownerResult = waitForOAuthRedirect({
+      server,
+      paste: ownerCancelled.paste,
+      expectedState: state,
+      signal: owner.signal,
+    });
+    owner.abort();
+    await expect(ownerResult).rejects.toThrow();
+    expect(ownerCancelled.signal()?.aborted).toBe(true);
   });
 });

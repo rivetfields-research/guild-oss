@@ -4,7 +4,7 @@ import { buildApiErrorObservationFields } from "../embedded-agent-error-observat
 import { classifyFailoverSignal, isContextOverflowError } from "../failover/classify.js";
 import { makeAssistantMessageFixture } from "../test-helpers/assistant-message-fixtures.js";
 import { classifyAssistantFailoverReason } from "./assistant-message-failures.js";
-import { formatAssistantErrorText } from "./error-text.js";
+import { formatAssistantErrorText, formatUserFacingAssistantErrorText } from "./error-text.js";
 import { classifyProviderRuntimeFailureKind } from "./provider-runtime-failure.js";
 
 vi.mock("../../plugins/provider-failover.js", () => ({
@@ -84,5 +84,34 @@ describe("assistant diagnostic provider ownership", () => {
     vi.mocked(classifyProviderFailoverSignalWithPlugin).mockReturnValue("context_overflow");
     expect(isContextOverflowError("prompt reached the tenant maximum")).toBe(true);
     expect(classifyProviderFailoverSignalWithPlugin).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe("provider-owned user-facing error copy", () => {
+  it("uses the owner's message for an error it recognizes and the default otherwise", () => {
+    const formatUserFacingError = vi.fn((ctx: { errorMessage: string; code?: string }) =>
+      ctx.code === "plan_allowance" ? "You've used your plan allowance." : undefined,
+    );
+    const owner = { id: "synthetic-owner", formatUserFacingError };
+
+    expect(
+      formatUserFacingAssistantErrorText(
+        makeAssistantMessageFixture({
+          errorMessage: "HTTP 429: plan allowance",
+          errorCode: "plan_allowance",
+        }),
+        { providerOwner: owner },
+      ),
+    ).toBe("You've used your plan allowance.");
+    expect(formatUserFacingError).toHaveBeenCalledWith(
+      expect.objectContaining({ provider: "synthetic-owner", code: "plan_allowance" }),
+    );
+
+    expect(
+      formatUserFacingAssistantErrorText(
+        makeAssistantMessageFixture({ errorMessage: "provider sent an opaque failure" }),
+        { providerOwner: owner },
+      ),
+    ).not.toBe("You've used your plan allowance.");
   });
 });

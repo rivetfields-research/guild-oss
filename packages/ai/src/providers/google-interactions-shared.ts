@@ -161,23 +161,30 @@ export async function runGoogleInteractionsLifecycle<T extends GoogleApiType>(pa
       model,
     });
 
-    const headers = resolveAiTransportHeaderSentinels(
-      mergeTransportHeaders(
-        {
-          "Content-Type": "application/json",
-          ...(apiKey.trimStart().startsWith("{") &&
-          Object.keys({ ...model.headers, ...options?.headers }).some(
-            (name) => name.toLowerCase() === "authorization",
-          )
-            ? {}
-            : { "x-goog-api-key": apiKey }),
-          "Api-Revision": "2026-05-20",
-        },
-        googleClientHeaders,
-        model.headers,
-        options?.headers,
-      ),
-    ) ?? { "Content-Type": "application/json", "x-goog-api-key": apiKey };
+    const perUserQuota = options?.perUserQuota === true;
+    const headers =
+      resolveAiTransportHeaderSentinels(
+        mergeTransportHeaders(
+          {
+            "Content-Type": "application/json",
+            ...(perUserQuota
+              ? { Authorization: `Bearer ${apiKey}` }
+              : apiKey.trimStart().startsWith("{") &&
+                  Object.keys({ ...model.headers, ...options?.headers }).some(
+                    (name) => name.toLowerCase() === "authorization",
+                  )
+                ? {}
+                : { "x-goog-api-key": apiKey }),
+            "Api-Revision": "2026-05-20",
+          },
+          googleClientHeaders,
+          model.headers,
+          options?.headers,
+        ),
+      ) ??
+      (perUserQuota
+        ? { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` }
+        : { "Content-Type": "application/json", "x-goog-api-key": apiKey });
 
     logGoogleInteractionsDebug("request", {
       method: "POST",
@@ -208,7 +215,21 @@ export async function runGoogleInteractionsLifecycle<T extends GoogleApiType>(pa
       logGoogleInteractionsDebug("request failed", {
         status: response.status,
       });
-      throw new Error(`Google Interactions API error HTTP ${response.status}: ${errorText}`);
+      const message = `Google Interactions API error HTTP ${response.status}: ${errorText}`;
+      // A subscription's monthly token allowance is not a burst limit: name it so the
+      // provider can tell the user, and keep Google's countdown when it sends one.
+      if (perUserQuota && response.status === 429 && /"PlanTokensPer\w+"/.test(errorText)) {
+        const retryAfter = Number(response.headers.get("retry-after"));
+        throw Object.assign(
+          new Error(
+            Number.isFinite(retryAfter) && retryAfter > 0
+              ? `${message}; Retry-After: ${retryAfter} seconds`
+              : message,
+          ),
+          { code: "google_plan_allowance_exhausted", status: 429 },
+        );
+      }
+      throw new Error(message);
     }
 
     if (!response.body) {

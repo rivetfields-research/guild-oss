@@ -20,7 +20,7 @@ import {
 test("the connection choices include subscriptions, keys, and both local servers", () => {
   assert.deepEqual(
     connectRows().map(({ id }) => id),
-    ["chatgpt", "claude", "copilot", "openrouter"],
+    ["chatgpt", "claude", "copilot", "openrouter", "google"],
   );
   assert.deepEqual(
     localRows({}).map(({ id }) => id),
@@ -180,7 +180,30 @@ test("browser sign-in uses provider-specific URLs and displays the Copilot devic
     findSignInURL("openrouter", "https://openrouter.ai@example.invalid/auth"),
     undefined,
   );
+  assert.equal(
+    findSignInURL(
+      "google",
+      "Open: https://accounts.google.com/o/oauth2/v2/auth?client_id=fixture&state=s",
+    ),
+    "https://accounts.google.com/o/oauth2/v2/auth?client_id=fixture&state=s",
+  );
+  assert.equal(findSignInURL("google", "https://accounts.google.com/signin"), undefined);
+  assert.equal(
+    findSignInURL("google", "https://accounts.google.com.example.invalid/o/oauth2/v2/auth"),
+    undefined,
+  );
   assert.equal(findDeviceCode("│ Code: AB12-CD34 │"), "AB12-CD34");
+});
+
+test("a Google AI sign-in counts as the Google subscription; a Gemini key does not", () => {
+  const status = (profiles) =>
+    JSON.stringify({
+      auth: { providers: [{ provider: "google", effective: { kind: "profile" }, profiles }] },
+    });
+  assert.deepEqual(connectedFromStatus(status({ oauth: 1 })).subscriptions, ["google"]);
+  assert.deepEqual(connectedFromStatus(status({ oauth: 1 })).providers, ["google"]);
+  assert.deepEqual(connectedFromStatus(status({ apiKey: 1 })).subscriptions, []);
+  assert.deepEqual(connectedFromStatus(status({ apiKey: 1 })).providers, ["google"]);
 });
 
 test("the model picker includes available models from connected providers and the local probe", () => {

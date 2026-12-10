@@ -2,10 +2,15 @@ import { describe, expect, it } from "vitest";
 import { createGoogleGeminiCliProvider, createGoogleProvider } from "./provider-contract-api.js";
 
 describe("google provider contract", () => {
-  it("exposes Google AI Studio API-key setup", () => {
+  it("exposes Google sign-in and Google AI Studio API-key setup", () => {
     const provider = createGoogleProvider();
 
     expect(provider.auth).toEqual([
+      expect.objectContaining({
+        id: "oauth",
+        kind: "oauth",
+        label: "Sign in with Google (AI subscription)",
+      }),
       expect.objectContaining({
         id: "api-key",
         label: "Google AI Studio API key",

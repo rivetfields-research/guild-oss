@@ -9,6 +9,8 @@ import {
   createGoogleVideoGenerationProviderMetadata,
 } from "./generation-provider-metadata.js";
 import { geminiMemoryEmbeddingProviderAdapter } from "./memory-embedding-adapter.js";
+import { registerGooglePlanChatPaste } from "./plan-chat-paste.js";
+import { registerGooglePlanNodeRelay } from "./plan-node-relay.js";
 import { buildGoogleProvider } from "./provider-registration.js";
 import { createLazyGoogleRealtimeVoiceProvider } from "./realtime-voice-lazy.js";
 import { buildGoogleSpeechProvider } from "./speech-provider.js";
@@ -39,6 +41,8 @@ export default definePluginEntry({
   name: "Google Plugin",
   description: "Bundled Google plugin",
   register(api) {
+    registerGooglePlanNodeRelay(api);
+    registerGooglePlanChatPaste(api);
     api.registerCliBackend(buildGoogleGeminiCliBackend());
     api.registerProvider(buildGoogleGeminiCliProvider());
     api.registerProvider(buildGoogleProvider());

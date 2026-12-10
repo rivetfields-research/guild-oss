@@ -255,6 +255,11 @@ export function normalizeGoogleInteractionsToolChoice(
 export type GoogleInteractionsOptions = Omit<GoogleProviderOptions, "toolChoice"> &
   ProviderStreamOptions & {
     toolChoice?: GoogleInteractionsToolChoice;
+    /**
+     * The key is a Google OAuth access token for the per-user quota (a Google AI
+     * subscription): send it as a bearer token, never as `x-goog-api-key`.
+     */
+    perUserQuota?: boolean;
   };
 
 export function buildGoogleInteractionsParams<T extends GoogleApiType>(

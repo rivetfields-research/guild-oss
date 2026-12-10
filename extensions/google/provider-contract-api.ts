@@ -11,6 +11,13 @@ export function createGoogleProvider(): ProviderPlugin {
     envVars: ["GEMINI_API_KEY", "GOOGLE_API_KEY"],
     auth: [
       {
+        id: "oauth",
+        kind: "oauth",
+        label: "Sign in with Google (AI subscription)",
+        hint: "Use your Google AI subscription",
+        run: noopAuth,
+      },
+      {
         id: "api-key",
         kind: "api_key",
         label: "Google AI Studio API key",

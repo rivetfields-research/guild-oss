@@ -1452,7 +1452,7 @@ function resetWaitingRows() {
 
 function deviceAction(action) {
   const [, verb, row] =
-    /^connect-(cancel|reopen)-(chatgpt|claude|copilot|openrouter)$/u.exec(action) ?? [];
+    /^connect-(cancel|reopen)-(chatgpt|claude|copilot|openrouter|google)$/u.exec(action) ?? [];
   if (verb === "cancel") {
     device.aborts[row]?.abort();
     delete device.aborts[row];

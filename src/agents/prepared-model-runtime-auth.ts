@@ -55,6 +55,7 @@ export function hasSamePreparedModelCatalogAuth(
             refresh: _refresh,
             expires: _expires,
             idToken: _idToken,
+            dpop: _dpop,
             ...account
           } = profile;
           return [id, account];

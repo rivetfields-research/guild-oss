@@ -9,6 +9,7 @@ import {
   normalizeUniqueTrimmedStringList,
 } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { normalizeGoogleModelId, stripGoogleProviderPrefix } from "./model-id.js";
+import { GOOGLE_PLAN_MODEL_IDS } from "./plan-models.js";
 import { isOfficialGoogleAiStudioBaseUrl } from "./src/google-api-base-url.js";
 
 const GOOGLE_GEMINI_CLI_PROVIDER_ID = "google-gemini-cli";
@@ -100,7 +101,10 @@ export function resolveGoogleModelApi(params: {
     return params.api;
   }
   const baseUrl = model?.baseUrl ?? params.providerConfig?.baseUrl ?? params.baseUrl;
-  return isOfficialGoogleAiStudioBaseUrl(baseUrl) && isGoogleFlashTextModelId(params.modelId)
+  // Google AI subscription models are served only by Interactions.
+  return isOfficialGoogleAiStudioBaseUrl(baseUrl) &&
+    (isGoogleFlashTextModelId(params.modelId) ||
+      GOOGLE_PLAN_MODEL_IDS.has(stripGoogleProviderPrefix(params.modelId)))
     ? "google-interactions"
     : "google-generative-ai";
 }

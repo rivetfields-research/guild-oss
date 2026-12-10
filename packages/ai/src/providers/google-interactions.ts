@@ -61,5 +61,6 @@ export const streamSimpleGoogleInteractions: StreamFunction<
     thinking: buildGoogleInteractionsSimpleThinking(model, options),
     ...(toolChoice ? { toolChoice } : {}),
     ...(videoMetadata !== undefined ? { videoMetadata } : {}),
+    ...(record.perUserQuota === true ? { perUserQuota: true } : {}),
   });
 };

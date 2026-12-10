@@ -469,7 +469,7 @@ test("a fresh Mac starts offline, connects several keys, gets a default model an
   fixtures.send(welcome, "action", "start-setup");
   assert.deepEqual(
     welcome.view.rows.map(({ id }) => id),
-    ["chatgpt", "claude", "copilot", "openrouter"],
+    ["chatgpt", "claude", "copilot", "openrouter", "google"],
   );
   assert.deepEqual(
     welcome.view.localRows.map(({ id }) => id),
