@@ -36,3 +36,27 @@ export function guildMenuItems({
     { role: "quit" },
   ];
 }
+
+export const ISSUES_URL = "https://github.com/rivetfields-research/guild-oss/issues/new";
+
+/**
+ * A new bug report on GitHub with the version filled in. The field ids (`version`, `os`)
+ * come from .github/ISSUE_TEMPLATE/bug_report.yml.
+ */
+export function reportProblemURL({ version, system } = {}) {
+  const url = new URL(ISSUES_URL);
+  url.searchParams.set("template", "bug_report.yml");
+  if (version) url.searchParams.set("version", String(version));
+  if (system) url.searchParams.set("os", String(system));
+  return url.href;
+}
+
+/** The Help menu: Report a Problem opens the bug report in the person's browser. */
+export function helpMenuItems({ version, system, on }) {
+  return [
+    {
+      label: "Report a Problem…",
+      click: () => on.openExternal(reportProblemURL({ version, system })),
+    },
+  ];
+}

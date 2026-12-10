@@ -92,7 +92,7 @@ import {
   downloadSpeechModel,
   speechStatus,
 } from "./local-speech.mjs";
-import { guildMenuItems } from "./guild-menu.mjs";
+import { guildMenuItems, helpMenuItems } from "./guild-menu.mjs";
 import {
   claimLocalWorkspace,
   ensureLocalGateway,
@@ -2015,8 +2015,29 @@ function buildMenu() {
         ],
       },
       { role: "windowMenu" },
+      {
+        role: "help",
+        submenu: helpMenuItems({
+          version: app.getVersion(),
+          system: systemSummary(),
+          on: { openExternal: openOutside },
+        }),
+      },
     ]),
   );
+}
+
+/** For a bug report: "macOS 26.1 (arm64)". No model name, serial or anything personal. */
+function systemSummary() {
+  const release = process.getSystemVersion?.();
+  const name = process.platform === "darwin" ? "macOS" : process.platform;
+  return release ? `${name} ${release} (${process.arch})` : `${name} (${process.arch})`;
+}
+
+/** Opens a web page in the person's own browser, through the same check as chat links. */
+function openOutside(raw) {
+  const link = externalLink(raw);
+  if (link) void shell.openExternal(link).catch(() => {});
 }
 
 /**
