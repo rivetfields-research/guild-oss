@@ -26,6 +26,7 @@ import { getRuntimeConfig } from "../config/io.js";
 import type { AgentEventPayload, AgentEventRuntimePayload } from "../infra/agent-events.js";
 import { getAgentRunContext, getAgentRunContextOwnerStatus } from "../infra/agent-run-registry.js";
 import { formatErrorMessage } from "../infra/errors.js";
+import { toGuildUserText } from "../infra/guild-user-wording.js";
 import { boundedJsonUtf8Bytes } from "../infra/json-utf8-bytes.js";
 import { logError, logWarn } from "../logger.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
@@ -905,8 +906,9 @@ export function createAgentEventHandler({
             message: createTerminalMessage(chatRunState.runs.get(clientRunId)?.canvasBlocks ?? []),
           }
         : {}),
+      // Shown in the chat; in Guild it must not ask people to run engine commands.
       errorMessage: errorMessage
-        ? (renderCodexAppServerFailureCopy(errorMessage) ?? errorMessage)
+        ? toGuildUserText(renderCodexAppServerFailureCopy(errorMessage) ?? errorMessage)
         : undefined,
       ...(errorKind && { errorKind }),
       ...(errorDetail ? { errorDetail } : {}),

@@ -8,6 +8,7 @@ import {
 import type { OpenClawConfig } from "../config/types.openclaw.js";
 import { collectNestedErrorCandidates } from "../infra/error-graph-internal.js";
 import { formatErrorMessage } from "../infra/errors.js";
+import { GUILD_REPAIR_HINT, isGuildDesktop } from "../infra/guild-user-wording.js";
 import { isSqliteLockError } from "../infra/sqlite-error-diagnostics.js";
 import {
   formatAgentDatabaseCorruptionRepairHint,
@@ -117,14 +118,21 @@ export function createAgentDatabaseInspectionRefusal(params: {
         ? "The model setup changed while this agent was starting."
         : params.reason,
     repairHint: locked
-      ? "Close other processes accessing this database, then restart the Gateway to retry admission. Lock contention does not require database repair."
+      ? isGuildDesktop()
+        ? "Another process is using this database. Quit and reopen Guild to retry. The database does not need repair."
+        : "Close other processes accessing this database, then restart the Gateway to retry admission. Lock contention does not require database repair."
       : reloading
         ? "Guild is reloading the model setup; try again in a moment. If this does not clear, restart Guild. The agent database does not need repair."
         : candidateSnapshotCapacity
           ? "Free space in the reported snapshot cache, then retry the update. This candidate snapshot failure does not require repairing the serving database."
-          : params.pending
-            ? 'Sessions remain unavailable until background inspection and preparation finish. If they cannot complete, stop the Gateway, run "openclaw doctor --fix", and restart.'
-            : `Sessions remain unavailable. ${formatAgentDatabaseCorruptionRepairHint(params.agentId, params.cause) ?? 'Stop the Gateway, run "openclaw doctor --fix" to inspect and repair this agent database, and restart.'}`,
+          : isGuildDesktop()
+            ? // Guild users have no engine command line, so they get Guild's own next step.
+              params.pending
+              ? "Guild is still preparing these chats. Try again in a moment; if it doesn't clear, quit and reopen Guild."
+              : `Sessions remain unavailable. ${GUILD_REPAIR_HINT}`
+            : params.pending
+              ? 'Sessions remain unavailable until background inspection and preparation finish. If they cannot complete, stop the Gateway, run "openclaw doctor --fix", and restart.'
+              : `Sessions remain unavailable. ${formatAgentDatabaseCorruptionRepairHint(params.agentId, params.cause) ?? 'Stop the Gateway, run "openclaw doctor --fix" to inspect and repair this agent database, and restart.'}`,
   };
   refusalCauses.set(refusal, params.cause);
   return refusal;

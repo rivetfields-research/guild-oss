@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { Icon } from "../../components/solid/icon.tsx";
 import { registerPluginManagementEnglish } from "../../i18n/locales/en-plugin-management.ts";
 import { shouldHandleNavigationClick } from "../../lib/navigation-click.ts";
+import { presentPluginText } from "../../lib/plugins/plugin-description.ts";
 import { t, registerEnglishCatalog } from "../../lib/reactive/i18n.ts";
 
 registerEnglishCatalog(registerPluginManagementEnglish);
@@ -70,7 +71,7 @@ export function renderPluginDetailShell(props: {
           </div>
           {props.identity}
           {props.summary ? (
-            <p class="plugin-catalog-detail__summary">{props.summary}</p>
+            <p class="plugin-catalog-detail__summary">{presentPluginText(props.summary)}</p>
           ) : undefined}
           <div class="plugin-catalog-detail__actions">{props.titleAction ?? undefined}</div>
         </div>

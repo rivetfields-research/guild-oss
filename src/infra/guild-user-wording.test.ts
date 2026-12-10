@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GUILD_REPAIR_HINT, toGuildUserText } from "./guild-user-wording.js";
+import { GUILD_REPAIR_HINT, GUILD_SETTINGS_HINT, toGuildUserText } from "./guild-user-wording.js";
 
 const guild = { GUILD_DESKTOP: "1" };
 
@@ -51,5 +51,36 @@ describe("toGuildUserText", () => {
     for (const sample of samples) {
       expect(toGuildUserText(sample, guild)).not.toContain("openclaw doctor");
     }
+  });
+
+  it("replaces other engine commands with Guild's Settings", () => {
+    const text =
+      "Inference is unavailable. Run `openclaw onboard` and complete a live model check.";
+    expect(toGuildUserText(text, guild)).toBe(`Inference is unavailable. ${GUILD_SETTINGS_HINT}`);
+  });
+
+  it("names Guild instead of the engine", () => {
+    expect(
+      toGuildUserText(
+        "The configured CLI runtime cannot enforce OpenClaw's tool restrictions.",
+        guild,
+      ),
+    ).toBe("The configured CLI runtime cannot enforce Guild's tool restrictions.");
+    expect(
+      toGuildUserText(
+        "Could not repair OpenClaw host links: Error: boom. Run openclaw doctor --fix.",
+        guild,
+      ),
+    ).toBe(`Could not repair Guild host links: Error: boom. ${GUILD_REPAIR_HINT}`);
+  });
+
+  it("keeps identifiers that only contain the engine name", () => {
+    const text = "Saved to ~/.openclaw/openclaw.json by OpenClawKit.";
+    expect(toGuildUserText(text, guild)).toBe(text);
+  });
+
+  it("leaves other commands and the engine name alone outside the Guild app", () => {
+    const text = "OpenClaw needs a model. Run `openclaw onboard`.";
+    expect(toGuildUserText(text, {})).toBe(text);
   });
 });

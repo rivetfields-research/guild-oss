@@ -13,6 +13,7 @@ import {
 import { isLegacyPluginSourceCaptureName } from "../plugins/plugin-source-capture-path.js";
 import { getRootOptionAwareCommandPath } from "./cli-root-options.js";
 import type { GatewayOwnerLeaseIdentity } from "./gateway-owner-lease.types.js";
+import { GATEWAY_PROCESS_TITLE, GUILD_ENGINE_PROCESS_TITLE } from "./gateway-process-title.js";
 import { resolveDiagnosticProcessEnv } from "./process-env.js";
 
 function normalizeProcArg(arg: string): string {
@@ -293,11 +294,13 @@ export function classifyOpenClawArgv(
   ) {
     return { kind: "openclaw" };
   }
-  const executable =
+  const title =
     normalizeProcArg(args[0] ?? "")
       .split("/")
       .at(-1)
       ?.replace(/\.(exe|cmd|bat)$/, "") ?? "";
+  // The Guild app's Gateway takes its own title; it is the same Gateway.
+  const executable = title === GUILD_ENGINE_PROCESS_TITLE ? GATEWAY_PROCESS_TITLE : title;
   if (!opts.requirePackageIdentity && /^openclaw-[a-z0-9-]+$/.test(executable)) {
     return !command || executable === `openclaw-${command}`
       ? { kind: "openclaw" }

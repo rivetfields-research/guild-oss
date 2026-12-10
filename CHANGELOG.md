@@ -4,6 +4,8 @@
 
 - Help > Report a Problem… opens a new GitHub bug report in your browser with your Guild version and macOS version filled in. Nothing is sent until you submit it (#83).
 - The README now starts with what Guild is, a download link, what your Mac needs and what Guild can do. New guides: "Your first 5 minutes with Guild" (`docs/first-5-minutes.md`) and "Privacy" (`docs/privacy.md`), which lists what stays on your Mac and everything that leaves it (#83).
+- Guild no longer shows the engine's name "openclaw" or tells you to run `openclaw` commands. After the Chief changes a setting, the chat says "Settings saved and Guild reloaded." instead of "Gateway restart config-patch ok … run openclaw doctor". Error messages in chats, Chief replies and the "Sessions remain unavailable" notice now say what to do in Guild (quit and reopen Guild, or open Settings). Plugin and channel descriptions drop the leading "OpenClaw", and the Chief's settings tool shows as "Guild" (#81).
+- The background engine now shows as `guild-engine` in Activity Monitor and `ps` instead of `openclaw-gateway` (#63).
 
 ## 0.7.6
 

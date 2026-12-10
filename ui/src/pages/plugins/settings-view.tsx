@@ -16,6 +16,7 @@ import type { JsonSchema } from "../../lib/config-form-utils.ts";
 import { formatUiExternalText } from "../../lib/format-error.ts";
 import { shouldHandleNavigationClick } from "../../lib/navigation-click.ts";
 import type { PluginDiscoveryDetailResult, PluginsInspectResult } from "../../lib/plugins/index.ts";
+import { presentPluginText } from "../../lib/plugins/plugin-description.ts";
 import { t } from "../../lib/reactive/i18n.ts";
 import { PluginManager } from "../../plugins/control-ui-manager.solid.tsx";
 import { renderPluginReadme } from "./catalog-detail.tsx";
@@ -210,7 +211,8 @@ function InstalledInventory(props: InventoryProps): JSX.Element {
                     >
                       <span class="settings-row__title oc-settings-row-title">{plugin().name}</span>
                       <span class="settings-row__desc oc-settings-row-description">
-                        {plugin().description || t("pluginsPage.optionalCapability", brandParams())}
+                        {presentPluginText(plugin().description) ||
+                          t("pluginsPage.optionalCapability", brandParams())}
                       </span>
                     </a>
                     {renderPluginCompatibilityNotices(plugin().compatibilityNotices)}

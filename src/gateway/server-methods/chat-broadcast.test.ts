@@ -137,6 +137,29 @@ describe("chat terminal broadcasts", () => {
   });
 });
 
+describe("chat error wording in the Guild app (#81)", () => {
+  it("replaces engine repair commands in chat errors", () => {
+    vi.stubEnv("GUILD_DESKTOP", "1");
+    try {
+      const { context } = createContext();
+      broadcastChatError({
+        terminalEntry: undefined,
+        context,
+        runId: "run-1",
+        sessionKey: "agent:main:main",
+        errorMessage:
+          'Sessions remain unavailable. Stop the Gateway, run "openclaw doctor --fix" to inspect and repair this agent database, and restart.',
+      });
+      const payload = context.broadcast.mock.calls[0]?.[1] as { errorMessage?: string };
+      expect(payload.errorMessage).toContain("Sessions remain unavailable.");
+      expect(payload.errorMessage).toContain("Quit and reopen Guild");
+      expect(payload.errorMessage).not.toMatch(/openclaw/iu);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+});
+
 describe("global chat broadcast ownership", () => {
   it("keeps the bare global subscription for its persisted fixed-store owner", () => {
     const broadcast = vi.fn();

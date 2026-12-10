@@ -19,6 +19,7 @@ import { registerAppsEnglish } from "../i18n/locales/en-apps.ts";
 import { registerCommandPaletteEnglish } from "../i18n/locales/en-command-palette.ts";
 import { loadCronCatalog } from "../lib/cron/catalog.ts";
 import type { PluginListResult } from "../lib/plugins/index.ts";
+import { presentPluginText } from "../lib/plugins/plugin-description.ts";
 import { settingsNavigationLabelForRoute } from "../lib/settings-navigation.ts";
 import { SETTINGS_SEARCH_TARGETS } from "../pages/config/settings-targets.ts";
 import type { IconName } from "./icons.ts";
@@ -313,7 +314,7 @@ export async function loadCommandPaletteCatalogItems(params: {
       pluginId: plugin.id,
       catalogId: plugin.installed ? undefined : plugin.catalogId,
       hasPluginIcon: plugin.hasIcon,
-      description: plugin.description,
+      description: presentPluginText(plugin.description),
       searchText: [plugin.id, plugin.packageName, plugin.category, plugin.kind?.join(" ")]
         .filter(Boolean)
         .join(" "),

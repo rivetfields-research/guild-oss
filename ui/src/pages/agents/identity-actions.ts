@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "../../../../src/shared/product-name.js";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import type { ApplicationConfigCapability } from "../../app/config.ts";
 import type { ApplicationContext } from "../../app/context.ts";
@@ -10,7 +11,11 @@ import type { AgentIdentityDraft } from "./panels-overview.tsx";
 
 const AVATAR_REJECTION_MESSAGE_KEYS = {
   unusable: "agents.identity.imageUnusable",
-  "too-detailed": "agents.identity.imageTooDetailed",
+  // Guild users have no engine command line for setting a workspace image path.
+  "too-detailed":
+    PRODUCT_NAME === "Guild"
+      ? "agents.identity.imageTooDetailedGuild"
+      : "agents.identity.imageTooDetailed",
 } as const satisfies Record<Extract<AvatarDataUrlResult, { ok: false }>["reason"], string>;
 
 type AgentIdentityEditorHost = {

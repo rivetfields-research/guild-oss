@@ -164,4 +164,61 @@ describe("restart sentinel message dedup", () => {
       "Recommended follow-up: run openclaw --profile isolated doctor --non-interactive in a terminal or approvals-capable OpenClaw surface.",
     );
   });
+
+  describe("inside the Guild app (#81)", () => {
+    const guild = { GUILD_DESKTOP: "1" };
+    const configPatch = {
+      kind: "config-patch" as const,
+      status: "ok" as const,
+      ts: Date.now(),
+      doctorHint: formatDoctorNonInteractiveHint({}),
+      stats: { mode: "config.patch", requiresRestart: false },
+    };
+
+    it("says settings were saved, without engine commands", () => {
+      const message = formatRestartSentinelMessage(configPatch, guild);
+      expect(message).toBe("Settings saved and Guild reloaded.");
+      expect(message).not.toMatch(/openclaw|gateway/iu);
+    });
+
+    it("asks for a reopen when the change needs a restart", () => {
+      expect(
+        formatRestartSentinelMessage(
+          { ...configPatch, stats: { mode: "config.patch", requiresRestart: true } },
+          guild,
+        ),
+      ).toBe("Settings saved. Quit and reopen Guild to apply them.");
+    });
+
+    it("keeps the note and points to Guild's own next step after a failure", () => {
+      const message = formatRestartSentinelMessage(
+        { ...configPatch, status: "error" as const, message: "Port 18789 is busy." },
+        guild,
+      );
+      expect(message.split("\n")[0]).toBe("Guild couldn't apply your settings.");
+      expect(message).toContain("Port 18789 is busy.");
+      expect(message).toContain("Quit and reopen Guild");
+      expect(message).not.toMatch(/openclaw/iu);
+    });
+
+    it("words a plain restart for Guild", () => {
+      expect(
+        formatRestartSentinelMessage(
+          {
+            kind: "restart",
+            status: "ok",
+            ts: Date.now(),
+            message: "/restart",
+            doctorHint: formatDoctorNonInteractiveHint({}),
+            stats: { mode: "gateway.restart", reason: "/restart" },
+          },
+          guild,
+        ),
+      ).toBe("Guild reloaded.\n/restart");
+    });
+
+    it("keeps the engine wording for command-line installs", () => {
+      expect(formatRestartSentinelMessage(configPatch, {})).toContain("openclaw doctor");
+    });
+  });
 });

@@ -524,7 +524,7 @@ describe("cron controller", () => {
       expect(await addCronJob(state)).toEqual({ saved: false });
       expect(request.mock.calls.some(([method]) => method === "cron.update")).toBe(false);
       expect(job).toEqual(original);
-      expect(state.cronFieldErrors.deliveryMode).toBe("cron.errors.deliveryModeRequired");
+      expect(state.cronFieldErrors.deliveryMode).toBe("cron.errors.deliveryModeRequiredGuild");
 
       state.cronForm.deliveryMode = "announce";
       expect(await addCronJob(state)).toMatchObject({ saved: true, jobId: job.id });
