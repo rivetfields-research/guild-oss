@@ -4,6 +4,7 @@ import { toSanitizedMarkdownHtml } from "../../components/markdown.ts";
 import { Icon } from "../../components/solid/icon.tsx";
 import "../../components/modal-dialog.ts";
 import { SanitizedHtml } from "../../components/solid/sanitized-html.tsx";
+import { presentPluginText } from "../../lib/plugins/plugin-description.ts";
 import { t } from "../../lib/reactive/i18n.ts";
 import type { SkillsProps } from "./view-types.ts";
 
@@ -127,7 +128,7 @@ export function ClawHubDetailDialog(props: { view: SkillsProps; installLocked: b
             >
               {(skill) => (
                 <>
-                  <div>{skill().summary ?? ""}</div>{" "}
+                  <div>{presentPluginText(skill().summary) ?? ""}</div>{" "}
                   <Show when={detail()?.owner?.displayName || detail()?.latestVersion}>
                     <div
                       class="clawhub-skill-detail__meta muted"

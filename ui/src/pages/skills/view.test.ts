@@ -438,7 +438,7 @@ describe("renderSkills", () => {
     expect(resultItem?.querySelector(".plugin-card-author")?.textContent?.trim()).toBe(
       "@openclaw/github",
     );
-    expect(resultItem?.textContent).toContain("GitHub integration for OpenClaw");
+    expect(resultItem?.textContent).toContain("GitHub integration for Guild");
     expect(resultItem?.querySelector<HTMLImageElement>("img")?.src).toBe(
       "blob:clawhub-search-icon",
     );
@@ -493,7 +493,7 @@ describe("renderSkills", () => {
       Array.from(container.querySelectorAll(".callout")).map((node) => normalizeText(node)),
     ).toEqual(["rate limited Retry", "Installed github"]);
     expect(normalizeText(container.querySelector(".skill-reader-dialog__body")!)).toBe(
-      "GitHub integration for OpenClaw By OpenClaw (@openclaw) · Latest: v1.2.3 Added search support Platforms: macos, linux Install GitHub",
+      "GitHub integration for Guild By OpenClaw (@openclaw) · Latest: v1.2.3 Added search support Platforms: macos, linux Install GitHub",
     );
     expect(container.querySelector<HTMLImageElement>(".clawhub-skill-icon--detail")?.src).toBe(
       "blob:clawhub-detail-icon",
