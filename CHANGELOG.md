@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0
 
 - Accounts and Models has a new **Google AI** sign-in. Sign in with your Google AI subscription and Guild's Gemini chats use your plan's monthly allowance instead of a paid API key. Google decides which plans can sign in (Google AI Ultra today, through its pilot ending Jan 9 2027). If Google says your plan isn't eligible, or the allowance runs out, use a Gemini API key, which still works as before (#92).
 - Help > Report a Problem… opens a new GitHub bug report in your browser with your Guild version and macOS version filled in. Nothing is sent until you submit it (#83).
