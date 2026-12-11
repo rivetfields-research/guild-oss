@@ -58,8 +58,12 @@ vi.mock("./server-context.js", () => ({
   },
 }));
 
-const { readSystemProfileCookies, importSystemProfileCookies } =
-  await import("./system-profiles.js");
+const {
+  readSystemProfileCookies,
+  importSystemProfileCookies,
+  listSystemProfiles,
+  SystemProfileDiscoveryTimeoutError,
+} = await import("./system-profiles.js");
 
 const KEYCHAIN_FIXTURE = "fixture-value";
 const platformDescriptor = Object.getOwnPropertyDescriptor(process, "platform")!;
@@ -220,5 +224,66 @@ describe("system profile cookie reader", () => {
         cookies: [expect.objectContaining({ domain: ".example.com", name: "session" })],
       }),
     );
+  });
+});
+
+describe("system profile discovery", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  /** Stand in for a read that macOS holds: it settles only when the test says so. */
+  function holdLocalStateReads() {
+    let release = () => {};
+    const held = new Promise<never>((_resolve, reject) => {
+      release = () => reject(new Error("released"));
+    });
+    const readFile = vi.spyOn(fs.promises, "readFile").mockImplementation(() => held);
+    return { readFile, release };
+  }
+
+  it("lists profiles from the browser's Local State", async () => {
+    createSystemProfileFixture();
+
+    await expect(listSystemProfiles()).resolves.toEqual([
+      { browser: "chrome", id: "Default", name: "Personal", hasCookies: true },
+    ]);
+  });
+
+  it("leaves out a browser whose folder never answers instead of hanging", async () => {
+    createSystemProfileFixture();
+    const { release } = holdLocalStateReads();
+
+    try {
+      await expect(listSystemProfiles(undefined, { timeoutMs: 20 })).resolves.toEqual([]);
+    } finally {
+      release();
+    }
+  });
+
+  it("reports a timeout when one named browser never answers", async () => {
+    createSystemProfileFixture();
+    const { release } = holdLocalStateReads();
+
+    try {
+      await expect(listSystemProfiles("chrome", { timeoutMs: 20 })).rejects.toBeInstanceOf(
+        SystemProfileDiscoveryTimeoutError,
+      );
+    } finally {
+      release();
+    }
+  });
+
+  it("shares one held read between callers", async () => {
+    createSystemProfileFixture();
+    const { readFile, release } = holdLocalStateReads();
+
+    try {
+      await expect(listSystemProfiles("chrome", { timeoutMs: 20 })).rejects.toThrow(/timed out/);
+      await expect(listSystemProfiles("chrome", { timeoutMs: 20 })).rejects.toThrow(/timed out/);
+      expect(readFile).toHaveBeenCalledOnce();
+    } finally {
+      release();
+    }
   });
 });

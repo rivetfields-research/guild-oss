@@ -133,7 +133,7 @@ export function createBrowserProfilesService(ctx: BrowserRouteContext) {
     if (process.platform !== "darwin") {
       return [];
     }
-    return discoverSystemProfiles(browser);
+    return await discoverSystemProfiles(browser);
   };
 
   const importSystemProfile = async (

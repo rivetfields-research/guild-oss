@@ -95,9 +95,40 @@ export function resolveSystemCookieSource(params: { browser?: string; systemProf
   return { browser, systemProfile, cookiesFile };
 }
 
-function readProfileNames(root: string): Map<string, string> {
+/**
+ * macOS guards other apps' data, and a read under another browser's folder can
+ * take seconds or never return. Discovery therefore never blocks the event loop
+ * and gives up on a browser after this long.
+ */
+const SYSTEM_PROFILE_DISCOVERY_TIMEOUT_MS = 3_000;
+
+/** Raised when one browser's profile folder did not answer in time. */
+export class SystemProfileDiscoveryTimeoutError extends Error {
+  constructor(
+    readonly browser: SystemBrowser,
+    timeoutMs: number,
+  ) {
+    super(
+      `timed out after ${timeoutMs}ms reading ${browser} profiles; macOS may be blocking access to that browser's data`,
+    );
+    this.name = "SystemProfileDiscoveryTimeoutError";
+  }
+}
+
+async function pathExists(candidate: string): Promise<boolean> {
   try {
-    const localState = JSON.parse(fs.readFileSync(path.join(root, "Local State"), "utf8")) as {
+    await fs.promises.access(candidate);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function readProfileNames(root: string): Promise<Map<string, string>> {
+  try {
+    const localState = JSON.parse(
+      await fs.promises.readFile(path.join(root, "Local State"), "utf8"),
+    ) as {
       profile?: {
         info_cache?: Record<string, { name?: unknown; user_name?: unknown; gaia_name?: unknown }>;
       };
@@ -117,33 +148,85 @@ function readProfileNames(root: string): Map<string, string> {
 
 const SUPPORTED_SYSTEM_BROWSERS: readonly SystemBrowser[] = ["chrome", "brave", "edge", "chromium"];
 
-function listOneBrowserProfiles(browser: SystemBrowser): SystemProfileInfo[] {
+async function hasSystemCookiesFile(root: string, profileId: string): Promise<boolean> {
+  return (
+    (await pathExists(path.join(root, profileId, "Network", "Cookies"))) ||
+    (await pathExists(path.join(root, profileId, "Cookies")))
+  );
+}
+
+async function readOneBrowserProfiles(browser: SystemBrowser): Promise<SystemProfileInfo[]> {
   const root = resolveSystemBrowserRoot(browser);
-  const names = readProfileNames(root);
-  if (names.size === 0 && fs.existsSync(path.join(root, "Default"))) {
+  const names = await readProfileNames(root);
+  if (names.size === 0 && (await pathExists(path.join(root, "Default")))) {
     names.set("Default", "Default");
   }
-  return [...names.entries()]
-    .filter(([id]) => id === "Default" || /^Profile \d+$/.test(id))
-    .map(([id, name]) => ({
+  const ids = [...names.entries()].filter(([id]) => id === "Default" || /^Profile \d+$/.test(id));
+  const profiles = await Promise.all(
+    ids.map(async ([id, name]) => ({
       browser,
       id,
       name,
-      hasCookies: resolveSystemCookiesFile(root, id) !== undefined,
-    }))
-    .toSorted((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
+      hasCookies: await hasSystemCookiesFile(root, id),
+    })),
+  );
+  return profiles.toSorted((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
+}
+
+/**
+ * One read per browser at a time. A read that macOS never answers keeps its
+ * worker thread, so later callers wait on the same read instead of using up
+ * another thread each.
+ */
+const inFlightDiscovery = new Map<string, Promise<SystemProfileInfo[]>>();
+
+function listOneBrowserProfiles(
+  browser: SystemBrowser,
+  timeoutMs: number,
+): Promise<SystemProfileInfo[]> {
+  const key = `${browser}\0${resolveSystemBrowserRoot(browser)}`;
+  let pending = inFlightDiscovery.get(key);
+  if (!pending) {
+    pending = readOneBrowserProfiles(browser).finally(() => {
+      inFlightDiscovery.delete(key);
+    });
+    inFlightDiscovery.set(key, pending);
+  }
+  return new Promise<SystemProfileInfo[]>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new SystemProfileDiscoveryTimeoutError(browser, timeoutMs));
+    }, timeoutMs);
+    timer.unref?.();
+    pending.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
 }
 
 /**
  * Enumerate importable Chrome-family profiles without reading the Keychain. With
  * no browser specified, list every supported browser so discovery matches the
- * Chrome-family import support instead of assuming Chrome.
+ * Chrome-family import support instead of assuming Chrome; a browser whose
+ * folder does not answer in time is left out. With a browser specified, a
+ * timeout is raised so the caller can tell "not found" from "could not read".
  */
-export function listSystemProfiles(browserInput?: string): SystemProfileInfo[] {
-  const browsers = browserInput?.trim()
-    ? [resolveSystemBrowser(browserInput)]
-    : SUPPORTED_SYSTEM_BROWSERS;
-  return browsers.flatMap(listOneBrowserProfiles);
+export async function listSystemProfiles(
+  browserInput?: string,
+  options: { timeoutMs?: number } = {},
+): Promise<SystemProfileInfo[]> {
+  const timeoutMs = options.timeoutMs ?? SYSTEM_PROFILE_DISCOVERY_TIMEOUT_MS;
+  if (browserInput?.trim()) {
+    return await listOneBrowserProfiles(resolveSystemBrowser(browserInput), timeoutMs);
+  }
+  const perBrowser = await Promise.all(
+    SUPPORTED_SYSTEM_BROWSERS.map((browser) =>
+      listOneBrowserProfiles(browser, timeoutMs).catch((err: unknown) => {
+        if (err instanceof SystemProfileDiscoveryTimeoutError) {
+          return [];
+        }
+        throw err;
+      }),
+    ),
+  );
+  return perBrowser.flat();
 }
 
 /** Create a transactionally coherent snapshot while Chrome may be writing its WAL. */
@@ -210,7 +293,7 @@ export async function importSystemProfileCookies(
   const browser = resolveSystemBrowser(params.browser);
   const systemProfile = params.systemProfile?.trim() || "Default";
   const into = params.into?.trim() || "imported";
-  const available = listSystemProfiles(browser);
+  const available = await listSystemProfiles(browser);
   const sourceProfile = available.find((profile) => profile.id === systemProfile);
   if (!sourceProfile) {
     throw new Error(`system browser profile "${systemProfile}" was not found for ${browser}`);
