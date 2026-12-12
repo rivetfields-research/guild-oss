@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Guild no longer freezes when the Chief of Staff lists or checks your browsers. Reading the profile lists of your own Chrome and Brave could stall the whole engine, and sometimes never came back; the window then showed "gateway websocket opening timed out" until you quit and reopened Guild. Guild now reads those lists in the background and gives up on a browser after 3 seconds (#96).
+
 ## 1.0.0
 
 - Accounts and Models has a new **Google AI** sign-in. Sign in with your Google AI subscription and Guild's Gemini chats use your plan's monthly allowance instead of a paid API key. Google decides which plans can sign in (Google AI Ultra today, through its pilot ending Jan 9 2027). If Google says your plan isn't eligible, or the allowance runs out, use a Gemini API key, which still works as before (#92).
