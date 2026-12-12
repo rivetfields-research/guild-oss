@@ -24,7 +24,7 @@ body:
     attributes:
       label: Guild version
       description: Guild > About Guild.
-      placeholder: "1.0.0"
+      placeholder: "1.0.1"
     validations:
       required: true
   - type: input
